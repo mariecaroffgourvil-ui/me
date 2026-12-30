@@ -186,3 +186,8 @@ details.pcard.add>summary{list-style:none;background:none;border:0;box-shadow:no
 .setup{width:100%;max-width:640px;justify-self:center;margin:0 auto}
 @media(min-width:801px){.card .full-btn{max-width:420px;display:block;margin-inline:auto}}
 .pcard.revenu .red{background:#fff}
+
+.scard{gap:8px}.scard .sbody{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:none;border:0;box-shadow:none;border-radius:0;padding:0;text-align:left;color:inherit;width:100%;flex:1}
+.scard .stitle{font-size:18px;line-height:1.25;overflow-wrap:anywhere}.scard .sdone{align-self:stretch;background:#fff;color:var(--t)}.scard.revenu .sdone{background:#cfe56a;color:#23260f}
+.feel{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.feel span{width:100%}.feel button{font-size:12px;padding:5px 9px;min-height:0;background:transparent;color:#fff;border:1px solid #ffffff55}.feel button.on{background:#fff;color:#23260f}
+button.pcard .pname b{font-weight:500;font-size:16px}
