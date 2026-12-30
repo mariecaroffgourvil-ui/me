@@ -26,12 +26,12 @@ function mealCard(){const i=(dt(TODAY()).getDay()+6)%7,todo=D.life.shop.map((x,k
 return card('Repas du jour',`<label class="meal"><span>Déjeuner</span>${inp(`life.meals.${i}.l`,'text','Déjeuner','','à prévoir')}</label><label class="meal"><span>Dîner</span>${inp(`life.meals.${i}.d`,'text','Dîner','','à prévoir')}</label><h3>Courses</h3>${todo.map(([x,k])=>`<div class="li">${chk(`life.shop.${k}.done`,x.t)}<span class="grow">${E(x.t)}</span>${del('life.shop',x.id)}</div>`).join('')||empty('Liste vide.')}${addForm('life.shop',[['t','Article']])}`,'wide')}
 /* prochains prélèvements : abonnements (jour du mois) et mensualités */
 const onDay=(k,day)=>k+'-'+String(Math.min(N(day),monthDays(k).length)).padStart(2,'0');
-function payments(){const t=TODAY(),end=dayPlus(t,31),out=[],m=t.slice(0,7);
+function payments(){const t=TODAY(),end=weekDays(weekOf(t))[6],out=[],m=t.slice(0,7);
 for(const s of D.budget.subs)if(s.day)for(const k of[m,addM(m,1)]){const d=onDay(k,s.day);if(d>=t&&d<=end){out.push({d,t:s.t,v:N(s.v),info:'Abonnement'});break}}
 for(const p of D.budget.plans)if(p.day)planMonths(p).forEach((k,i)=>{const d=onDay(k,p.day);if(d>=t&&d<=end)out.push({d,t:p.t,v:planPart(p,i),info:`Échéance ${i+1}/${p.n}`})});
 return out.sort((a,b)=>a.d.localeCompare(b.d))}
 function payCard(){const list=payments(),missing=[...D.budget.subs,...D.budget.plans].filter(x=>!x.day).length;
-return card('Paiements à venir',(list.map(x=>`<div class="tl"><div class="when">${fdate(x.d)}</div><div class="what">${E(x.t)}<br><span class="muted">${x.info}</span></div><b class="amt">${eur(x.v)}</b></div>`).join('')||empty('Rien dans les 31 prochains jours.'))+(missing?`<p><button class="ghost" data-act="payDates">Ajouter ${missing} date(s) de prélèvement</button></p>`:''),'wide')}
+return card('Paiements de la semaine',(list.map(x=>`<div class="tl"><div class="when">${fdate(x.d)}</div><div class="what">${E(x.t)}<br><span class="muted">${x.info}</span></div><b class="amt">${eur(x.v)}</b></div>`).join('')||empty('Rien d’ici dimanche.'))+(missing?`<p><button class="ghost" data-act="payDates">Ajouter ${missing} date(s) de prélèvement</button></p>`:''),'wide')}
 ACT.payDates=()=>{location.hash='finance';setTimeout(()=>{ui.filter.fin='Paramétrage';render()})};
 ACT.addSport=()=>{ui.quick=true;ui.qk='sport';ui.more=false};
 function home(){return`<div class="col">${weekStrip()}${hero()}${tiles()}${routine()}</div><div class="col">${todayCard()}${mealCard()}${payCard()}</div>`}
