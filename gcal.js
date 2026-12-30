@@ -15,10 +15,10 @@ const gcal={
       for(const c of cals){let page='';do{
         const j=await api('calendars/'+encodeURIComponent(c.id)+'/events',{timeMin:'2026-12-01T00:00:00Z',timeMax:'2028-01-01T00:00:00Z',singleEvents:'true',maxResults:'2500',...(page?{pageToken:page}:{})});
         for(const e of j.items||[]){if(e.status==='cancelled')continue;const title=e.summary||'(Sans titre)';
-          if(e.start.date){let d=dt(e.start.date);const end=e.end.date;for(let i=0;i<60&&iso(d)<end;i++){out.push({id:e.id,d:iso(d),t:title,g:true});d.setDate(d.getDate()+1)}}
-          else{const s=new Date(e.start.dateTime);out.push({id:e.id,d:iso(s),time:s.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),t:title,g:true})}}
+          if(e.start.date){let d=dt(e.start.date);const end=e.end.date;for(let i=0;i<60&&iso(d)<end;i++){out.push({id:e.id,d:iso(d),t:title,g:true,cal:c.id});d.setDate(d.getDate()+1)}}
+          else{const s=new Date(e.start.dateTime);out.push({id:e.id,d:iso(s),time:s.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),t:title,g:true,cal:c.id})}}
         page=j.nextPageToken}while(page)}
-      localStorage.setItem('me-gcal',JSON.stringify({uid:user.id,at:Date.now(),events:out}));gcal.msg='';localStorage.removeItem('me-cal-consent');
+      localStorage.setItem('me-gcal',JSON.stringify({uid:user.id,at:Date.now(),events:out,cals:cals.map(c=>({id:c.id,name:c.primary?'Perso':c.summaryOverride||c.summary||'Agenda',primary:!!c.primary}))}));gcal.msg='';localStorage.removeItem('me-cal-consent');
     }catch(e){const off=/accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(e.body||'');
       /* accès refusé : on oublie le jeton pour que « Connecter » redemande l'autorisation */
       if(e.status===401||(e.status===403&&!off)){localStorage.removeItem('me-gtoken');if(e.status===403)localStorage.setItem('me-cal-consent','1')}
@@ -28,3 +28,13 @@ const gcal={
 };
 ACT.gcal=()=>{gcal.token()?gcal.sync():gcal.connect()};
 ACT.gcaloff=()=>gcal.clear();
+
+/* une couleur par agenda : olive pour le principal (perso), pêche pour le suivant, modifiables */
+const CALCOLORS=[['#6f7f25','Olive'],['#efb07a','Pêche'],['#b9d23c','Lime'],['#7fa6bf','Bleu'],['#d98c8c','Rose'],['#a48fca','Lilas']];
+const calList=()=>[...(gcal.cache()?.cals||[])].sort((a,b)=>b.primary-a.primary);
+const calColor=id=>D.journal?.calColors?.[id]||CALCOLORS[Math.max(0,calList().findIndex(c=>c.id===id))%CALCOLORS.length][0];
+const evColor=e=>e.g&&e.cal?calColor(e.cal):'';
+const calDot=c=>`<i class="cdot" style="background:${c}"></i>`;
+const calLegend=()=>calList().length>1?`<div class="legendline">${calList().map(c=>`<span>${calDot(calColor(c.id))}${E(c.name)}</span>`).join('')}</div>`:'';
+const calPicker=()=>calList().map((c,i)=>`<div class="calpick"><span>${E(c.name)}</span><div>${CALCOLORS.map(([v,n])=>`<button class="swatch ${calColor(c.id)===v?'on':''}" style="background:${v}" data-act="calcolor" data-i="${i}" data-v="${v}" aria-label="${n} pour ${E(c.name)}" aria-pressed="${calColor(c.id)===v}"></button>`).join('')}</div></div>`).join('');
+ACT.calcolor=d=>{const c=calList()[+d.i];if(!c)return;(D.journal.calColors??={})[c.id]=d.v;save('journal')};
