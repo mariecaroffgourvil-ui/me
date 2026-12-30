@@ -53,9 +53,9 @@ const ICONS={dashboard:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z
 const TABS={dashboard:'Accueil',fitness:'Santé',finance:'Finance',calendrier:'Agenda'};
 const icon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 function render(){const a=document.activeElement?.id,pg=PAGES[tab],y=scrollY,ready=DOCS.every(n=>D[n]),onb=ready&&!D.journal.onboarded;document.body.classList.toggle('onb-on',!!onb);
-const links=Object.entries(PAGES).map(([k,p])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}>${p.nav}</a>`).join('');
+const links=Object.entries(PAGES).filter(([k])=>!ready||shown(k)).map(([k,p])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}>${p.nav}</a>`).join('');
 $('nav').innerHTML=links;
-$('tabbar').innerHTML=Object.entries(TABS).map(([k,t])=>`<a href="#${k}" aria-label="${t}" ${k===tab?'aria-current="page"':''}>${icon(k)}</a>`).join('')+`<button data-act="quick" aria-label="Ajouter" aria-expanded="${!!ui.quick}">${icon('plus')}</button>`;
+$('tabbar').innerHTML=Object.entries(TABS).filter(([k])=>!ready||shown(k)).map(([k,t])=>`<a href="#${k}" aria-label="${t}" ${k===tab?'aria-current="page"':''}>${icon(k)}</a>`).join('')+`<button data-act="quick" aria-label="Ajouter" aria-expanded="${!!ui.quick}">${icon('plus')}</button>`;
 $('menu').innerHTML=icon('menu');$('menu').setAttribute('aria-expanded',!!ui.more);$('sheet').hidden=!ui.more;$('sheet').innerHTML=links;
 $('quick').hidden=!ui.quick||onb||!ready;$('quick').innerHTML=$('quick').hidden?'':quickSheet();$('backdrop').hidden=!(ui.quick||ui.more);
 const pills=ready&&!onb?pg.pills?.()||[]:[];
@@ -67,7 +67,7 @@ ACT.more=()=>{ui.more=!ui.more;ui.quick=false};
 ACT.close=()=>{ui.more=ui.quick=false};
 const later=()=>{if(down)pending=true;else setTimeout(render)};
 addEventListener('pointerdown',()=>down=true,true);addEventListener('pointerup',()=>setTimeout(()=>{down=false;if(pending){pending=false;render()}},30),true);addEventListener('pointercancel',()=>down=false,true);
-function go(){const h=location.hash.slice(1);tab=PAGES[h]?h:'dashboard';ui.more=ui.quick=false;ui.danger='';ui.filter.fin='';TW.reset();render();scrollTo(0,0)}
+function go(){const h=location.hash.slice(1);tab=PAGES[h]&&(!D.journal||shown(h))?h:'dashboard';ui.more=ui.quick=false;ui.danger='';ui.filter.fin='';TW.reset();render();scrollTo(0,0)}
 document.addEventListener('click',e=>{if(ui.more&&e.target.closest('#sheet a,#tabbar a')){ui.more=false;render()}});
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)ui.open[e.target.open?'add':'delete'](k)},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.b&&(t.tagName==='TEXTAREA'||t.type==='text'))set(t.dataset.b,t.value)});
