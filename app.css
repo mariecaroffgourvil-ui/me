@@ -447,3 +447,5 @@ html[data-theme=dark] .seg button.on{background:#3a401f;box-shadow:none}
 .week button.sel{outline:2px solid var(--olive);outline-offset:-2px}
 .settings{display:flex;flex-direction:column;gap:14px;min-width:0}@media(min-width:700px){.settings{display:block;columns:2;column-gap:14px}.settings>*{break-inside:avoid;margin-bottom:14px}}
 html[data-theme=dark] .stile.water{--fill:#2c4023}html[data-theme=dark] .stile.sport{--fill:#404a1c}html[data-theme=dark] .stile.money{--fill:#4a3423}html[data-theme=dark] .stile.books{--fill:#3d3a26}
+
+.film[hidden]{display:none}.finder{display:flex;flex-direction:column;gap:10px;min-width:0}
