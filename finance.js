@@ -17,7 +17,7 @@ const fixed=B.cats.filter(c=>c.subs?!c.archived:(!c.archived||N(M.amt?.[c.id])))
 const split=B.plans.map(p=>{const i=planMonths(p).indexOf(k);return i<0?null:{id:p.id,t:p.t,type:p.type,a:p.a,p:'',v:planPart(p,i),rank:`${i+1}/${p.n}`}}).filter(Boolean);
 return[...fixed,...split]}
 function calc(key){const B=D.budget,subs=R(B.subs.reduce((a,s)=>a+N(s.v),0));let open={...B.start};
-for(const k of Object.keys(B.months).sort()){const M=B.months[k],d=N(M.days),sal=M.days===''?0:R(B.cfg.base-d*B.cfg.ticket/2-B.cfg.ret),tr=R(d*B.cfg.ticket),ls=lines(k);
+for(const k of Object.keys(B.months).sort()){const M=B.months[k],d=N(M.days),sal=M.days===''&&N(B.cfg.ticket)?0:R(B.cfg.base-d*B.cfg.ticket/2-B.cfg.ret),tr=R(d*B.cfg.ticket),ls=lines(k);
 const inc=R(sal+M.inc.reduce((a,l)=>a+N(l.v),0)),out=R(ls.reduce((a,l)=>a+l.v,0)),close={},now={};
 for(const p of POTKEYS){close[p]=R(open[p]+ls.filter(l=>l.p===p).reduce((a,l)=>a+l.v,0)-M.inc.filter(l=>l.p===p).reduce((a,l)=>a+N(l.v),0));const r=M.real[p];now[p]=r===''||r==null?close[p]:N(r)}
 const saved=R(ls.filter(l=>l.type==='Épargne').reduce((a,l)=>a+l.v,0));
@@ -28,9 +28,9 @@ const savingsNow=()=>{const k=curBudget();return k?R(Object.values(calc(k).now).
 /* comble d'abord un mois supprimé au milieu, sinon ajoute le suivant */
 const newMonth=()=>{const B=D.budget,keys=bKeys();let k=keys[0]||TODAY().slice(0,7);while(B.months[k])k=addM(k,1);const src=B.months[keys.filter(x=>x<k).at(-1)];
 if(!B.cats.length)B.cats.push({id:uid(),name:'Abonnements',type:'Loisir',a:accs()[0],p:'',subs:true});
-B.months[k]={days:'',inc:src?src.inc.filter(l=>!l.p).map(l=>({...l})):[],amt:src?{...src.amt}:{},ok:{},real:{}};ui.bm=k;save('budget')};
+B.months[k]={days:'',inc:src?src.inc.filter(l=>!l.p).map(l=>({...l})):(B.cfg.incomes||[]).map((l,i)=>({id:uid()+i,t:l.t,v:l.v})),amt:src?{...src.amt}:{...B.cfg.defaults},ok:{},real:{}};ui.bm=k;save('budget')};
 const opts=a=>a.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${E(v)}">${E(t)}</option>`}).join('');
-function monthlyBudget(){const B=D.budget,keys=bKeys();if(!keys.length)return card('Budget mensuel','<p class="muted">Réglez d’abord votre salaire dans « Paramétrage ».</p><button class="go" data-act="newMonth">Créer le premier mois</button>','wide');
+function monthlyBudget(){const B=D.budget,keys=bKeys();if(!keys.length)return card('Budget mensuel','<p class="muted">Règle d’abord ton salaire dans « Paramétrage ».</p><button class="go" data-act="newMonth">Créer le premier mois</button>','wide');
 if(!B.months[ui.bm]){const n=TODAY().slice(0,7),x=addM(n,1);ui.bm=B.months[x]?x:B.months[n]?n:keys.at(-1)}
 const c=calc(ui.bm),M=c.M,m=`budget.months.${ui.bm}`,rest=R(c.inc-c.out),sum=f=>R(c.lines.filter(f).reduce((s,l)=>s+l.v,0));
 const grp={'Besoins et charges':R(sum(l=>l.type==='Charges'||l.type==='Besoins')+c.tr),Loisirs:sum(l=>l.type==='Loisir'),'Épargne':sum(l=>l.type==='Épargne')},g=Object.values(grp).reduce((a,b)=>a+b,0)||1;

@@ -15,17 +15,21 @@ const M27=[...Array(12)].map((_,i)=>'2027-'+String(i+1).padStart(2,'0'));
 const ACT={},FIX={};
 const DOCS=['budget','goals','habits','life','work','dream','journal'],D={},SEED={},ref={},state={},ui={open:new Set(),filter:{}};
 let assets=null,downloads=null,tab='dashboard';
+/* accords : le pronom (Elle / Il) prime, puis le genre, sinon formule neutre */
+const sexe=()=>{const o=D.journal?.ob||{};return o.pronoun==='Il'?'m':o.pronoun==='Elle'?'f':o.pronoun==='Iel'||o.pronoun==='Autre'?'x':o.gender==='Homme'?'m':o.gender==='Femme'?'f':'x'};
+const gx=(m,f,x)=>({m,f,x})[sexe()];
 const get=p=>p.split('.').reduce((o,k)=>o?.[k],D);
 function set(p,v){const a=p.split('.'),last=a.pop();let o=D;for(const k of a)o=o[k]??={};o[last]=v;save(a[0]||last)}
 function save(n){const s=state[n];if(!s?.loaded)return;s.dirty=true;s.rev++;$('status').textContent='Enregistrement…';clearTimeout(s.timer);s.timer=setTimeout(()=>flush(n),600)}
 /* une seule écriture à la fois par document ; en cas d'échec, nouvel essai */
 function flush(n){const s=state[n];if(!s?.dirty)return s?.busy;if(s.busy)return s.busy.then(()=>flush(n));clearTimeout(s.timer);const rev=s.rev;
-return s.busy=cloud.write(n,D[n],s.version).then(async saved=>{s.busy=null;if(!saved){s.dirty=false;await pull(true);$('status').textContent='Modifié sur un autre appareil : rechargé, refaites la dernière saisie';return}
+return s.busy=cloud.write(n,D[n],s.version).then(async saved=>{s.busy=null;if(!saved){s.dirty=false;await pull(true);$('status').textContent='Modifié sur un autre appareil : rechargé, refais la dernière saisie';return}
 s.version++;if(s.rev===rev){s.dirty=false;if(!DOCS.some(k=>state[k].dirty))$('status').textContent='Enregistré'}else return flush(n)},
-()=>{s.busy=null;$('status').textContent='Non enregistré : vérifiez la connexion';clearTimeout(s.timer);s.timer=setTimeout(()=>flush(n),5000)})}
+()=>{s.busy=null;$('status').textContent='Non enregistré : vérifie la connexion';clearTimeout(s.timer);s.timer=setTimeout(()=>flush(n),5000)})}
 /* relit la base sans toucher aux documents en attente d'enregistrement */
 async function pull(force){const rows=await cloud.read();let changed=false;for(const n of DOCS){const s=state[n]??={dirty:false,rev:0},row=rows.find(r=>r.doc===n),version=row?.version||0;
 if(s.dirty||(s.loaded&&s.version===version))continue;D[n]={...SEED[n](),...(row?.data||{})};s.version=version;s.loaded=true;changed=true}
+if(changed)localize(rows);
 if(changed&&migrate())save('budget');
 if(changed||force){await photos.load().catch(()=>{});render()}}
 /* composants */
@@ -39,7 +43,7 @@ const addForm=(p,fields,label='Ajouter')=>`<details data-k="add-${p}"><summary>+
 const bar=v=>`<div class="bar"><i style="width:${v}%"></i></div>`;
 const card=(title,body,cls='')=>`<section class="card ${cls}">${title?`<h2>${title}</h2>`:''}${body}</section>`;
 const empty=t=>`<p class="muted">${t}</p>`;
-function chart(vals,labels,unit=''){const v=vals.filter(x=>x!=null);if(!v.length)return empty('Le graphique apparaîtra avec vos premières données.');let lo=Math.min(...v),hi=Math.max(...v);if(lo===hi){lo-=1;hi+=1}const X=i=>30+i*(540/Math.max(1,vals.length-1)),Y=x=>130-(x-lo)/(hi-lo)*105;const pts=vals.map((x,i)=>x==null?null:[X(i),Y(x),x,i]).filter(Boolean),l=pts.at(-1),step=Math.ceil(vals.length/8);
+function chart(vals,labels,unit=''){const v=vals.filter(x=>x!=null);if(!v.length)return empty('Le graphique apparaîtra avec tes premières données.');let lo=Math.min(...v),hi=Math.max(...v);if(lo===hi){lo-=1;hi+=1}const X=i=>30+i*(540/Math.max(1,vals.length-1)),Y=x=>130-(x-lo)/(hi-lo)*105;const pts=vals.map((x,i)=>x==null?null:[X(i),Y(x),x,i]).filter(Boolean),l=pts.at(-1),step=Math.ceil(vals.length/8);
 return`<svg class="chart" viewBox="0 0 600 165" role="img" aria-label="Évolution"><polyline fill="none" stroke="#111" stroke-width="1.5" points="${pts.map(p=>p[0]+','+p[1]).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3"><title>${E(labels[p[3]])} : ${p[2]}${unit}</title></circle>`).join('')}<circle cx="${l[0]}" cy="${l[1]}" r="9" fill="#dcff3c"/><circle cx="${l[0]}" cy="${l[1]}" r="3"/><text x="${Math.min(560,l[0])}" y="${l[1]-14}" text-anchor="middle" font-size="12">${l[2].toLocaleString('fr-FR')}${unit}</text>${labels.map((t,i)=>i%step?'':`<text x="${X(i)}" y="157" font-size="11" fill="#7e7e85" text-anchor="middle">${E(t)}</text>`).join('')}</svg>`}
 function pic(p,label){const id=get(p);return`<div class="pic">${id?`<img src="${E(photos.url(id))}" alt="${E(label)}">`:''}<div class="${id?'tools':''}">${assets?`<label class="btn">${id?'Remplacer':'＋ '+E(label)}<input type="file" accept="image/*" data-img="${p}"></label>`:`<span class="muted">${E(label)}</span>`}${id&&assets?`<button data-unimg="${p}" aria-label="Retirer la photo">✕</button>`:''}</div></div>`}
 function calendar(k,mini,sel){const days=monthDays(k),off=(dt(days[0]).getDay()+6)%7;return`<div class="cal ${mini?'mini':''}">${['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}${'<div></div>'.repeat(off)}${days.map(d=>{const ev=events().filter(e=>e.d===d),t=d===TODAY()?'today':'';if(mini)return sel?`<button class="day ${t} ${ev.length?'ev':''} ${d===sel?'sel':''}" data-ui="day" data-v="${d}" aria-label="${fdate(d)}">${+d.slice(8)}</button>`:`<div class="day ${t} ${ev.length?'ev':''}" title="${E(ev.map(e=>e.t).join(', '))}">${+d.slice(8)}</div>`;const s=dayScore(d);return`<div class="day ${t} ${s>=50?'good':''}">${+d.slice(8)}${s?`<span class="muted"> ${s}%</span>`:''}${ev.map(e=>`<em>${E(e.t)}</em>`).join('')}</div>`}).join('')}</div>`}
@@ -56,7 +60,7 @@ $('menu').innerHTML=icon('menu');$('menu').setAttribute('aria-expanded',!!ui.mor
 $('quick').hidden=!ui.quick||onb||!ready;$('quick').innerHTML=$('quick').hidden?'':quickSheet();$('backdrop').hidden=!(ui.quick||ui.more);
 const pills=ready&&!onb?pg.pills?.()||[]:[];
 $('head').innerHTML=onb?'':`${pg.eyebrow?`<div class="eyebrow">${pg.eyebrow()}</div>`:''}<h1 data-type="t-${tab}" data-speed="70">${pg.title}</h1>${pg.phrase?`<p data-type="p-${tab}" data-delay="600" data-speed="30">${pg.phrase}</p>`:''}<div class="pills">${pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>`;
-$('view').innerHTML=!ready?'<p class="muted">Chargement de votre espace…</p>':onb?onboarding():`<div class="grid" style="${ui.last===tab?'animation:none':''}">${pg.view()}</div>`;
+$('view').innerHTML=!ready?'<p class="muted">Chargement de ton espace…</p>':onb?onboarding():`<div class="grid" style="${ui.last===tab?'animation:none':''}">${pg.view()}</div>`;
 ui.last=tab;document.querySelectorAll('details[data-k]').forEach(d=>{d.open=ui.open.has(d.dataset.k)});if(a)$(a)?.focus({preventScroll:true});scrollTo(0,y);typewrite()}
 ACT.more=()=>{ui.more=!ui.more;ui.quick=false};
 ACT.close=()=>{ui.more=ui.quick=false};
@@ -82,10 +86,10 @@ async function restore(input){try{const j=JSON.parse(await input.files[0].text()
 let started=false;
 async function start(){if(started)return;started=true;$('gate').hidden=true;document.querySelector('.shell').hidden=false;
 addEventListener('hashchange',go);go();
-try{await pull()}catch(e){started=false;return gate('Impossible de charger vos données. Vérifiez la connexion (et que le script SQL a été exécuté).','Réessayer',start)}
+try{await pull()}catch(e){started=false;return gate('Impossible de charger tes données. Vérifie la connexion (et que le script SQL a été exécuté).','Réessayer',start)}
 assets=photos;downloads=files;$('status').textContent='Synchronisé';render();gcal.sync();
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')DOCS.forEach(flush);else{pull().catch(()=>{});if(Date.now()-(gcal.cache()?.at||0)>6e5)gcal.sync()}});
 addEventListener('beforeunload',e=>{if(DOCS.some(n=>state[n]?.dirty))e.preventDefault()})}
-async function boot(){if(!sb)return gate('Connexion impossible : vérifiez votre réseau puis rechargez la page.','Recharger',()=>location.reload());
+async function boot(){if(!sb)return gate('Connexion impossible : vérifie ton réseau puis recharge la page.','Recharger',()=>location.reload());
 const{data}=await sb.auth.getSession();if(location.search.includes('code='))history.replaceState(null,'',location.pathname+location.hash);
-user=data.session?.user;gcal.capture(data.session);if(user)return start();gate('Votre espace personnel.','Connexion avec Google',signIn)}
+user=data.session?.user;gcal.capture(data.session);if(user)return start();gate('Ton espace personnel.','Connexion avec Google',signIn)}

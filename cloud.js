@@ -30,4 +30,4 @@ const cloud={
 };
 function gate(msg,button,action){$('gate').hidden=false;document.querySelector('.shell').hidden=true;$('gate-msg').textContent=msg;typewrite();const b=$('gate-btn');b.hidden=!button;b.textContent=button||'';b.onclick=action}
 const signIn=async()=>{const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('gate-msg').textContent=error.message};
-async function signOut(){await Promise.all(DOCS.map(flush));if(DOCS.some(n=>state[n]?.dirty)){$('status').textContent='Pas encore enregistré : réessayez dans un instant';return}gcal.clear();await sb.auth.signOut({scope:'local'});location.reload()}
+async function signOut(){await Promise.all(DOCS.map(flush));if(DOCS.some(n=>state[n]?.dirty)){$('status').textContent='Pas encore enregistré : réessaie dans un instant';return}gcal.clear();await sb.auth.signOut({scope:'local'});location.reload()}

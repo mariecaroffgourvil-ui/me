@@ -22,7 +22,7 @@ const gcal={
     }catch(e){const off=/accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(e.body||'');
       /* accès refusé : on oublie le jeton pour que « Connecter » redemande l'autorisation */
       if(e.status===401||(e.status===403&&!off)){localStorage.removeItem('me-gtoken');if(e.status===403)localStorage.setItem('me-cal-consent','1')}
-      gcal.msg=off?'Activez « Google Calendar API » dans Google Cloud, puis réessayez.':e.status===403?'Touchez à nouveau « Connecter » et cochez l’accès à l’agenda.':'Agenda non actualisé.'}
+      gcal.msg=off?'Active « Google Calendar API » dans Google Cloud, puis réessaie.':e.status===403?'Touche à nouveau « Connecter » et coche l’accès à l’agenda.':'Agenda non actualisé.'}
     render()},
   clear(){['me-gcal','me-gtoken','me-cal-pending'].forEach(k=>localStorage.removeItem(k))}
 };
