@@ -33,7 +33,7 @@ out.push(nlHead(fdate(wk,{day:'numeric',...(wk.slice(5,7)!==end.slice(5,7)?{mont
 if(nums.length)out.push(nlB('deep',`<span class="l-eye">La semaine passée en ${nums.length} ${plur2(nums.length,'chiffre','chiffres')}</span><div class="nlnums" style="--n:${nums.length===4?2:nums.length}">${nums.map(([v,l])=>`<div><span class="l-num">${v}</span><span>${l}</span></div>`).join('')}</div>`));
 const win=shown('beauty')?habits('d').map(h=>({h,n:ld.filter(d=>isDone(d,h.id)).length})).sort((x,y)=>y.n-x.n)[0]:null;
 if(win?.n>=3)out.push(nlB('lime',`<span class="l-eye">Ta plus belle victoire</span><span class="l-huge">${win.n}/7</span><p class="l-strong">« ${E(win.h.t)} », ${win.n===7?'un sans-faute.':win.n===6?'presque sans faute.':'tu tiens le rythme.'}</p>`));
-const ev=rcSort(events().filter(e=>e.d>=wk&&e.d<=end)),prog=shown('fitness')?progAt(wk).filter(p=>!p.off):[],meals=shown('fitness')&&D.life.cfg?.meals!==false?Object.values(D.life.meals||{}).reduce((t,m)=>t+!!m?.l+!!m?.d,0):0,pay=shown('finance')?payments(wk,end):[];
+const ev=rcSort(events().filter(e=>e.d>=wk&&e.d<=end)),prog=shown('fitness')?progAt(wk).filter(p=>!p.off):[],meals=shown('fitness')&&D.life.cfg?.meals!==false?Object.values(mealsOf(wk)).reduce((t,m)=>t+!!m?.l+!!m?.d,0):0,pay=shown('finance')?payments(wk,end):[];
 if(ev.length||prog.length||meals||pay.length){out.push('<div class="nlt"><h3>Au programme</h3></div>');
 if(ev.length)out.push(nlB('white left',`<b>Ton agenda</b>${ev.slice(0,8).map(e=>`<span>${nlWhen(e)}</span>`).join('')}${ev.length>8?`<span>et ${ev.length-8} de plus</span>`:''}`));
 if(prog.length)out.push(nlB('sage left',`<b>Tes séances</b>${prog.map(p=>`<span>${E(p.day)} · ${E(p.name)}</span>`).join('')}`));
@@ -69,7 +69,7 @@ rows.push(['Ta priorité',inp(`journal.recapPrio.${nm}`,'text','Ta priorité de 
 out.push(nlB('peach',`<h3>Cap sur ${next}</h3>${nlList(rows)}${shown('finance')?'<button class="nlbtn" data-act="rcBudget">Préparer mon mois</button>':''}`));
 out.push(nlEnd(`On se retrouve le ${fdate(nd.at(-1),{day:'numeric',month:'long'})}.<br>Prends soin de toi.`));
 return`<article class="nl l-month wide"><div class="nlin-wrap">${out.join('')}</div></article>`}
-ACT.rcPrep=()=>{location.hash='dashboard';setTimeout(()=>{ui.prep=true;render();scrollTo(0,0)},60)};
+ACT.rcPrep=()=>{location.hash='dashboard';setTimeout(()=>{ui.prep=true;ui.mw=null;render();scrollTo(0,0)},60)};
 ACT.rcBudget=()=>{location.hash='finance';setTimeout(()=>{ui.filter.fin='Mois';ui.mopen=false;render()},60)};
 function recapView(){const list=rcList(),open=list.find(r=>r.id===ui.rc);
 if(open)return`<div class="wide row between"><button class="ghost" data-act="rcBack">‹ Mes récaps</button><h2>${open.title}</h2></div>`+(open.type==='w'?rcWeek(open.k):rcMonth(open.k));

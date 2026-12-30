@@ -497,3 +497,6 @@ html[data-theme=dark] .sprow{border:0;border-bottom:1px solid var(--line);border
 .big.spover{color:#a5432a}html[data-theme=dark] .big.spover{color:#de917d}
 .pcard.over{background:#fbe6d0;border-color:#c9773a}html[data-theme=dark] .pcard.over{background:#4a3423;border-color:#c9773a}
 .nl .nlrow{color:#23260f}
+
+/* repas : choix de la semaine */
+.mealseg{display:flex;flex-wrap:wrap;margin-bottom:6px}

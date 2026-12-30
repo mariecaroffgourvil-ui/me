@@ -32,7 +32,7 @@ const byTime=d=>events().filter(e=>e.d===d).sort((a,b)=>(a.time||'').localeCompa
 function todayCard(){const t=TODAY(),next=byTime(dayPlus(t,1));
 return card('Aujourd’hui',evList(byTime(t),false)+`<h3>Demain</h3>${next.slice(0,3).map(e=>`<div class="li mini"><span class="muted">${e.time||'Journée'}</span><span class="grow">${evColor(e)?calDot(evColor(e)):''}${E(e.t)}</span></div>`).join('')||empty('Rien de prévu.')}${next.length>3?`<p class="muted">+ ${next.length-3} autre(s)</p>`:''}<details data-k="avenir"><summary>Événements à venir</summary>${evList(upcoming(null,15),true)}</details>${gcal.cache()?'':'<p><button class="ghost" data-act="gcal">Connecter Google Agenda</button></p>'}`,'wide')}
 function mealCard(){const i=(dt(TODAY()).getDay()+6)%7,todo=D.life.shop.map((x,k)=>[x,k]).filter(([x])=>!x.done);
-const m=D.life.meals[i]||{},meal=(l,v)=>`<button class="mealtile ${v?'':'todo'}" data-act="seeMeals"><span>${l}</span><b>${E(v||'À prévoir')}</b>${v?'':'<i aria-hidden="true">+</i>'}</button>`;
+const m=mealsOf(weekOf(TODAY()))[i]||{},meal=(l,v)=>`<button class="mealtile ${v?'':'todo'}" data-act="seeMeals"><span>${l}</span><b>${E(v||'À prévoir')}</b>${v?'':'<i aria-hidden="true">+</i>'}</button>`;
 return card('Repas du jour',`<div class="meals">${meal('Midi',m.l)}${meal('Soir',m.d)}</div><button class="shopline" data-act="seeMeals"><span>Courses</span><span>${todo.length?todo.length+' article'+(todo.length>1?'s':'')+' · '+E(todo.slice(0,3).map(([x])=>x.t).join(', ')):'Liste vide'} ›</span></button>`,'wide')}
 /* prochains prélèvements : abonnements (jour du mois) et mensualités */
 const onDay=(k,day)=>k+'-'+String(Math.min(N(day),monthDays(k).length)).padStart(2,'0');
@@ -49,16 +49,16 @@ ACT.addSport=()=>{ui.quick=true;ui.qk='sport';ui.more=false};
 /* préparer ma semaine : le dimanche, la semaine qui vient ; sinon la semaine en cours */
 const prepWeek=()=>{const t=TODAY();return dow(t)===6?dayPlus(t,1):weekOf(t)};
 const DAYFULL=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
-function prepView(){const wk=prepWeek(),last=dayPlus(wk,-7),[a,b]=weekScore(last),n=sessionGoal(),next=addM(TODAY().slice(0,7),1),tasks=D.journal.tasks.filter(x=>x.span==='s'&&x.key===wk);
+function prepView(){const wk=prepWeek(),mw=mealWk(),mp=`life.mealWeeks.${mw}`,last=dayPlus(wk,-7),[a,b]=weekScore(last),n=sessionGoal(),next=addM(TODAY().slice(0,7),1),tasks=D.journal.tasks.filter(x=>x.span==='s'&&x.key===wk);
 return`<div class="wide row between"><button class="ghost" data-act="prepClose">‹ Accueil</button><h2>Ma semaine du ${fdate(wk)}</h2></div>`
 +card('Le bilan de la semaine du '+fdate(last),`<div class="row between"><span>Routines tenues</span><b>${pct(a,b)} %</b></div>${bar(pct(a,b))}<div class="row between"><span>Séances de sport</span><b>${sessionsIn(last)} / ${n}</b></div>`,'wide')
 +(!shown('fitness')?'':card('Mes séances',D.life.program.map((p,i)=>p.off?'':`<div class="li"><span class="grow">${E(p.name)}</span>${sel(`life.program.${i}.day`,DAYFULL,'Jour de '+p.name)}</div>`).join('')||empty('Aucune séance au programme.'),'wide')
-+card('Mes menus',DAYFULL.map((d,i)=>`<div class="prepday"><b>${d}</b>${inp(`life.meals.${i}.l`,'text',d+' midi','','Déjeuner')}${inp(`life.meals.${i}.d`,'text',d+' soir','','Dîner')}</div>`).join('')+'<h3>Courses</h3>'+D.life.shop.map((x,k)=>x.done?'':`<div class="li">${chk(`life.shop.${k}.done`,x.t)}<span class="grow">${E(x.t)}</span>${del('life.shop',x.id)}</div>`).join('')+addForm('life.shop',[['t','Article']]),'wide'))
++card('Mes menus',mealPick(mw)+DAYFULL.map((d,i)=>`<div class="prepday"><b>${d}</b>${inp(`${mp}.${i}.l`,'text',d+' midi','','Déjeuner')}${inp(`${mp}.${i}.d`,'text',d+' soir','','Dîner')}</div>`).join('')+'<h3>Courses</h3>'+D.life.shop.map((x,k)=>x.done?'':`<div class="li">${chk(`life.shop.${k}.done`,x.t)}<span class="grow">${E(x.t)}</span>${del('life.shop',x.id)}</div>`).join('')+addForm('life.shop',[['t','Article']]),'wide'))
 +card('Mes priorités',tasks.map(x=>`<div class="li"><span class="grow">${E(x.t)}</span>${del('journal.tasks',x.id)}</div>`).join('')+'<form class="row" data-prep><input name="t" id="prep-t" class="grow" placeholder="Une chose à faire cette semaine-là" required><button class="go">Ajouter</button></form>','wide')
 +(+TODAY().slice(8)>=25&&!D.budget.months[next]?card('Fin de mois',`<p>Le budget de ${mName(next)} n’est pas encore prêt.</p><button class="ghost" data-act="prepBudget">Le préparer</button>`,'wide'):'')
 +'<div class="wide center"><button class="go full-btn" data-act="prepDone">Ma semaine est prête</button></div>'}
 const prepCard=()=>{const d=dow(TODAY()),due=(d===6||d===0)&&D.journal.prep!==prepWeek();return due?card('Préparer ma semaine','<p class="muted">Bilan, séances, menus et priorités : cinq minutes.</p><button class="go full-btn" data-act="prep">Commencer</button>','wide'):''};
-ACT.prep=()=>{ui.prep=true;setTimeout(()=>scrollTo(0,0))};
+ACT.prep=()=>{ui.prep=true;ui.mw=null;setTimeout(()=>scrollTo(0,0))};
 ACT.prepClose=()=>{ui.prep=false;setTimeout(()=>scrollTo(0,0))};
 ACT.prepDone=()=>{ui.prep=false;set('journal.prep',prepWeek());toast('Belle semaine ✓');setTimeout(()=>scrollTo(0,0))};
 ACT.prepBudget=()=>{ui.prep=false;location.hash='finance';setTimeout(()=>{ui.filter.fin='Mois';ui.mopen=false;render()})};
@@ -75,7 +75,7 @@ const mark=(field,d,id)=>{((D.habits[field]??={})[d]??={})[id]=1;save('habits')}
 ACT.skip=d=>{const h=D.habits.list.find(x=>x.id===d.id);mark('skip',skipKey(h,TODAY()),h.id);toast(h.f==='m'?'Passée pour ce mois-ci':h.f==='w'&&(h.auto||!h.days?.length)?'Passée pour cette semaine':'Passée pour aujourd’hui')};
 ACT.postpone=d=>{mark('later',dayPlus(TODAY(),1),d.id);toast('Reportée à demain')};
 ACT.unskip=d=>{const h=D.habits.list.find(x=>x.id===d.id);delete D.habits.skip?.[skipKey(h,TODAY())]?.[h.id];delete D.habits.later?.[dayPlus(TODAY(),1)]?.[h.id];save('habits');toast('Routine remise dans ta liste')};
-ACT.seeMeals=()=>{ui.hzSkip=true;ui.filter.fit='Repas';location.hash='fitness'};
+ACT.seeMeals=()=>{ui.mw=weekOf(TODAY());ui.hzSkip=true;ui.filter.fit='Repas';location.hash='fitness'};
 ACT.hday=d=>{const k=`habits.done.${d.d}.${d.id}`;set(k,!get(k))};
 ACT.rec=d=>{const i=D.habits.list.findIndex(x=>x.id===d.id),h={...D.habits.list[i]},v=+d.v;
 if(d.k==='f'){h.f=d.v;if(d.v==='d')h.slot=h.slot||'day';if(d.v==='w')h.n=h.days?.length||1;if(d.v==='m')h.wk=h.wk||1}

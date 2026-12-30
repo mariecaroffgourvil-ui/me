@@ -127,10 +127,21 @@ return`<div class="wide row between"><button data-ui="wk" data-v="${shift(-1)}" 
 +`<section class="card wide"><div class="kicker">Tes séances</div><div class="big">${done} <small class="muted">/ ${n}</small></div>${bar(pct(done,n))}<p class="muted">${done>=n?'Semaine complète, bravo.':'Une séance à la fois.'}</p></section>`
 +`<div class="pcards wide">${list.map(one).join('')}<details data-k="add-sess" class="pcard add"><summary><span class="plus">+</span>Ajouter une séance</summary><form data-sess><input name="name" id="ns-n" placeholder="Nom" aria-label="Nom" required><select name="type" aria-label="Type">${STYPES.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select><select name="day" aria-label="Jour">${FULLDAYS.map(d=>`<option>${d}</option>`).join('')}</select><input name="dur" type="number" min="0" inputmode="numeric" placeholder="Durée en minutes" aria-label="Durée en minutes"><button class="go">Ajouter</button></form></details></div>`
 +'<div class="wide center"><button class="ghost" data-act="hzOpen">Refaire la configuration</button></div>'}
+/* des repas par semaine ; l'ancienne grille unique devient celle de la semaine en cours */
+function mealWeeks(){const l=D.life;if(!l.mealWeeks){const old=Object.values(l.meals||{}).some(m=>m?.l||m?.d);l.mealWeeks=old?{[weekOf(TODAY())]:l.meals}:{};l.meals={};save('life')}return l.mealWeeks}
+const mealsOf=wk=>mealWeeks()[wk]||{};
+/* à partir du vendredi, on prépare la semaine suivante */
+function mealWk(){const now=weekOf(TODAY()),next=dayPlus(now,7);return ui.mw===now||ui.mw===next?ui.mw:dow(TODAY())>=4?next:now}
+const hasMeals=wk=>Object.values(mealsOf(wk)).some(m=>m?.l||m?.d);
+function mealPick(wk){const now=weekOf(TODAY()),prev=dayPlus(wk,-7);
+return`<div class="seg mealseg">${[[now,'Cette semaine'],[dayPlus(now,7),'Semaine prochaine']].map(([k,t])=>`<button class="${k===wk?'on':''}" data-ui="mw" data-v="${k}" aria-pressed="${k===wk}">${t}</button>`).join('')}</div><p class="muted">Repas du ${fdate(wk)} au ${fdate(dayPlus(wk,6))}</p>${hasMeals(prev)?`<button class="ghost" data-act="mealCopy" data-v="${wk}">Reprendre la semaine précédente</button>`:''}`}
+/* ne remplit que les cases vides */
+ACT.mealCopy=d=>{const src=mealsOf(dayPlus(d.v,-7)),dst=mealWeeks()[d.v]??={};for(const[i,m]of Object.entries(src)){const x=dst[i]??={};for(const k of['l','d'])if(!x[k]&&m[k])x[k]=m[k]}save('life');toast('Repas repris ✓')};
 function fitMeals(){const l=D.life,t=TODAY(),today=dow(t);
-const day=(d,i)=>{const m=l.meals[i]||{};if(ui.ed==='meal'+i)return`<div class="pcard open besoins"><b>${d}</b><div class="pgrid"><label class="pfield"><span>Midi</span>${inp(`life.meals.${i}.l`,'text','Déjeuner '+d,'','Déjeuner')}</label><label class="pfield"><span>Soir</span>${inp(`life.meals.${i}.d`,'text','Dîner '+d,'','Dîner')}</label></div><div class="pactions"><span></span><button class="go" data-ui="ed" data-v="">OK</button></div></div>`;
-return`<button class="pcard ${i===today?'epargne':''}" data-ui="ed" data-v="meal${i}" aria-label="Modifier les repas de ${d}"><span class="pname"><b>${d}</b></span><span class="pnote">Midi · ${E(m.l||'à prévoir')}</span><span class="pnote">Soir · ${E(m.d||'à prévoir')}</span></button>`};
-return (l.cfg?.meals===false?'':`<div class="pcards wide">${FULLDAYS.map(day).join('')}</div>`)
+const wk=mealWk(),p=`life.mealWeeks.${wk}`,cur=wk===weekOf(t);mealWeeks();
+const day=(d,i)=>{const m=mealsOf(wk)[i]||{};if(ui.ed==='meal'+i)return`<div class="pcard open besoins"><b>${d}</b><div class="pgrid"><label class="pfield"><span>Midi</span>${inp(`${p}.${i}.l`,'text','Déjeuner '+d,'','Déjeuner')}</label><label class="pfield"><span>Soir</span>${inp(`${p}.${i}.d`,'text','Dîner '+d,'','Dîner')}</label></div><div class="pactions"><span></span><button class="go" data-ui="ed" data-v="">OK</button></div></div>`;
+return`<button class="pcard ${cur&&i===today?'epargne':''}" data-ui="ed" data-v="meal${i}" aria-label="Modifier les repas de ${d}"><span class="pname"><b>${d}</b></span><span class="pnote">Midi · ${E(m.l||'à prévoir')}</span><span class="pnote">Soir · ${E(m.d||'à prévoir')}</span></button>`};
+return (l.cfg?.meals===false?'':`<div class="wide">${mealPick(wk)}</div><div class="pcards wide">${FULLDAYS.map(day).join('')}</div>`)
 +card('Courses',l.shop.map((x,i)=>`<div class="li">${chk(`life.shop.${i}.done`,x.t)}<span class="grow ${x.done?'done':''}">${E(x.t)}</span>${del('life.shop',x.id)}</div>`).join('')+addForm('life.shop',[['t','Article']]),'wide')
 +listCard('Idées de repas','life.ideas','Une idée de repas')
 }
