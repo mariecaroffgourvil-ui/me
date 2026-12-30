@@ -2,7 +2,7 @@
 const firstName=()=>D.journal?.ob?.name||(user?.user_metadata?.given_name||user?.user_metadata?.full_name||'').trim().split(' ')[0];
 const slotNow=()=>{const h=new Date().getHours();return h<12?'am':h<18?'day':'pm'};
 const ring=(v,label)=>`<div class="ring" style="--v:${v}"><b>${label}</b></div>`;
-function weekStrip(){const t=TODAY(),ev=new Set(events().map(e=>e.d));return`<div class="week">${weekDays(weekOf(t)).map(d=>`<button class="${d===t?'on':''} ${ev.has(d)?'has':''}" data-act="gotoDay" data-d="${d}" aria-label="${fdate(d,{weekday:'long',day:'numeric',month:'long'})}"><b>${+d.slice(8)}</b><span>${dt(d).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</span><i></i></button>`).join('')}</div>`}
+function weekStrip(){const t=TODAY(),ev=new Set(events().map(e=>e.d));return`<div class="week">${weekDays(weekOf(t)).map(d=>`<button class="${d===t?'on':''} ${d===ui.day?'sel':''} ${ev.has(d)?'has':''}" data-act="gotoDay" data-d="${d}" aria-label="${fdate(d,{weekday:'long',day:'numeric',month:'long'})}"><b>${+d.slice(8)}</b><span>${dt(d).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</span><i></i></button>`).join('')}</div>`}
 function hero(){const[a,b]=spanCount();
 return`<section class="card hero wide"><div><div class="kicker">Mes routines</div><div class="big">${a}<small> / ${b}</small></div><div>${a===b&&b?'Journée complète':'faites'}</div></div>${ring(pct(a,b),pct(a,b)+' %')}</section>`}
 function tiles(){const t=TODAY(),wk=weekOf(t),n=sessionGoal(),goal=T('water')||2,l=litres(t);
@@ -30,13 +30,13 @@ document.addEventListener('change',e=>{const t=e.target,id=t.dataset.steps,v=+t.
 const dayPlus=(d,n)=>{const x=dt(d);x.setDate(x.getDate()+n);return iso(x)};
 const byTime=d=>events().filter(e=>e.d===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 function todayCard(){const t=TODAY(),next=byTime(dayPlus(t,1));
-return card('Aujourd’hui',evList(byTime(t),false)+`<h3>Demain</h3>${next.slice(0,3).map(e=>`<div class="li mini"><span class="muted">${e.time||'Journée'}</span><span class="grow">${evColor(e)?calDot(evColor(e)):''}${E(e.t)}</span></div>`).join('')||empty('Rien de prévu.')}${next.length>3?`<p class="muted">+ ${next.length-3} autre(s)</p>`:''}${gcal.cache()?'':'<p><button class="ghost" data-act="gcal">Connecter Google Agenda</button></p>'}`,'wide')}
+return card('Aujourd’hui',evList(byTime(t),false)+`<h3>Demain</h3>${next.slice(0,3).map(e=>`<div class="li mini"><span class="muted">${e.time||'Journée'}</span><span class="grow">${evColor(e)?calDot(evColor(e)):''}${E(e.t)}</span></div>`).join('')||empty('Rien de prévu.')}${next.length>3?`<p class="muted">+ ${next.length-3} autre(s)</p>`:''}<details data-k="avenir"><summary>Événements à venir</summary>${evList(upcoming(null,15),true)}</details>${gcal.cache()?'':'<p><button class="ghost" data-act="gcal">Connecter Google Agenda</button></p>'}`,'wide')}
 function mealCard(){const i=(dt(TODAY()).getDay()+6)%7,todo=D.life.shop.map((x,k)=>[x,k]).filter(([x])=>!x.done);
 const m=D.life.meals[i]||{},meal=(l,v)=>`<button class="mealtile ${v?'':'todo'}" data-act="seeMeals"><span>${l}</span><b>${E(v||'À prévoir')}</b>${v?'':'<i aria-hidden="true">+</i>'}</button>`;
 return card('Repas du jour',`<div class="meals">${meal('Midi',m.l)}${meal('Soir',m.d)}</div><button class="shopline" data-act="seeMeals"><span>Courses</span><span>${todo.length?todo.length+' article'+(todo.length>1?'s':'')+' · '+E(todo.slice(0,3).map(([x])=>x.t).join(', ')):'Liste vide'} ›</span></button>`,'wide')}
 /* prochains prélèvements : abonnements (jour du mois) et mensualités */
 const onDay=(k,day)=>k+'-'+String(Math.min(N(day),monthDays(k).length)).padStart(2,'0');
-function payments(){const t=TODAY(),end=weekDays(weekOf(t))[6],out=[],m=t.slice(0,7);
+function payments(t=TODAY(),end=weekDays(weekOf(t))[6]){const out=[],m=t.slice(0,7);
 for(const s of D.budget.subs)if(s.day&&!s.to)for(const k of[m,addM(m,1)]){const d=onDay(k,s.day);if(d>=t&&d<=end){out.push({d,t:s.t,v:N(s.v),info:'Abonnement'});break}}
 const B=D.budget;for(const c of B.cats)if(c.day&&c.type==='Charges'&&!c.archived)for(const k of[m,addM(m,1)]){const d=onDay(k,c.day),v=N((B.months[k]||B.months[curBudget()])?.amt?.[c.id]);if(v&&d>=t&&d<=end){out.push({d,t:c.name,v,info:'Charge'});break}}
 for(const p of B.plans)if(p.annual&&!p.to)for(const y of[+t.slice(0,4),+t.slice(0,4)+1]){const d=y+p.due.slice(4);if(d>=p.due&&d>=t&&d<=end){out.push({d,t:p.t,v:N(p.total),info:'Dépense annuelle'});break}}
@@ -64,8 +64,9 @@ ACT.prepDone=()=>{ui.prep=false;set('journal.prep',prepWeek());toast('Belle sema
 ACT.prepBudget=()=>{ui.prep=false;location.hash='finance';setTimeout(()=>{ui.filter.fin='Mois';ui.mopen=false;render()})};
 addEventListener('hashchange',()=>ui.prep=false);
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.prep===undefined)return;e.preventDefault();set('journal.tasks',[...D.journal.tasks,{id:uid(),t:new FormData(f).get('t'),span:'s',key:prepWeek(),done:false}]);f.reset();render()});
-function home(){if(ui.prep)return prepView();return`<div class="col">${prepCard()}${D.journal.ob?.paused?card('','<div class="row between"><span>Ton onboarding n’est pas terminé.</span><button class="go" data-act="redo">Reprendre</button></div>','wide'):''}${weekStrip()}${shown('beauty')?hero():''}${shown('fitness')?tiles():''}${shown('beauty')?routine():''}</div><div class="col">${todayCard()}${shown('fitness')?mealCard():''}${shown('finance')?payCard():''}<button class="ghost full-btn" data-act="prep">Préparer ma semaine</button></div>`}
-ACT.gotoDay=d=>{ui.cm=d.d.slice(0,7);ui.day=d.d;location.hash='calendrier'};
+function home(){if(ui.prep)return prepView();return`<div class="col">${prepCard()}${D.journal.ob?.paused?card('','<div class="row between"><span>Ton onboarding n’est pas terminé.</span><button class="go" data-act="redo">Reprendre</button></div>','wide'):''}${weekStrip()}${dayCard()}${rcHomeCard()}${shown('beauty')?hero():''}${shown('fitness')?tiles():''}${shown('beauty')?routine():''}</div><div class="col">${todayCard()}${shown('fitness')?mealCard():''}${shown('finance')?payCard():''}<button class="ghost full-btn" data-act="prep">Préparer ma semaine</button></div>`}
+ACT.gotoDay=d=>{ui.day=ui.day===d.d?null:d.d};
+const dayCard=()=>ui.day?card(fdate(ui.day,{weekday:'long',day:'numeric',month:'long'}),evList(byTime(ui.day),true),'wide'):'';
 ACT.habit=d=>{const h=D.habits.list.find(x=>x.id===d.id),t=TODAY();if(!h)return;if(h.auto==='sport'){location.hash='fitness';return}ui.pop=h.id;setTimeout(()=>ui.pop='',500);
 if(h.f==='w'&&!h.days?.length){const k='habits.done.w'+weekOf(t)+'.'+h.id,c=N(get(k));set(k,c>=N(h.n)?0:c+1);return}
 if(h.f==='m'){const k='habits.done.m'+t.slice(0,7)+'.'+h.id,on=!get(k);set(k,on&&t);if(on)toast('Fait pour ce mois-ci ✓');return}

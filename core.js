@@ -49,13 +49,14 @@ function pic(p,label){const id=get(p);return`<div class="pic">${id?`<img src="${
 function calendar(k,mini,sel){const days=monthDays(k),off=(dt(days[0]).getDay()+6)%7;return`<div class="cal ${mini?'mini':''}">${['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}${'<div></div>'.repeat(off)}${days.map(d=>{const ev=events().filter(e=>e.d===d),t=d===TODAY()?'today':'';if(mini)return sel?`<button class="day ${t} ${ev.length?'ev':''} ${d===sel?'sel':''}" data-ui="day" data-v="${d}" aria-label="${fdate(d)}">${+d.slice(8)}<span class="dots">${[...new Set(ev.map(evColor).filter(Boolean))].slice(0,3).map(calDot).join('')}</span></button>`:`<div class="day ${t} ${ev.length?'ev':''}" title="${E(ev.map(e=>e.t).join(', '))}">${+d.slice(8)}</div>`;const s=dayScore(d);return`<div class="day ${t} ${s>=50?'good':''}">${+d.slice(8)}${s?`<span class="muted"> ${s}%</span>`:''}${ev.map(e=>`<em>${E(e.t)}</em>`).join('')}</div>`}).join('')}</div>`}
 /* rendu et interactions */
 let down=false,pending=false;
-const ICONS={dashboard:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',fitness:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z',finance:'M3 7h18v12H3zM3 11h18M7 15h3',calendrier:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',plus:'M12 5v14M5 12h14',menu:'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z'};
-const TABS={dashboard:'Accueil',fitness:'Santé',finance:'Finance',calendrier:'Agenda'};
+const ICONS={dashboard:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',fitness:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z',finance:'M3 7h18v12H3zM3 11h18M7 15h3',recaps:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5',plus:'M12 5v14M5 12h14',menu:'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z'};
+const TABS={dashboard:'Accueil',fitness:'Santé',finance:'Finance',recaps:'Mes récaps'};
 const icon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 function render(){const a=document.activeElement?.id,pg=PAGES[tab],y=scrollY,ready=DOCS.every(n=>D[n]),onb=ready&&!D.journal.onboarded;document.body.classList.toggle('onb-on',!!onb);
-const links=Object.entries(PAGES).filter(([k])=>!ready||shown(k)).map(([k,p])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}>${p.nav}</a>`).join('');
+const news=ready&&!onb?rcCount():0,badge=k=>k==='recaps'&&news?`<b class="badge" aria-label="${news} nouveau">${news}</b>`:'';
+const links=Object.entries(PAGES).filter(([k])=>!ready||shown(k)).map(([k,p])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}>${p.nav}${badge(k)}</a>`).join('');
 $('nav').innerHTML=links;
-$('tabbar').innerHTML=Object.entries(TABS).filter(([k])=>!ready||shown(k)).map(([k,t])=>`<a href="#${k}" aria-label="${t}" ${k===tab?'aria-current="page"':''}>${icon(k)}</a>`).join('')+`<button data-act="quick" aria-label="Ajouter" aria-expanded="${!!ui.quick}">${icon('plus')}</button>`;
+$('tabbar').innerHTML=Object.entries(TABS).filter(([k])=>!ready||shown(k)).map(([k,t])=>`<a href="#${k}" aria-label="${t}" ${k===tab?'aria-current="page"':''}>${icon(k)}${badge(k)}</a>`).join('')+`<button data-act="quick" aria-label="Ajouter" aria-expanded="${!!ui.quick}">${icon('plus')}</button>`;
 $('menu').innerHTML=icon('menu');$('menu').setAttribute('aria-expanded',!!ui.more);$('sheet').hidden=!ui.more;$('sheet').innerHTML=links;
 $('quick').hidden=!ui.quick||onb||!ready;$('quick').innerHTML=$('quick').hidden?'':quickSheet();$('backdrop').hidden=!(ui.quick||ui.more);
 const pills=ready&&!onb?pg.pills?.()||[]:[];

@@ -439,3 +439,11 @@ html[data-theme=dark] .card button.swatch{border-color:#202315}
 html[data-theme=dark] .film .poster{background:linear-gradient(160deg,#3b4418,#14160a);color:#eef0de}
 html[data-theme=dark] .seg button.on{background:#3a401f;box-shadow:none}
 @media(max-width:800px){html[data-theme=dark] .tabbar button{background:#d8ec76;color:#1b1d0e}}
+
+/* récaps, pastille, réglages */
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:8px;border-radius:99px;background:#d9472b;color:#fff;font-size:11px;font-weight:600;line-height:1}
+.tabbar a{position:relative}.tabbar a .badge{position:absolute;top:0;right:-2px;margin:0}
+.rclist{display:flex;flex-direction:column;gap:10px}.rclist .rcitem{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:16px 18px;border-radius:24px;background:var(--glass);border:1px solid var(--line);color:var(--t)}.rcitem b{display:block;font-weight:500}.rcitem small{color:var(--m)}.rcitem em{font-style:normal;font-size:12px;background:var(--lime);color:#1b1d0e;border-radius:99px;padding:4px 10px}.rcitem i{font-style:normal;color:var(--m)}
+.week button.sel{outline:2px solid var(--olive);outline-offset:-2px}
+.settings{display:flex;flex-direction:column;gap:14px;min-width:0}@media(min-width:700px){.settings{display:block;columns:2;column-gap:14px}.settings>*{break-inside:avoid;margin-bottom:14px}}
+html[data-theme=dark] .stile.water{--fill:#2c4023}html[data-theme=dark] .stile.sport{--fill:#404a1c}html[data-theme=dark] .stile.money{--fill:#4a3423}html[data-theme=dark] .stile.books{--fill:#3d3a26}
