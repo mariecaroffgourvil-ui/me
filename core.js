@@ -26,6 +26,7 @@ s.version++;if(s.rev===rev){s.dirty=false;if(!DOCS.some(k=>state[k].dirty))$('st
 /* relit la base sans toucher aux documents en attente d'enregistrement */
 async function pull(force){const rows=await cloud.read();let changed=false;for(const n of DOCS){const s=state[n]??={dirty:false,rev:0},row=rows.find(r=>r.doc===n),version=row?.version||0;
 if(s.dirty||(s.loaded&&s.version===version))continue;D[n]={...SEED[n](),...(row?.data||{})};s.version=version;s.loaded=true;changed=true}
+if(changed&&migrate())save('budget');
 if(changed||force){await photos.load().catch(()=>{});render()}}
 /* composants */
 const fid=p=>'f-'+p.replace(/\W/g,'_');
@@ -41,17 +42,26 @@ const empty=t=>`<p class="muted">${t}</p>`;
 function chart(vals,labels,unit=''){const v=vals.filter(x=>x!=null);if(!v.length)return empty('Le graphique apparaîtra avec vos premières données.');let lo=Math.min(...v),hi=Math.max(...v);if(lo===hi){lo-=1;hi+=1}const X=i=>30+i*(540/Math.max(1,vals.length-1)),Y=x=>130-(x-lo)/(hi-lo)*105;const pts=vals.map((x,i)=>x==null?null:[X(i),Y(x),x,i]).filter(Boolean),l=pts.at(-1),step=Math.ceil(vals.length/8);
 return`<svg class="chart" viewBox="0 0 600 165" role="img" aria-label="Évolution"><polyline fill="none" stroke="#111" stroke-width="1.5" points="${pts.map(p=>p[0]+','+p[1]).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3"><title>${E(labels[p[3]])} : ${p[2]}${unit}</title></circle>`).join('')}<circle cx="${l[0]}" cy="${l[1]}" r="9" fill="#dcff3c"/><circle cx="${l[0]}" cy="${l[1]}" r="3"/><text x="${Math.min(560,l[0])}" y="${l[1]-14}" text-anchor="middle" font-size="12">${l[2].toLocaleString('fr-FR')}${unit}</text>${labels.map((t,i)=>i%step?'':`<text x="${X(i)}" y="157" font-size="11" fill="#7e7e85" text-anchor="middle">${E(t)}</text>`).join('')}</svg>`}
 function pic(p,label){const id=get(p);return`<div class="pic">${id?`<img src="${E(photos.url(id))}" alt="${E(label)}">`:''}<div class="${id?'tools':''}">${assets?`<label class="btn">${id?'Remplacer':'＋ '+E(label)}<input type="file" accept="image/*" data-img="${p}"></label>`:`<span class="muted">${E(label)}</span>`}${id&&assets?`<button data-unimg="${p}" aria-label="Retirer la photo">✕</button>`:''}</div></div>`}
-function calendar(k,mini){const days=monthDays(k),off=(dt(days[0]).getDay()+6)%7;return`<div class="cal ${mini?'mini':''}">${['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}${'<div></div>'.repeat(off)}${days.map(d=>{const ev=events().filter(e=>e.d===d),t=d===TODAY()?'today':'';if(mini)return`<div class="day ${t} ${ev.length?'ev':''}" title="${E(ev.map(e=>e.t).join(', '))}">${+d.slice(8)}</div>`;const s=dayScore(d);return`<div class="day ${t} ${s>=50?'good':''}">${+d.slice(8)}${s?`<span class="muted"> ${s}%</span>`:''}${ev.map(e=>`<em>${E(e.t)}</em>`).join('')}</div>`}).join('')}</div>`}
+function calendar(k,mini,sel){const days=monthDays(k),off=(dt(days[0]).getDay()+6)%7;return`<div class="cal ${mini?'mini':''}">${['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}${'<div></div>'.repeat(off)}${days.map(d=>{const ev=events().filter(e=>e.d===d),t=d===TODAY()?'today':'';if(mini)return sel?`<button class="day ${t} ${ev.length?'ev':''} ${d===sel?'sel':''}" data-ui="day" data-v="${d}" aria-label="${fdate(d)}">${+d.slice(8)}</button>`:`<div class="day ${t} ${ev.length?'ev':''}" title="${E(ev.map(e=>e.t).join(', '))}">${+d.slice(8)}</div>`;const s=dayScore(d);return`<div class="day ${t} ${s>=50?'good':''}">${+d.slice(8)}${s?`<span class="muted"> ${s}%</span>`:''}${ev.map(e=>`<em>${E(e.t)}</em>`).join('')}</div>`}).join('')}</div>`}
 /* rendu et interactions */
 let down=false,pending=false;
-function render(){const a=document.activeElement?.id,pg=PAGES[tab],y=scrollY;const[title,phrase,pills]=[pg.title,pg.phrase,pg.pills?.()||[]];
-$('nav').innerHTML=Object.entries(PAGES).map(([k,p])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}>${p.nav}</a>`).join('');
-$('head').innerHTML=`<h1>${title}</h1>${phrase?`<p>${phrase}</p>`:''}<div class="pills">${pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>`;
-$('view').innerHTML=DOCS.every(n=>D[n])?`<div class="grid" style="${ui.last===tab?'animation:none':''}">${pg.view()}</div>`:'<p class="muted">Chargement de votre espace…</p>';
-ui.last=tab;document.querySelectorAll('details[data-k]').forEach(d=>{d.open=ui.open.has(d.dataset.k)});if(a)$(a)?.focus({preventScroll:true});scrollTo(0,y)}
+const ICONS={dashboard:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',fitness:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z',finance:'M3 7h18v12H3zM3 11h18M7 15h3',calendrier:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',plus:'M5 12h.01M12 12h.01M19 12h.01'};
+const TABS={dashboard:'Accueil',fitness:'Santé',finance:'Finance',calendrier:'Agenda'};
+const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
+function render(){const a=document.activeElement?.id,pg=PAGES[tab],y=scrollY,ready=DOCS.every(n=>D[n]),onb=ready&&!D.journal.onboarded;document.body.classList.toggle('onb-on',!!onb);
+const links=Object.entries(PAGES).map(([k,p])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}>${p.nav}</a>`).join('');
+$('nav').innerHTML=links;
+$('tabbar').innerHTML=Object.entries(TABS).map(([k,t])=>`<a href="#${k}" ${k===tab&&!ui.more?'aria-current="page"':''}>${icon(k)}<span>${t}</span></a>`).join('')+`<button data-act="more" aria-expanded="${!!ui.more}" class="${ui.more||!TABS[tab]?'on':''}">${icon('plus')}<span>Plus</span></button>`;
+$('sheet').hidden=!ui.more;$('sheet').innerHTML=links;
+const pills=ready&&!onb?pg.pills?.()||[]:[];
+$('head').innerHTML=onb?'':`${pg.eyebrow?`<div class="eyebrow">${pg.eyebrow()}</div>`:''}<h1 data-type="t-${tab}" data-speed="70">${pg.title}</h1>${pg.phrase?`<p data-type="p-${tab}" data-delay="600" data-speed="30">${pg.phrase}</p>`:''}<div class="pills">${pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>`;
+$('view').innerHTML=!ready?'<p class="muted">Chargement de votre espace…</p>':onb?onboarding():`<div class="grid" style="${ui.last===tab?'animation:none':''}">${pg.view()}</div>`;
+ui.last=tab;document.querySelectorAll('details[data-k]').forEach(d=>{d.open=ui.open.has(d.dataset.k)});if(a)$(a)?.focus({preventScroll:true});scrollTo(0,y);typewrite()}
+ACT.more=()=>ui.more=!ui.more;
 const later=()=>{if(down)pending=true;else setTimeout(render)};
 addEventListener('pointerdown',()=>down=true,true);addEventListener('pointerup',()=>setTimeout(()=>{down=false;if(pending){pending=false;render()}},30),true);addEventListener('pointercancel',()=>down=false,true);
-function go(){const h=location.hash.slice(1);tab=PAGES[h]?h:'dashboard';render();scrollTo(0,0);const c=$('nav').querySelector('[aria-current]');if(innerWidth<=800&&c)$('nav').scrollLeft=c.offsetLeft-60}
+function go(){const h=location.hash.slice(1);tab=PAGES[h]?h:'dashboard';ui.more=false;ui.danger='';TW.reset();render();scrollTo(0,0)}
+document.addEventListener('click',e=>{if(ui.more&&e.target.closest('#sheet a,#tabbar a')){ui.more=false;render()}});
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)ui.open[e.target.open?'add':'delete'](k)},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.b&&(t.tagName==='TEXTAREA'||t.type==='text'))set(t.dataset.b,t.value)});
 document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.img)return upload(t);if(t.dataset.restore!==undefined)return restore(t);const p=t.dataset.b;if(!p)return;set(p,t.type==='checkbox'?t.checked:t.type==='number'&&t.value!==''?+t.value:t.value);if(t.tagName!=='TEXTAREA')later()});
@@ -71,9 +81,9 @@ let started=false;
 async function start(){if(started)return;started=true;$('gate').hidden=true;document.querySelector('.shell').hidden=false;
 addEventListener('hashchange',go);go();
 try{await pull()}catch(e){started=false;return gate('Impossible de charger vos données. Vérifiez la connexion (et que le script SQL a été exécuté).','Réessayer',start)}
-assets=photos;downloads=files;$('status').textContent='Synchronisé';render();
-addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')DOCS.forEach(flush);else pull().catch(()=>{})});
+assets=photos;downloads=files;$('status').textContent='Synchronisé';render();gcal.sync();
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')DOCS.forEach(flush);else{pull().catch(()=>{});if(Date.now()-(gcal.cache()?.at||0)>6e5)gcal.sync()}});
 addEventListener('beforeunload',e=>{if(DOCS.some(n=>state[n]?.dirty))e.preventDefault()})}
 async function boot(){if(!sb)return gate('Connexion impossible : vérifiez votre réseau puis rechargez la page.','Recharger',()=>location.reload());
 const{data}=await sb.auth.getSession();if(location.search.includes('code='))history.replaceState(null,'',location.pathname+location.hash);
-user=data.session?.user;if(user)return start();gate('Votre espace personnel.','Connexion avec Google',signIn)}
+user=data.session?.user;gcal.capture(data.session);if(user)return start();gate('Votre espace personnel.','Connexion avec Google',signIn)}

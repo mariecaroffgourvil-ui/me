@@ -50,3 +50,46 @@ svg.chart{width:100%;height:auto;display:block}
 @media(max-width:500px){.qk{padding:10px 11px;font-size:13px}.qk b{font-size:24px}.film img,.noposter{width:100px}}
 [hidden]{display:none!important}
 .gate{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
+/* application */
+img.logo{width:74px;margin-left:12px;padding:0}.brand{width:110px;height:auto}
+.tabbar,.sheet{display:none}
+.eyebrow::first-letter{text-transform:uppercase}
+.eyebrow{display:block;color:var(--m);font-size:14px;margin-bottom:2px}
+.title{font-weight:500}input.title{padding:2px 0;width:100%}
+.budgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bud{gap:6px;padding:14px}.bud input.amount{width:100%;font-size:26px;font-weight:300;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:2px 0;background:none}.bud .amount{font-size:26px;font-weight:300}.bud.paid{background:#f4ffc9}
+.bud input.plain,.title.plain{border:0;background:none}.bud input[type=checkbox]{margin:0}
+.swipe{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.swipe>*{flex:none;white-space:nowrap}
+.count{min-width:28px;text-align:center;font-size:20px;font-weight:400}
+.big small{font-size:16px}
+button.day{border:0;border-radius:10px;min-height:38px;padding:4px;background:#fff}button.day.ev{background:#111;color:#fff}button.day.today{background:var(--lime);color:#111}button.day.sel{outline:2px solid #111}
+.onb{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-width:0}.onb .brand{width:84px}
+.steps{display:flex;gap:6px}.steps i{flex:1;height:4px;border-radius:4px;background:#0000001a}.steps i.on{background:#111}
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.field small{display:block}
+input.full{width:100%;margin-bottom:8px}
+body.onb-on aside,body.onb-on .tabbar{display:none!important}body.onb-on .shell{display:block}
+@media(max-width:800px){
+  aside{position:static;flex-direction:row;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 16px 0;background:none}
+  aside nav{display:none}img.logo{width:52px;margin:0}#status{position:static;margin:0;padding:0;text-align:right;max-width:65%}
+  main{padding:10px 12px calc(env(safe-area-inset-bottom) + 100px)}
+  body.onb-on main{padding:calc(env(safe-area-inset-top) + 20px) 14px 40px}
+  .tabbar{display:flex;position:fixed;z-index:20;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);background:#111;border-radius:30px;padding:6px}
+  .tabbar a,.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:#ffffffa0;text-decoration:none;font-size:11px;padding:6px 0;border-radius:24px}
+  .tabbar [aria-current],.tabbar .on{background:#fff;color:#111}
+  .tabbar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .sheet:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px;position:fixed;z-index:19;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 82px);background:#fff;border-radius:26px;padding:12px;box-shadow:0 10px 50px #0003}
+  .sheet a{color:var(--t);text-decoration:none;padding:12px;border-radius:16px;background:#f1f0ee}.sheet a[aria-current]{background:#111;color:#fff}
+  header h1{font-size:34px}.card{padding:16px;border-radius:22px}
+  input,select,textarea{font-size:16px}
+  button,.btn,select,input:not([type=checkbox]):not([type=range]){min-height:42px}
+  .x{min-width:40px}.dot{min-height:0;width:28px;height:28px}button.day{min-height:42px}.day em{display:none}
+  input[type=checkbox]{width:24px;height:24px}
+  form.row>*{flex:1 1 130px}form.row>.grow{flex-basis:100%}form.row>button{flex-basis:100%}
+  .stats,.budgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat .big{font-size:28px}
+  .cards{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:360px){.budgrid{grid-template-columns:minmax(0,1fr)}.qk b{font-size:20px}}
+.typing .typed::after{content:"";display:inline-block;width:2px;height:.9em;margin-left:2px;vertical-align:-.08em;background:currentColor;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.rise{animation:in .5s ease both}
+button.red{background:#fff;color:#a32b1f;border-color:#a32b1f55}
