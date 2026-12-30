@@ -33,10 +33,12 @@ return card('Repas du jour',`<label class="meal"><span>Déjeuner</span>${inp(`li
 /* prochains prélèvements : abonnements (jour du mois) et mensualités */
 const onDay=(k,day)=>k+'-'+String(Math.min(N(day),monthDays(k).length)).padStart(2,'0');
 function payments(){const t=TODAY(),end=weekDays(weekOf(t))[6],out=[],m=t.slice(0,7);
-for(const s of D.budget.subs)if(s.day)for(const k of[m,addM(m,1)]){const d=onDay(k,s.day);if(d>=t&&d<=end){out.push({d,t:s.t,v:N(s.v),info:'Abonnement'});break}}
-for(const p of D.budget.plans)if(p.day)planMonths(p).forEach((k,i)=>{const d=onDay(k,p.day);if(d>=t&&d<=end)out.push({d,t:p.t,v:planPart(p,i),info:`Échéance ${i+1}/${p.n}`})});
+for(const s of D.budget.subs)if(s.day&&!s.to)for(const k of[m,addM(m,1)]){const d=onDay(k,s.day);if(d>=t&&d<=end){out.push({d,t:s.t,v:N(s.v),info:'Abonnement'});break}}
+const B=D.budget;for(const c of B.cats)if(c.day&&c.type==='Charges'&&!c.archived)for(const k of[m,addM(m,1)]){const d=onDay(k,c.day),v=N((B.months[k]||B.months[curBudget()])?.amt?.[c.id]);if(v&&d>=t&&d<=end){out.push({d,t:c.name,v,info:'Charge'});break}}
+for(const p of B.plans)if(p.annual&&!p.to)for(const y of[+t.slice(0,4),+t.slice(0,4)+1]){const d=y+p.due.slice(4);if(d>=p.due&&d>=t&&d<=end){out.push({d,t:p.t,v:N(p.total),info:'Dépense annuelle'});break}}
+for(const p of B.plans)if(p.day&&!p.annual)planMonths(p).forEach((k,i)=>{const d=onDay(k,p.day);if(d>=t&&d<=end)out.push({d,t:p.t,v:planPart(p,i),info:`Échéance ${i+1}/${p.n}`})});
 return out.sort((a,b)=>a.d.localeCompare(b.d))}
-function payCard(){const list=payments(),missing=[...D.budget.subs,...D.budget.plans].filter(x=>!x.day).length;
+function payCard(){const list=payments(),missing=[...D.budget.subs.filter(x=>!x.to),...D.budget.plans.filter(x=>!x.annual&&planMonths(x).length)].filter(x=>!x.day).length;
 return card('Paiements de la semaine',(list.map(x=>`<div class="tl"><div class="when">${fdate(x.d)}</div><div class="what">${E(x.t)}<br><span class="muted">${x.info}</span></div><b class="amt">${eur(x.v)}</b></div>`).join('')||empty('Rien d’ici dimanche.'))+(missing?`<p><button class="ghost" data-act="payDates">Ajouter ${missing} date(s) de prélèvement</button></p>`:''),'wide')}
 ACT.payDates=()=>{location.hash='finance';setTimeout(()=>{ui.filter.fin='Réglages';render()})};
 ACT.addSport=()=>{ui.quick=true;ui.qk='sport';ui.more=false};

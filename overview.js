@@ -8,7 +8,7 @@ const k=ui.ov,c=calc(k),i=keys.indexOf(k),rest=R(c.inc-c.out),total=m=>R(Object.
 const sum=f=>R(c.lines.filter(f).reduce((s,l)=>s+l.v,0)),parts=[['Besoins et charges',sum(l=>l.type==='Charges'||l.type==='Besoins'),'#4a5520'],['Loisirs',sum(l=>l.type==='Loisir'),'#f0c9a0'],['Épargne',sum(l=>l.type==='Épargne'),'#cfe56a']],tot=parts.reduce((a,p)=>a+p[1],0)||1;
 let acc=0;const stops=parts.map(([,v,col])=>{const from=acc;acc+=v/tot*100;return`${col} ${from}% ${acc}%`}).join(',');
 const year=M27.filter(m=>D.budget.months[m]),saved=R(year.reduce((a,m)=>a+calc(m).saved,0)),goal=N(D.journal.annual),last=keys.slice(-12),today=TODAY().slice(0,7);
-const plans=D.budget.plans.map(p=>({p,ms:planMonths(p)})).filter(x=>x.ms.at(-1)>=today);
+const plans=D.budget.plans.filter(p=>!p.annual).map(p=>({p,ms:planMonths(p)})).filter(x=>x.ms.at(-1)>=today);
 return`<div class="swipe wide">${keys.map(m=>`<button class="chip ${m===k?'on':''}" data-ui="ov" data-v="${m}">${mName(m,{month:'short',year:'2-digit'})}</button>`).join('')}</div>`
 +`<section class="card hero wide"><div><div class="kicker">Reste après dépenses · ${mName(k,{month:'long'})}</div><div class="big">${eur(rest)}</div></div></section>`
 +`<div class="tiles three wide">${[['Entrées',c.inc],['Dépenses',c.out],['Épargné',c.saved]].map(([t,v])=>`<div class="stile"><span class="kicker">${t}</span><span class="val">${Math.round(v).toLocaleString('fr-FR')} €</span></div>`).join('')}</div>`
