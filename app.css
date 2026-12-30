@@ -198,7 +198,7 @@ button.pcard .pname b{font-weight:500;font-size:16px}
 
 .ptitle~.sub,h3.sub{margin:2px 4px -4px;font-size:13px;font-weight:500;color:#6c6e60}
 .taskrow .skip{flex:none;padding:6px 10px;font-size:12px;background:transparent;color:#6c6e60}
-.mealrow{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-radius:0;padding:10px 0;border-bottom:1px solid #00000010}.mealrow b{font-weight:500;text-align:right}.mealrow b.todo{color:#a6a89c;font-weight:400}
+.meals{display:grid;grid-template-columns:1fr 1fr;gap:10px}.meals button.mealtile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:104px;padding:14px;text-align:left;border:0;border-radius:20px;box-shadow:none;background:#f1f3e4;min-width:0}.meals button.mealtile+button.mealtile{background:#fbeada}.mealtile span{font-size:12px;color:#6c6e60}.mealtile b{font-size:17px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}.mealtile.todo b{color:#a6a89c;font-weight:400}.mealtile i{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal}.card button.shopline{display:flex;justify-content:space-between;gap:12px;width:100%;margin-top:10px;padding:12px 14px;border:0;border-radius:99px;box-shadow:none;background:#23260f0a;font-size:13px}.shopline span:last-child{color:#6c6e60;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
 .fzbox{background:#ffffffa8;border-radius:18px;padding:12px;margin:8px 0;display:flex;flex-direction:column;gap:8px}.fzbox .row{flex-wrap:nowrap}.fzbox input,.fzbox select{min-width:0}
 .li .skip{flex:none;padding:6px 10px;font-size:12px}
 
