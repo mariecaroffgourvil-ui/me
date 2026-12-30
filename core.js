@@ -35,7 +35,7 @@ const area=(p,label,rows=3)=>`<textarea id="${fid(p)}" data-b="${p}" rows="${row
 const sel=(p,opts,label)=>`<select id="${fid(p)}" data-b="${p}" aria-label="${E(label)}">${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${E(v)}" ${String(get(p)??'')===String(v)?'selected':''}>${E(t)}</option>`}).join('')}</select>`;
 const chk=(p,label)=>`<input type="checkbox" id="${fid(p)}" data-b="${p}" ${get(p)?'checked':''} aria-label="${E(label)}">`;
 const del=(p,i)=>`<button class="x" data-del="${p}" data-i="${E(i)}" aria-label="Supprimer">✕</button>`;
-const addForm=(p,fields,label='Ajouter')=>`<form class="row" data-form="${p}">${fields.map(([n,ph,type='text',opts])=>opts?`<select name="${n}" aria-label="${ph}">${opts.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input name="${n}" id="${fid(p+n)}" type="${type}" placeholder="${ph}" aria-label="${ph}" class="${type==='text'?'grow':''}" ${n===fields[0][0]?'required':''}${type==='number'?' step="0.01"':''}>`).join('')}<button class="go">${label}</button></form>`;
+const addForm=(p,fields,label='Ajouter')=>`<details data-k="add-${p}"><summary>+ ${label}</summary><form class="row" data-form="${p}">${fields.map(([n,ph,type='text',opts])=>opts?`<select name="${n}" aria-label="${ph}">${opts.map(o=>`<option>${o}</option>`).join('')}</select>`:type==='date'?`<label class="dated"><span>${ph}</span><input name="${n}" id="${fid(p+n)}" type="date" value="${TODAY()}" ${n===fields[0][0]?'required':''}></label>`:`<input name="${n}" id="${fid(p+n)}" type="${type}" placeholder="${ph}" aria-label="${ph}" class="${type==='text'?'grow':''}" ${n===fields[0][0]?'required':''}${type==='number'?' step="0.01"':''}>`).join('')}<button class="go">${label}</button></form></details>`;
 const bar=v=>`<div class="bar"><i style="width:${v}%"></i></div>`;
 const card=(title,body,cls='')=>`<section class="card ${cls}">${title?`<h2>${title}</h2>`:''}${body}</section>`;
 const empty=t=>`<p class="muted">${t}</p>`;
@@ -45,22 +45,24 @@ function pic(p,label){const id=get(p);return`<div class="pic">${id?`<img src="${
 function calendar(k,mini,sel){const days=monthDays(k),off=(dt(days[0]).getDay()+6)%7;return`<div class="cal ${mini?'mini':''}">${['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}${'<div></div>'.repeat(off)}${days.map(d=>{const ev=events().filter(e=>e.d===d),t=d===TODAY()?'today':'';if(mini)return sel?`<button class="day ${t} ${ev.length?'ev':''} ${d===sel?'sel':''}" data-ui="day" data-v="${d}" aria-label="${fdate(d)}">${+d.slice(8)}</button>`:`<div class="day ${t} ${ev.length?'ev':''}" title="${E(ev.map(e=>e.t).join(', '))}">${+d.slice(8)}</div>`;const s=dayScore(d);return`<div class="day ${t} ${s>=50?'good':''}">${+d.slice(8)}${s?`<span class="muted"> ${s}%</span>`:''}${ev.map(e=>`<em>${E(e.t)}</em>`).join('')}</div>`}).join('')}</div>`}
 /* rendu et interactions */
 let down=false,pending=false;
-const ICONS={dashboard:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',fitness:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z',finance:'M3 7h18v12H3zM3 11h18M7 15h3',calendrier:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',plus:'M5 12h.01M12 12h.01M19 12h.01'};
+const ICONS={dashboard:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',fitness:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z',finance:'M3 7h18v12H3zM3 11h18M7 15h3',calendrier:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',plus:'M12 5v14M5 12h14',menu:'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z'};
 const TABS={dashboard:'Accueil',fitness:'Santé',finance:'Finance',calendrier:'Agenda'};
-const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
+const icon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 function render(){const a=document.activeElement?.id,pg=PAGES[tab],y=scrollY,ready=DOCS.every(n=>D[n]),onb=ready&&!D.journal.onboarded;document.body.classList.toggle('onb-on',!!onb);
 const links=Object.entries(PAGES).map(([k,p])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}>${p.nav}</a>`).join('');
 $('nav').innerHTML=links;
-$('tabbar').innerHTML=Object.entries(TABS).map(([k,t])=>`<a href="#${k}" ${k===tab&&!ui.more?'aria-current="page"':''}>${icon(k)}<span>${t}</span></a>`).join('')+`<button data-act="more" aria-expanded="${!!ui.more}" class="${ui.more||!TABS[tab]?'on':''}">${icon('plus')}<span>Plus</span></button>`;
-$('sheet').hidden=!ui.more;$('sheet').innerHTML=links;
+$('tabbar').innerHTML=Object.entries(TABS).map(([k,t])=>`<a href="#${k}" aria-label="${t}" ${k===tab?'aria-current="page"':''}>${icon(k)}</a>`).join('')+`<button data-act="quick" aria-label="Ajouter" aria-expanded="${!!ui.quick}">${icon('plus')}</button>`;
+$('menu').innerHTML=icon('menu');$('menu').setAttribute('aria-expanded',!!ui.more);$('sheet').hidden=!ui.more;$('sheet').innerHTML=links;
+$('quick').hidden=!ui.quick||onb||!ready;$('quick').innerHTML=$('quick').hidden?'':quickSheet();$('backdrop').hidden=!(ui.quick||ui.more);
 const pills=ready&&!onb?pg.pills?.()||[]:[];
 $('head').innerHTML=onb?'':`${pg.eyebrow?`<div class="eyebrow">${pg.eyebrow()}</div>`:''}<h1 data-type="t-${tab}" data-speed="70">${pg.title}</h1>${pg.phrase?`<p data-type="p-${tab}" data-delay="600" data-speed="30">${pg.phrase}</p>`:''}<div class="pills">${pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>`;
 $('view').innerHTML=!ready?'<p class="muted">Chargement de votre espace…</p>':onb?onboarding():`<div class="grid" style="${ui.last===tab?'animation:none':''}">${pg.view()}</div>`;
 ui.last=tab;document.querySelectorAll('details[data-k]').forEach(d=>{d.open=ui.open.has(d.dataset.k)});if(a)$(a)?.focus({preventScroll:true});scrollTo(0,y);typewrite()}
-ACT.more=()=>ui.more=!ui.more;
+ACT.more=()=>{ui.more=!ui.more;ui.quick=false};
+ACT.close=()=>{ui.more=ui.quick=false};
 const later=()=>{if(down)pending=true;else setTimeout(render)};
 addEventListener('pointerdown',()=>down=true,true);addEventListener('pointerup',()=>setTimeout(()=>{down=false;if(pending){pending=false;render()}},30),true);addEventListener('pointercancel',()=>down=false,true);
-function go(){const h=location.hash.slice(1);tab=PAGES[h]?h:'dashboard';ui.more=false;ui.danger='';TW.reset();render();scrollTo(0,0)}
+function go(){const h=location.hash.slice(1);tab=PAGES[h]?h:'dashboard';ui.more=ui.quick=false;ui.danger='';ui.filter.fin='';TW.reset();render();scrollTo(0,0)}
 document.addEventListener('click',e=>{if(ui.more&&e.target.closest('#sheet a,#tabbar a')){ui.more=false;render()}});
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)ui.open[e.target.open?'add':'delete'](k)},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.b&&(t.tagName==='TEXTAREA'||t.type==='text'))set(t.dataset.b,t.value)});
