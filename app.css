@@ -195,3 +195,8 @@ button.pcard .pname b{font-weight:500;font-size:16px}
 .lin{background:#fff}.brume{background:#ecede6}.sable{background:#f4ecd9}.ptitle i.lin{background:#fff}.ptitle i.brume{background:#c9cbbd}.ptitle i.sable{background:#d9c48f}
 .pcard.add form:has([name=f]) .only-w,.pcard.add form:has([name=f]) .only-m{display:none}.pcard.add form:has([name=f][value=w]:checked) .only-w,.pcard.add form:has([name=f][value=m]:checked) .only-m{display:flex}
 .setup .chip small{opacity:.6;margin-left:4px}
+
+.ptitle~.sub,h3.sub{margin:2px 4px -4px;font-size:13px;font-weight:500;color:#6c6e60}
+.taskrow .skip{flex:none;padding:6px 10px;font-size:12px;background:transparent;color:#6c6e60}
+.mealrow{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-radius:0;padding:10px 0;border-bottom:1px solid #00000010}.mealrow b{font-weight:500;text-align:right}.mealrow b.todo{color:#a6a89c;font-weight:400}
+.fzbox{background:#ffffffa8;border-radius:18px;padding:12px;margin:8px 0;display:flex;flex-direction:column;gap:8px}.fzbox .row{flex-wrap:nowrap}.fzbox input,.fzbox select{min-width:0}

@@ -10,7 +10,8 @@ const tile=(cls,label,value,sub,v,attr)=>`<button class="stile ${cls}" ${attr} s
 return`<div class="tiles wide">${tile('water','Eau',litre(l),`sur ${litre(goal)} · toucher = 1 verre`,pct(l,goal),'data-act="drink" data-k="v" data-v="1"')}${tile('sport','Sport',`${sessionsIn(wk)} / ${n}`,'toucher = noter une séance',pct(sessionsIn(wk),n),'data-act="addSport"')}</div>`}
 function pill(id,label,done,extra='',act='habit'){return`<button class="pillbox ${done?'done':''} ${ui.pop===id?'pop':''}" data-act="${act}" data-id="${id}" aria-pressed="${done}"><i></i><span>${E(label)}</span>${extra}</button>`}
 function routine(){const edit=ui.edit==='1',list=listFor(),tasks=allTasks(),[done,count]=spanCount();
-const habit=h=>{const flex=h.f==='w'&&(h.auto||!h.days?.length),extra=h.f==='m'?'<small>Mois</small>':h.f==='w'&&flex?`<small>${weekCount(h,weekOf(TODAY()))}/${h.n}</small>`:'';return pill(h.id,h.t,habitDone(h),extra)};
+const habit=h=>{const flex=h.f==='w'&&(h.auto||!h.days?.length),extra=h.f==='m'?'<small>Mois</small>':h.f==='w'&&flex?`<small>${weekCount(h,weekOf(TODAY()))}/${h.n}</small>`:'';const ok=habitDone(h),p=pill(h.id,h.t,ok,extra);if(ok)return p;
+return`<div class="taskrow">${p}<button class="skip" data-act="skip" data-id="${h.id}" aria-label="Passer ${E(h.t)}">Passer</button>${h.f==='d'?'':`<button class="skip" data-act="postpone" data-id="${h.id}" aria-label="Reporter ${E(h.t)} à demain">Demain</button>`}</div>`};
 const task=x=>`<div class="taskrow">${pill(x.id,x.t+(x.key<SPANS[x.span].key()&&!x.done?' · reportée':''),x.done,'<small>Tâche</small>','task')}${del('journal.tasks',x.id)}</div>`;
 const all=[...list.map(x=>({g:x.f!=='d'?3:x.slot==='am'?0:x.slot==='pm'?2:1,done:habitDone(x),html:habit(x)})),...tasks.map(x=>({g:x.span==='j'?1:3,done:x.done,html:task(x)}))];
 const open=all.filter(x=>!x.done),fait=all.filter(x=>x.done),box=a=>`<div class="pills-grid one">${a.map(x=>x.html).join('')}</div>`;
@@ -29,7 +30,8 @@ const byTime=d=>events().filter(e=>e.d===d).sort((a,b)=>(a.time||'').localeCompa
 function todayCard(){const t=TODAY(),next=byTime(dayPlus(t,1));
 return card('Aujourd’hui',evList(byTime(t),false)+`<h3>Demain</h3>${next.slice(0,3).map(e=>`<div class="li mini"><span class="muted">${e.time||'Journée'}</span><span class="grow">${E(e.t)}</span></div>`).join('')||empty('Rien de prévu.')}${next.length>3?`<p class="muted">+ ${next.length-3} autre(s)</p>`:''}${gcal.cache()?'':'<p><button class="ghost" data-act="gcal">Connecter Google Agenda</button></p>'}`,'wide')}
 function mealCard(){const i=(dt(TODAY()).getDay()+6)%7,todo=D.life.shop.map((x,k)=>[x,k]).filter(([x])=>!x.done);
-return card('Repas du jour',`<label class="meal"><span>Déjeuner</span>${inp(`life.meals.${i}.l`,'text','Déjeuner','','à prévoir')}</label><label class="meal"><span>Dîner</span>${inp(`life.meals.${i}.d`,'text','Dîner','','à prévoir')}</label><h3>Courses</h3>${todo.map(([x,k])=>`<div class="li">${chk(`life.shop.${k}.done`,x.t)}<span class="grow">${E(x.t)}</span>${del('life.shop',x.id)}</div>`).join('')||empty('Liste vide.')}${addForm('life.shop',[['t','Article']])}`,'wide')}
+const m=D.life.meals[i]||{},meal=(l,v)=>`<button class="mealrow" data-act="seeMeals"><span class="muted">${l}</span><b class="${v?'':'todo'}">${E(v||'À prévoir')}</b></button>`;
+return card('Repas du jour',`${meal('Déjeuner',m.l)}${meal('Dîner',m.d)}<h3>Courses</h3>${todo.map(([x,k])=>`<div class="li">${chk(`life.shop.${k}.done`,x.t)}<span class="grow">${E(x.t)}</span>${del('life.shop',x.id)}</div>`).join('')||empty('Liste vide.')}`,'wide')}
 /* prochains prélèvements : abonnements (jour du mois) et mensualités */
 const onDay=(k,day)=>k+'-'+String(Math.min(N(day),monthDays(k).length)).padStart(2,'0');
 function payments(){const t=TODAY(),end=weekDays(weekOf(t))[6],out=[],m=t.slice(0,7);
@@ -66,6 +68,10 @@ ACT.habit=d=>{const h=D.habits.list.find(x=>x.id===d.id),t=TODAY();if(!h)return;
 if(h.f==='w'&&!h.days?.length){const k='habits.done.w'+weekOf(t)+'.'+h.id,c=N(get(k));set(k,c>=N(h.n)?0:c+1);return}
 if(h.f==='m'){const k='habits.done.m'+t.slice(0,7)+'.'+h.id,on=!get(k);set(k,on&&t);if(on)toast('Fait pour ce mois-ci ✓');return}
 const k=`habits.done.${t}.${h.id}`;set(k,!get(k))};
+const mark=(field,d,id)=>{((D.habits[field]??={})[d]??={})[id]=1;save('habits')};
+ACT.skip=d=>{const h=D.habits.list.find(x=>x.id===d.id);mark('skip',skipKey(h,TODAY()),h.id);toast(h.f==='m'?'Passée pour ce mois-ci':h.f==='w'&&(h.auto||!h.days?.length)?'Passée pour cette semaine':'Passée pour aujourd’hui')};
+ACT.postpone=d=>{mark('later',dayPlus(TODAY(),1),d.id);toast('Reportée à demain')};
+ACT.seeMeals=()=>{ui.hzSkip=true;ui.filter.fit='Repas';location.hash='fitness'};
 ACT.hday=d=>{const k=`habits.done.${d.d}.${d.id}`;set(k,!get(k))};
 ACT.rec=d=>{const i=D.habits.list.findIndex(x=>x.id===d.id),h={...D.habits.list[i]},v=+d.v;
 if(d.k==='f'){h.f=d.v;if(d.v==='d')h.slot=h.slot||'day';if(d.v==='w')h.n=h.days?.length||1;if(d.v==='m')h.wk=h.wk||1}
