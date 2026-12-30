@@ -191,3 +191,7 @@ details.pcard.add>summary{list-style:none;background:none;border:0;box-shadow:no
 .scard .stitle{font-size:18px;line-height:1.25;overflow-wrap:anywhere}.scard .sdone{align-self:stretch;background:#fff;color:var(--t)}.scard.revenu .sdone{background:#cfe56a;color:#23260f}
 .feel{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.feel span{width:100%}.feel button{font-size:12px;padding:5px 9px;min-height:0;background:transparent;color:#fff;border:1px solid #ffffff55}.feel button.on{background:#fff;color:#23260f}
 button.pcard .pname b{font-weight:500;font-size:16px}
+
+.lin{background:#fff}.brume{background:#ecede6}.sable{background:#f4ecd9}.ptitle i.lin{background:#fff}.ptitle i.brume{background:#c9cbbd}.ptitle i.sable{background:#d9c48f}
+.pcard.add form:has([name=f]) .only-w,.pcard.add form:has([name=f]) .only-m{display:none}.pcard.add form:has([name=f][value=w]:checked) .only-w,.pcard.add form:has([name=f][value=m]:checked) .only-m{display:flex}
+.setup .chip small{opacity:.6;margin-left:4px}
