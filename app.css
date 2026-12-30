@@ -1,4 +1,4 @@
-:root{--t:#23260f;--m:#84857a;--olive:#4a5520;--lime:#d8ec76;--sage:#e6eccd;--peach:#fbe6d0;--line:#23260f12;--glass:#ffffffb8}
+:root{--t:#23260f;--m:#6b6c5e;--olive:#4a5520;--lime:#d8ec76;--sage:#e6eccd;--peach:#fbe6d0;--line:#23260f12;--glass:#ffffffb8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{background:#f5f5ee}
 body{margin:0;min-height:100vh;color:var(--t);font:15px/1.45 Switzer,-apple-system,"Helvetica Neue",Arial,sans-serif}
 body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(30% 24% at 78% 22%,#e4f08abb,transparent),radial-gradient(34% 28% at 20% 34%,#d5dfbccc,transparent),radial-gradient(32% 26% at 70% 68%,#fbe3c4bb,transparent),radial-gradient(30% 24% at 25% 82%,#e9efc9cc,transparent),#f5f5ee}
@@ -204,3 +204,19 @@ button.pcard .pname b{font-weight:500;font-size:16px}
 
 .prow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px;min-width:0}.prow>*{flex:0 0 44%;min-width:0;scroll-snap-align:start}.prow>.pcard.open,.prow>details[open]{flex-basis:88%}
 .films{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.film{display:flex;flex-direction:column;gap:6px;background:#ffffffa8;border-radius:20px;padding:8px;min-width:0}.film .poster{aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#4a5520,#23260f);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:0}.film .poster span{padding:10px;font-size:15px}.film .poster img{width:100%;height:100%;object-fit:cover}.film b{font-weight:500;font-size:14px}.film .muted{font-size:12px;flex:1}.film button{font-size:12px;padding:7px 8px}
+
+.reader>summary{display:block;text-align:center;background:var(--sage);box-shadow:none;margin:14px 0}
+.lesson{max-width:62ch;margin:0 auto;padding:6px 2px 10px;font-size:17px;line-height:1.75;color:#2f3220;overflow-wrap:break-word}
+.lesson p{margin:0 0 18px}.lesson p:first-child{font-size:20px;line-height:1.55;font-weight:300;color:var(--t)}
+.lesson h3{font-size:19px;line-height:1.3;margin:32px 0 10px;color:var(--olive)}
+.seg+*,.films .film-h b{overflow-wrap:anywhere}.film-h b{font-weight:500;font-size:14px;line-height:1.3}.film-h .muted{font-size:12px}
+.fst{flex:none;display:flex;gap:2px;background:#23260f0d;border-radius:99px;padding:3px;margin-top:auto}.fst button{flex:1;border:0;box-shadow:none;background:none;border-radius:99px;padding:7px 0;font-size:11.5px;white-space:nowrap}.fst button.on{background:var(--t);color:#fff}
+.film .rate{justify-content:center}
+.obj{padding:12px 0;border-bottom:1px solid var(--line)}.obj-h{display:flex;gap:8px;align-items:flex-start}.obj-h textarea{flex:1;min-width:0;resize:none;border:0;background:transparent;box-shadow:none;padding:4px 0;field-sizing:content;font:inherit;border-radius:0}.obj-p{display:flex;gap:12px;align-items:center}.obj-p input{flex:1;min-width:0}.obj-p span{font-size:13px;color:var(--m);min-width:42px;text-align:right}
+button.cycle{flex:none;border:0;box-shadow:none;border-radius:99px;padding:8px 14px;font-size:13px;background:#23260f0d}button.cycle.s1{background:var(--peach)}button.cycle.s2{background:var(--lime)}
+.film .fst,.book .fst{margin-top:auto}.book .rate{display:flex;justify-content:center}.book .rate button{border:0;background:none;box-shadow:none;padding:2px 4px;font-size:22px;color:#d5d6c8}.book .rate button.on{color:#8a9a1c}.book details>summary{display:block;text-align:center}.book label.li{justify-content:space-between}
+.swipe[data-row=cul]{gap:6px}.swipe[data-row=cul] .chip{padding-left:10px;padding-right:10px;font-size:13px}
+
+.tiles.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tiles.kpi .stile{min-width:0}.tiles.kpi .stile.main{background:linear-gradient(150deg,#e3ebc0,#f6f3df)}.tiles.kpi .stile.neg .val{color:#a5432a}.tiles.kpi .val{white-space:nowrap}
+@media(min-width:700px){.tiles.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
+.prow>*{flex:0 0 190px}.prow>.pcard.open,.prow>details[open]{flex-basis:340px}.prow .pcard{min-height:0;padding:14px;gap:8px;border-radius:20px}.prow .pcard button{padding-top:6px;padding-bottom:6px;min-height:0;font-size:13px}.prow .pcard .pname b{font-size:14px}}
