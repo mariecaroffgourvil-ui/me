@@ -148,3 +148,14 @@ input[type=range]{accent-color:var(--olive);width:100%;padding:0;border:0;backgr
 .onb .top .ghost:last-child{margin-left:auto}.dated.full{width:100%}.right{text-align:right}
 .photo{position:relative;height:240px;border-radius:24px;overflow:hidden;margin-bottom:14px;background:radial-gradient(90% 90% at 90% 100%,#e4f08a,transparent 70%),linear-gradient(150deg,#f8f7ee,#f6e6d4)}.photo img{width:100%;height:100%;object-fit:cover}
 .opts button small{display:block;font-size:11px;opacity:.6}.opts button:disabled{opacity:.45}
+.intro{font-size:16px;margin:0}.onb>.intro+.go{margin-top:auto}.onb>.btn.white{background:#fff;text-align:center;justify-content:center;width:100%;min-height:52px;display:flex;align-items:center}
+.sug{display:none}form:has([name=f][value=d]:checked) .sug-d,form:has([name=f][value=w]:checked) .sug-w,form:has([name=f][value=m]:checked) .sug-m{display:block}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.monthcard{display:flex;flex-direction:column;gap:3px;align-items:stretch;text-align:left;background:#fff;border:1px solid var(--line);border-radius:26px;padding:16px;min-width:0}
+.monthcard b{font-weight:500;font-size:18px;text-transform:capitalize}.monthcard .val{font-size:24px;font-weight:300;margin-top:8px}.monthcard.now{background:linear-gradient(150deg,#e8eecb,#fbe6d0)}
+.monthcard.add{align-items:center;justify-content:center;border-style:dashed;background:none;min-height:150px}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:99px;background:var(--t);color:#fff;font-style:normal;font-size:13px;margin-right:9px;vertical-align:2px}
+input.money,.money{width:112px;flex:none;text-align:right}
+.total{display:flex;justify-content:space-between;gap:10px;background:var(--sage);border-radius:16px;padding:11px 14px;margin-top:10px}.total.neg{background:#f8d9cc}
+.sugg{background:#fff;border-radius:20px;padding:14px;box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.sugg p{margin:0}
+.steps3{list-style:none;counter-reset:s;padding:0;margin:0 0 16px}.steps3 li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;padding:9px 0}.steps3 li:before{content:counter(s);grid-row:span 2;width:26px;height:26px;border-radius:99px;background:var(--sage);display:grid;place-items:center}.steps3 b{font-weight:500}.steps3 span{color:var(--m)}
