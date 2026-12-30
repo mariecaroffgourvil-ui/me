@@ -61,35 +61,36 @@ for(const[type]of POOLS){let cats=D.budget.cats.filter(c=>c.type===type&&!c.arch
 const before=cats.reduce((a,c)=>a+N(M.amt[c.id]),0);let left=s.pools[type];
 cats.forEach((c,i)=>{const v=i===cats.length-1?left:Math.floor(before?s.pools[type]*N(M.amt[c.id])/before:s.pools[type]/cats.length);M.amt[c.id]=v;left-=v})}
 save('budget');toast('Répartition appliquée')};
-ACT.openMonth=d=>{ui.bm=d.v;ui.mopen=true;scrollTo(0,0)};
+ACT.openMonth=d=>{ui.ed=ui.delp='';ui.bm=d.v;ui.mopen=true;scrollTo(0,0)};
 ACT.allMonths=()=>{ui.mopen=false;scrollTo(0,0)};
 ACT.addInc=d=>{D.budget.months[ui.bm].inc.push({id:uid(),t:d.v,v:''});save('budget')};
-const HOWTO='<ol class="steps3"><li><b>Ce que tu gagnes</b><span>Ton salaire et tes autres revenus.</span></li><li><b>Ce que tu paies</b><span>Charges, abonnements, paiements en plusieurs fois.</span></li><li><b>Ce que tu gardes</b><span>Ton objectif d’épargne.</span></li></ol>';
-const firstMonth=title=>card(title,HOWTO+'<button class="go full-btn" data-act="finSetup">Configurer mon budget</button>','wide');
-function monthList(){const keys=bKeys(),now=TODAY().slice(0,7);if(!keys.length)return firstMonth('Ton budget en trois étapes');
+const introCard=(act,later)=>`<section class="card wide setup"><h2>Ton budget, en trois temps</h2><p>Faire ta répartition, c’est décider où va ton argent <b>avant</b> de le dépenser. ME s’inspire de la <b>méthode des enveloppes</b> : au début du mois, chaque dépense reçoit sa somme, et tu t’y tiens.</p><ol class="steps3"><li><b>Ce que tu gagnes</b><span>Ton salaire et tes autres revenus.</span></li><li><b>Ce que tu paies</b><span>Charges, abonnements, paiements : plus de mauvaises surprises.</span></li><li><b>Ce que tu gardes</b><span>Ton épargne a sa place et ton objectif avance.</span></li></ol><button class="go full-btn" ${act}>Configurer mon budget</button>${later?'<button class="ghost" data-act="fzClose">Plus tard</button>':''}</section>`;
+const firstMonth=()=>introCard('data-act="finSetup"');
+function monthList(){const keys=bKeys(),now=TODAY().slice(0,7);if(!keys.length)return firstMonth();
 return`<div class="months wide">${[...keys].reverse().map(k=>{const c=calc(k),rest=R(c.inc-c.out);return`<button class="monthcard ${k===now?'now':''}" data-act="openMonth" data-v="${k}"><span class="kicker">${k===now?'Ce mois-ci':k.slice(0,4)}</span><b>${mName(k,{month:'long'})}</b><span class="val">${eur(rest)}</span><span class="muted">${rest<0?'manquants':'à répartir'}</span><span class="row between"><small>Revenus</small><small>${eur(c.inc)}</small></span><span class="row between"><small>Épargne</small><small>${eur(c.saved)}</small></span></button>`}).join('')}<button class="monthcard add" data-act="newMonth"><span class="val">+</span><span>Nouveau mois</span></button></div>`}
 const TYPES=[['Charges','Charges','charges'],['Besoins','Besoins','besoins'],['Loisir','Loisirs','loisir'],['Épargne','Épargne','epargne']];
 const TYPEOPTS=TYPES.map(t=>[t[0],t[1]]),kind=t=>TYPES.find(x=>x[0]===t)?.[2]||'besoins';
 function monthlyBudget(){const B=D.budget,keys=bKeys();if(!ui.mopen||!B.months[ui.bm])return monthList();
 const c=calc(ui.bm),M=c.M,m=`budget.months.${ui.bm}`,rest=R(c.inc-c.out),prev=keys.filter(x=>x<ui.bm).at(-1),sum=f=>R(c.lines.filter(f).reduce((a,l)=>a+l.v,0));
-const rm=(kindOf,id,name)=>`<button class="x" data-ui="delp" data-v="${id}" aria-label="Supprimer ${E(name)}">✕</button>`;
-const ask=(kindOf,id)=>`<p>Retirer de ce mois et des suivants ?</p><div class="row"><button class="red" data-act="rmpost" data-k="${kindOf}" data-v="${id}">Oui</button><button data-ui="delp" data-v="">Non</button></div>`;
-const shell=(cls,id,kindOf,name,head,body)=>`<div class="pcard ${cls}">${ui.delp===id?ask(kindOf,id):`<div class="ptop">${head}${rm(kindOf,id,name)}</div>${body}`}</div>`;
-const income=(l,i)=>shell('revenu',l.id||'inc'+i,'inc',l.t,`<span class="ptype">${l.p?'Retrait '+E(potName(l.p)):'Revenu'}</span>`,`<b class="pname">${E(l.t)}</b>${inp(`${m}.inc.${i}.v`,'number',l.t,'money','0 €')}`);
+const field=(label,html)=>`<label class="pfield"><span>${label}</span>${html}</label>`;
+const card2=(cls,id,kindOf,name,v,note,fields)=>ui.ed!==id?`<button class="pcard ${cls}" data-ui="ed" data-v="${id}" aria-label="Modifier ${E(name)}"><span class="pname">${E(name)}</span><span class="val">${eur(v)}</span>${note?`<span class="pnote">${note}</span>`:''}</button>`
+:`<div class="pcard open ${cls}">${ui.delp===id?`<p>Retirer « ${E(name)} » de ce mois et des suivants ?</p><div class="pactions"><button class="red" data-act="rmpost" data-k="${kindOf}" data-v="${id}">Oui, retirer</button><button data-ui="delp" data-v="">Annuler</button></div>`:`<div class="pgrid">${fields}</div><div class="pactions"><button class="red" data-ui="delp" data-v="${id}">Supprimer</button><button class="go" data-ui="ed" data-v="">OK</button></div>`}</div>`;
+const text=(p,label)=>`<input id="${fid(p)}" data-b="${p}" value="${E(get(p)??'')}" aria-label="${label}">`;
+const income=(l,i)=>{const id=l.id||'inc'+i;return card2('revenu',id,'inc',l.t,N(l.v),l.p?'retrait '+E(potName(l.p)):'',field('Nom',text(`${m}.inc.${i}.t`,'Nom'))+field('Montant',inp(`${m}.inc.${i}.v`,'number',l.t,'money','0 €')))};
 const post=l=>{const cls=kind(l.type);
-if(l.sub){const i=B.subs.indexOf(l.sub);return shell(cls,l.id,'sub',l.t,`<span class="ptype">Abonnement</span>`,`<b class="pname">${E(l.t)}</b>${sel(`budget.subs.${i}.type`,TYPEOPTS,'Type de '+l.t).replace(/<option value="Loisir" /,l.sub.type?'$&':'<option value="Loisir" selected ')}${inp(`budget.subs.${i}.v`,'number','Montant '+l.t,'money','0 €')}${daySel(`budget.subs.${i}.day`,l.sub.day,'Jour de prélèvement de '+l.t)}`)}
-if(l.plan)return shell(cls,l.id,'plan',l.t,`<span class="ptype">${l.plan.annual?'Dépense annuelle':'En plusieurs fois'}</span>`,`<b class="pname">${E(l.t)}</b><span class="val">${eur(l.v)}</span><span class="muted">${l.info}</span>`);
+if(l.sub){const i=B.subs.indexOf(l.sub),d=l.sub.day;return card2(cls,l.id,'sub',l.t,l.v,'abonnement'+(d?' · le '+d:''),field('Nom',text(`budget.subs.${i}.t`,'Nom'))+field('Montant',inp(`budget.subs.${i}.v`,'number','Montant '+l.t,'money','0 €'))+field('Type',sel(`budget.subs.${i}.type`,TYPEOPTS,'Type').replace(/<option value="Loisir" /,l.sub.type?'$&':'<option value="Loisir" selected '))+field('Prélevé',daySel(`budget.subs.${i}.day`,d,'Jour de prélèvement de '+l.t)))}
+if(l.plan){const i=B.plans.indexOf(l.plan);return card2(cls,l.id,'plan',l.t,l.v,l.info,field('Nom',text(`budget.plans.${i}.t`,'Nom'))+(l.plan.annual?field('Total par an',inp(`budget.plans.${i}.total`,'number','Montant annuel','money','0 €')):field('Prélevé',daySel(`budget.plans.${i}.day`,l.plan.day,'Jour de prélèvement de '+l.t))))}
 const i=B.cats.findIndex(x=>x.id===l.id),cat=B.cats[i];
-return shell(cls,l.id,'cat',l.t,sel(`budget.cats.${i}.type`,TYPEOPTS,'Type de '+l.t),`<input class="pname" data-b="budget.cats.${i}.name" id="${fid('pn'+l.id)}" value="${E(l.t)}" aria-label="Nom du poste">${inp(`${m}.amt.${l.id}`,'number','Montant '+l.t,'money','0 €')}${cat.type==='Charges'?daySel(`budget.cats.${i}.day`,cat.day,'Jour de prélèvement de '+l.t):''}${cat.type==='Épargne'?sel(`budget.cats.${i}.p`,potOpts(),'Enveloppe'):''}`)};
+return card2(cls,l.id,'cat',l.t,l.v,cat.type==='Charges'&&cat.day?'le '+cat.day+' du mois':cat.type==='Épargne'&&cat.p?E(potName(cat.p)):'',field('Nom',text(`budget.cats.${i}.name`,'Nom du poste'))+field('Montant',inp(`${m}.amt.${l.id}`,'number','Montant '+l.t,'money','0 €'))+field('Type',sel(`budget.cats.${i}.type`,TYPEOPTS,'Type'))+(cat.type==='Charges'?field('Prélevé',daySel(`budget.cats.${i}.day`,cat.day,'Jour de prélèvement de '+l.t)):'')+(cat.type==='Épargne'?field('Enveloppe',sel(`budget.cats.${i}.p`,potOpts(),'Enveloppe')):''))};
 const adder=(k,cls,label,body)=>`<details data-k="${k}" class="pcard add ${cls}"><summary><span class="plus">+</span>${label}</summary>${body}</details>`;
 const nameIn=(id,ph)=>`<input name="t" id="${id}" placeholder="${ph}" aria-label="Nom" required>`,amount=(name,ph)=>`<input type="number" step="0.01" inputmode="decimal" min="0" name="${name}" placeholder="${ph}" aria-label="${ph}" required>`,typeSel=def=>`<select name="type" aria-label="Type">${TYPEOPTS.map(([v,t])=>`<option value="${v}" ${v===def?'selected':''}>${t}</option>`).join('')}</select>`;
-const used=c.inc>0?Math.min(100,pct(c.out,c.inc)):0,order=TYPES.map(t=>t[0]);
-const posts=[...c.lines].sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type));
+const used=c.inc>0?Math.min(100,pct(c.out,c.inc)):0;
 return`<div class="wide row between"><button class="ghost" data-act="allMonths">‹ Tous les mois</button><h2>${mName(ui.bm)}</h2></div>`
 +`<section class="card wide ${rest<0?'neg':''}"><div class="kicker">${rest<0?'Il te manque':'Il te reste à répartir'}</div><div class="big">${eur(Math.abs(rest))}</div>${bar(used)}<p class="muted">${eur(c.out)} répartis sur ${eur(c.inc)} de revenus</p><button class="go full-btn" data-act="suggest" ${c.inc>0?'':'disabled'}>Répartir pour moi</button><p class="muted center">Règle 70 / 15 / 15, tes charges d’abord.</p></section>`
 +`<div class="wide row between"><h2>Revenus</h2><b>${eur(c.inc)}</b></div><div class="pcards wide">${M.inc.map(income).join('')}${adder('inc','revenu','Ajouter un revenu',`<form data-bf="inc">${nameIn('bi-t','Nom')}${amount('v','Montant €')}<select name="p" aria-label="Origine"><option value="">Revenu</option>${opts(POTKEYS.map(p=>[p,'Retrait '+potName(p)]))}</select><button class="go">Ajouter</button></form>`)}</div>`
-+`<div class="wide row between"><h2>Dépenses</h2><b>${eur(c.out)}</b></div><div class="wide legendrow">${TYPES.map(([t,label,cls])=>`<span class="tag ${cls}">${label} · ${eur(sum(l=>l.type===t))}</span>`).join('')}</div>`
-+`<div class="pcards wide">${posts.map(post).join('')}`
++`<div class="wide row between"><h2>Dépenses</h2><b>${eur(c.out)}</b></div>`
++TYPES.map(([t,label,cls])=>{const a=c.lines.filter(l=>l.type===t);return a.length?`<div class="wide ptitle"><i class="${cls}"></i><span>${label}</span><b>${eur(sum(l=>l.type===t))}</b></div><div class="pcards wide">${a.map(post).join('')}</div>`:''}).join('')
++`<div class="wide ptitle"><span>Ajouter</span></div><div class="pcards wide">`
 +adder('add-post','new','Ajouter un poste',`<form data-bf="line">${nameIn('ln-t','Loyer, courses…')}${typeSel('Besoins')}${amount('v','Montant €')}<button class="go">Ajouter</button></form>`)
 +adder('add-sub','new','Ajouter un abonnement',`<form data-bf="subs">${nameIn('bs-t','Abonnement')}${typeSel('Loisir')}${amount('v','Montant par mois €')}<select name="day" aria-label="Jour de prélèvement">${dayOpts('')}</select><button class="go">Ajouter</button></form>`)
 +adder('plan','new','Ajouter un paiement en plusieurs fois',planForm())
@@ -103,7 +104,7 @@ function fzInit(){const B=D.budget,k=curBudget(),M=k&&B.months[k],inc=(M?M.inc.f
 if(!inc.some(l=>l.t==='Salaire'))inc.unshift({t:'Salaire',v:''});
 return{step:0,inc,goal:N(D.journal.annual)||'',start:N(B.start.p)||'',charges:B.cats.filter(c=>c.type==='Charges'&&!c.archived&&!c.subs).map(c=>({id:c.id,t:c.name,v:N(M?M.amt?.[c.id]:B.cfg.defaults?.[c.id])||''}))}}
 function setupView(){const z=ui.fz??=fzInit(),B=D.budget,n=z.step,total=a=>R(a.reduce((x,l)=>x+N(l.v),0));
-if(n===0)return`<section class="card wide setup"><h2>Pourquoi répartir ton budget ?</h2><p>Faire ta répartition, c’est décider où va ton argent <b>avant</b> de le dépenser.</p><p>ME s’inspire de la <b>méthode des enveloppes</b> : au début du mois, chaque dépense reçoit sa somme, comme dans une enveloppe à son nom, et tu t’y tiens.</p><ol class="steps3"><li><b>Tu sais ce que tu peux dépenser</b><span>Sans calculer à chaque achat.</span></li><li><b>Tes charges sont prévues</b><span>Fini les mauvaises surprises.</span></li><li><b>Ton épargne a sa place</b><span>Et ton objectif avance chaque mois.</span></li></ol><button class="go full-btn" data-act="fzStep" data-v="1">Commencer</button>${bKeys().length?'<button class="ghost" data-act="fzClose">Plus tard</button>':''}</section>`;
+if(n===0)return introCard('data-act="fzStep" data-v="1"',bKeys().length>0);
 const field=(path,v,ph,label)=>`<input type="number" step="0.01" min="0" inputmode="decimal" id="fz-${path}" data-fz="${path}" value="${E(v)}" placeholder="${ph}" aria-label="${E(label)}" class="money">`;
 const rows=key=>z[key].map((l,i)=>`<div class="li"><span class="grow">${E(l.t)}</span>${field(`${key}.${i}.v`,l.v,'0 €',l.t)}${l.t==='Salaire'||l.id?'':`<button class="x" data-act="fzRm" data-k="${key}" data-i="${i}" aria-label="Retirer">✕</button>`}</div>`).join('');
 const ideas=(key,list)=>{const left=list.filter(t=>!z[key].some(l=>l.t===t));return`<div class="row">${left.map(t=>`<button class="chip" data-act="fzAdd" data-k="${key}" data-v="${t}">+ ${t}</button>`).join('')}</div><details data-k="fz-${key}"><summary>+ Autre</summary><form class="row" data-fzform="${key}"><input name="t" id="fz-new-${key}" class="grow" placeholder="Nom" required><button class="go">Ajouter</button></form></details>`};
@@ -127,7 +128,7 @@ else for(const k of bKeys().filter(k=>k>month)){const M=B.months[k];for(const x 
 for(const l of z.inc.filter(l=>l.touched||l.added)){const cur=M.inc.find(y=>y.t===l.t&&!y.p);if(cur)cur.v=N(l.v);else if(N(l.v))M.inc.push({id:uid()+l.t,t:l.t,v:N(l.v)})}}
 B.cfg.setup=true;save('budget');D.journal.annual=goal||'';save('journal');ui.fz=null;ui.mopen=fresh;ui.filter.fin=fresh?'Mois':'Aperçu';toast('Budget enregistré ✓')}
 const needSetup=()=>!ui.fzSkip&&(ui.fz||!D.budget.cfg.setup);
-ACT.finSetup=()=>{ui.fzSkip=false;ui.fz=fzInit();setTimeout(()=>scrollTo(0,0))};
+ACT.finSetup=()=>{ui.fzSkip=false;ui.fz=fzInit();if(!bKeys().length)ui.fz.step=1;setTimeout(()=>scrollTo(0,0))};
 ACT.fzClose=()=>{ui.fz=null;ui.fzSkip=true};
 ACT.fzStep=d=>{ui.fz.step+=+d.v;setTimeout(()=>scrollTo(0,0))};
 ACT.fzDone=()=>{fzDone();setTimeout(()=>scrollTo(0,0))};
@@ -165,7 +166,7 @@ ACT.rmMonth=()=>{ui.mopen=false;const B=D.budget,k=ui.bm;if(k===bKeys()[0])B.sta
 delete B.months[k];ui.bm=ui.ov=ui.delm='';save('budget')};
 ACT.rminc=d=>{D.budget.months[ui.bm].inc.splice(+d.i,1);save('budget')};
 ACT.rmsub=d=>{D.budget.subs[+d.i].to=TODAY().slice(0,7);save('budget')};
-ACT.rmpost=d=>{const B=D.budget,k=ui.bm,later=bKeys().filter(x=>x>=k),M=B.months[k];ui.delp='';
+ACT.rmpost=d=>{ui.ed='';const B=D.budget,k=ui.bm,later=bKeys().filter(x=>x>=k),M=B.months[k];ui.delp='';
 if(d.k==='sub')B.subs.find(x=>x.id===d.v).to=k;
 else if(d.k==='plan'){const p=B.plans.find(x=>x.id===d.v);p.to=k;if(p.start>=k)B.plans.splice(B.plans.indexOf(p),1)}
 else if(d.k==='cat'){const c=B.cats.find(x=>x.id===d.v);c.archived=true;delete B.cfg.defaults?.[c.id];for(const x of later)delete B.months[x].amt[c.id]}
