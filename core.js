@@ -60,8 +60,9 @@ $('menu').innerHTML=icon('menu');$('menu').setAttribute('aria-expanded',!!ui.mor
 $('quick').hidden=!ui.quick||onb||!ready;$('quick').innerHTML=$('quick').hidden?'':quickSheet();$('backdrop').hidden=!(ui.quick||ui.more);
 const pills=ready&&!onb?pg.pills?.()||[]:[];
 $('head').innerHTML=onb?'':`${pg.eyebrow?`<div class="eyebrow">${pg.eyebrow()}</div>`:''}<h1 data-type="t-${tab}" data-speed="70">${pg.title}</h1>${pg.phrase?`<p data-type="p-${tab}" data-delay="600" data-speed="30">${pg.phrase}</p>`:''}<div class="pills">${pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>`;
+const rows=ui.last===tab?[...document.querySelectorAll('[data-row]')].map(e=>[e.dataset.row,e.scrollLeft]):[];
 $('view').innerHTML=!ready?'<p class="muted">Chargement de ton espace…</p>':onb?onboarding():`<div class="grid" style="${ui.last===tab?'animation:none':''}">${pg.view()}</div>`;
-ui.last=tab;document.querySelectorAll('details[data-k]').forEach(d=>{d.open=ui.open.has(d.dataset.k)});if(a)$(a)?.focus({preventScroll:true});scrollTo(0,y);typewrite()}
+ui.last=tab;document.querySelectorAll('details[data-k]').forEach(d=>{d.open=ui.open.has(d.dataset.k)});for(const[k,x]of rows){const e=document.querySelector(`[data-row="${CSS.escape(k)}"]`);if(e)e.scrollLeft=x}if(a)$(a)?.focus({preventScroll:true});scrollTo(0,y);typewrite()}
 ACT.more=()=>{ui.more=!ui.more;ui.quick=false};
 ACT.close=()=>{ui.more=ui.quick=false};
 const later=()=>{if(down)pending=true;else setTimeout(render)};

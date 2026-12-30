@@ -17,11 +17,13 @@ const all=[...list.map(x=>({g:x.f!=='d'?3:x.slot==='am'?0:x.slot==='pm'?2:1,done
 const open=all.filter(x=>!x.done),fait=all.filter(x=>x.done),box=a=>`<div class="pills-grid one">${a.map(x=>x.html).join('')}</div>`;
 const groups=['Matin','Dans la journée','Soir','Cette semaine'].map((t,g)=>{const a=open.filter(x=>x.g===g);return a.length?`<h3>${t}</h3>${box(a)}`:''}).join('')
 +(fait.length?`<details data-k="fait" class="fait"><summary>Fait (${fait.length})</summary>${box(fait)}</details>`:'')||empty('Rien pour aujourd’hui. Touche + pour ajouter.');
+const off=D.habits.list.filter(h=>skipped(h)||movedTo(h,dayPlus(TODAY(),1)));
+const offBox=off.length?`<details data-k="passed" class="fait"><summary>Passées (${off.length})</summary>${off.map(h=>`<div class="li"><span class="grow">${E(h.t)}<br><span class="muted">${skipped(h)?'Passée':'Reportée à demain'}</span></span><button class="skip" data-act="unskip" data-id="${h.id}">Annuler</button></div>`).join('')}</details>`:'';
 const editRow=h=>{const i=D.habits.list.indexOf(h),b=(k,v,t,on)=>`<button class="${on?'on':''}" data-act="rec" data-id="${h.id}" data-k="${k}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`;
 const pas=h.steps||+(h.t.match(/(\d[\d\s]*)pas\b/)?.[1]||'').replace(/\D/g,'');
 return`<div class="hedit"><div class="li"><input class="grow" data-b="habits.list.${i}.t" id="${fid('h'+h.id)}" value="${E(h.t)}" aria-label="Habitude">${h.auto?'':del('habits.list',h.id)}</div>${pas?`<label class="row muted">Objectif de pas <input type="number" min="500" step="500" inputmode="numeric" data-steps="${h.id}" id="steps-${h.id}" value="${pas}"></label>`:''}${h.auto?'':sel(`habits.list.${i}.cat`,[['','Sans catégorie'],...habTypes()],'Catégorie')}${h.auto?'<p class="muted">Suit tes séances de sport.</p>':`<div class="opts">${[['d','Chaque jour'],['w','Semaine'],['m','Mois']].map(([v,t])=>b('f',v,t,h.f===v)).join('')}</div>${h.f==='w'?`<div class="opts">${DAYS.map((t,n)=>b('day',n,t,h.days?.includes(n))).join('')}</div>`:h.f==='m'?`<div class="opts">${[1,2,3,4].map(n=>b('wk',n,'Sem. '+n,(h.wk||1)===n)).join('')}</div>`:''}`}</div>`};
 return`<section class="card wide"><div class="row between"><h2>Mes routines</h2><span class="muted">${done} / ${count}</span></div>
-${edit?`<div>${D.habits.list.map(editRow).join('')}</div>`:groups}
+${edit?`<div>${D.habits.list.map(editRow).join('')}</div>`:groups+offBox}
 ${edit?(ui.lib?libList(()=>false,'libadd'):'')+`<p><button class="ghost" data-ui="lib" data-v="${ui.lib?'':'1'}">${ui.lib?'Fermer la bibliothèque':'Bibliothèque d’habitudes'}</button></p>`:''}<p><button class="ghost" data-ui="edit" data-v="${edit?'':'1'}">${edit?'Terminé':'Modifier les habitudes'}</button></p></section>`}
 ACT.libadd=d=>{const x=libItem(d.v);makeHabit(d.v,x.f,x.cat,d.v===STEPHAB?{steps:8000}:{});save('habits');toast('Habitude ajoutée')};
 document.addEventListener('change',e=>{const t=e.target,id=t.dataset.steps,v=+t.value;if(t.dataset.b?.endsWith('.cat')){const h=get(t.dataset.b.slice(0,-4));h.tag=h.cat==='Beauté'?'beauty':'';save('habits')}if(!id||!(v>0))return;const h=D.habits.list.find(x=>x.id===id);if(!h)return;h.steps=v;h.t=/\d[\d\s]*pas\b/.test(h.t)?h.t.replace(/\d[\d\s]*pas\b/,Math.round(v).toLocaleString('fr-FR')+' pas'):stepsName(v);save('habits');later()});
@@ -71,6 +73,7 @@ const k=`habits.done.${t}.${h.id}`;set(k,!get(k))};
 const mark=(field,d,id)=>{((D.habits[field]??={})[d]??={})[id]=1;save('habits')};
 ACT.skip=d=>{const h=D.habits.list.find(x=>x.id===d.id);mark('skip',skipKey(h,TODAY()),h.id);toast(h.f==='m'?'Passée pour ce mois-ci':h.f==='w'&&(h.auto||!h.days?.length)?'Passée pour cette semaine':'Passée pour aujourd’hui')};
 ACT.postpone=d=>{mark('later',dayPlus(TODAY(),1),d.id);toast('Reportée à demain')};
+ACT.unskip=d=>{const h=D.habits.list.find(x=>x.id===d.id);delete D.habits.skip?.[skipKey(h,TODAY())]?.[h.id];delete D.habits.later?.[dayPlus(TODAY(),1)]?.[h.id];save('habits');toast('Routine remise dans ta liste')};
 ACT.seeMeals=()=>{ui.hzSkip=true;ui.filter.fit='Repas';location.hash='fitness'};
 ACT.hday=d=>{const k=`habits.done.${d.d}.${d.id}`;set(k,!get(k))};
 ACT.rec=d=>{const i=D.habits.list.findIndex(x=>x.id===d.id),h={...D.habits.list[i]},v=+d.v;
