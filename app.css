@@ -687,3 +687,17 @@ html:root body .film{background:var(--paper);border:0;border-radius:24px}
 html:root body .film .poster{color:var(--ink);background:#e6eccd}
 html:root body .film .poster span{color:var(--ink)}
 html:root body main a:not([class]){color:inherit}
+
+/* mode clair : le fond vert foncé devient blanc (le mode sombre ne change pas) */
+html[data-frame=light]:root body main{background:#fff;color:#23260f;--t:#23260f;--m:#6b6c5e;--line:#23260f1c;--olive:#4a5520}
+html[data-frame=light]:root body main header h1{color:#23260f}
+html[data-frame=light]:root body main header .eyebrow{background:#23260f;color:#f1f3e4}
+html[data-frame=light]:root body main .week button.on,html[data-frame=light]:root body main .week button.on span{background-color:#23260f;color:#f1f3e4}
+html[data-frame=light]:root body main .week button.sel{outline-color:#23260f}
+html[data-frame=light]:root body main .swipe.tabs .chip.on{color:#23260f;border-bottom-color:#23260f}
+html[data-frame=light]:root body main .go{background:#23260f;color:#f1f3e4}
+html[data-frame=light]:root body main>#view>.grid>.col>.ghost,html[data-frame=light]:root body main button.full-btn.ghost{color:#23260f}
+html[data-frame=light]:root body main .monthcard.add{border-color:#4a5520;color:#23260f;--t:#23260f}
+.h-r .hhead{padding:18px 0 4px}.h-r .hhead .heye{font-size:20px;letter-spacing:-.02em}.h-r .hhead b{font-size:26px;letter-spacing:-.04em}
+html:root body .h-r .hhead{flex-direction:row;justify-content:space-between;text-align:left}
+html[data-frame=light]:root body main .week button:not(.on) b{color:#23260f}
