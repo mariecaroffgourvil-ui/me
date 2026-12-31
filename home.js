@@ -9,7 +9,6 @@ ACT.weekShift=d=>{ui.wo=Math.min(0,(ui.wo||0)+Number(d.v));ui.day=null};
 ACT.backToday=()=>{ui.day=null;ui.wo=0;setTimeout(()=>scrollTo(0,0))};
 function rings(){const day=viewDay(),past=day<TODAY(),t=TODAY(),wk=weekOf(t),out=[];
 const one=(cls,p,v,label,attr='')=>`<${attr?'button':'div'} class="rg ${cls}" ${attr} style="--v:${Math.min(100,p)}"><span class="rgc"><b>${v}</b></span><span>${label}</span></${attr?'button':'div'}>`;
-if(shown('beauty')){const[a,b]=spanCount(day);out.push(one('r1',pct(a,b),`${a}/${b}`,past?'Routines du '+(+day.slice(8)):'Routines'))}
 if(shown('fitness')){const l=litres(t),g=T('water')||2,n=sessionGoal(),d=sessionsIn(wk);out.push(one('r2',pct(l,g),litre(l),'Eau · + 1 verre','data-act="drink" data-k="v" data-v="1"'),one('r3',pct(d,n),`${d}/${n}`,'Sport · noter','data-act="addSport"'))}
 return out.length?`<div class="rings wide">${out.join('')}</div>`:''}
 function pill(id,label,done,extra='',act='habit'){return`<button class="pillbox ${done?'done':''} ${ui.pop===id?'pop':''}" data-act="${act}" data-id="${id}" aria-pressed="${done}"><i></i><span>${E(label)}</span>${extra}</button>`}
@@ -70,8 +69,19 @@ ACT.prepDone=()=>{ui.prep=false;set('journal.prep',prepWeek());toast('Belle sema
 ACT.prepBudget=()=>{ui.prep=false;location.hash='finance';setTimeout(()=>{ui.filter.fin='Mois';ui.mopen=false;render()})};
 addEventListener('hashchange',()=>ui.prep=false);
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.prep===undefined)return;e.preventDefault();set('journal.tasks',[...D.journal.tasks,{id:uid(),t:new FormData(f).get('t'),span:'s',key:prepWeek(),done:false}]);f.reset();render()});
-function home(){if(ui.prep)return prepView();return`<div class="col">${prepCard()}${D.journal.ob?.paused?card('','<div class="row between"><span>Ton onboarding n’est pas terminé.</span><button class="go" data-act="redo">Reprendre</button></div>','wide'):''}${weekStrip()}${rings()}${dayCard()}${rcHomeCard()}${shown('beauty')?routine():''}</div><div class="col">${todayCard()}${shown('fitness')?mealCard():''}${shown('finance')?spendHome()+payCard():''}<button class="ghost full-btn" data-act="prep">Préparer ma semaine →</button></div>`}
-ACT.gotoDay=d=>{ui.day=ui.day===d.d?null:d.d};
+/* blocs de l'accueil : un seul ouvert, choisi selon l'heure tant qu'on n'a rien touché */
+const hNow=()=>{const h=new Date().getHours();return h<11?'r':h<14?'m':h<19?'a':'r'};
+function hblock(id,label,big,sub,body){const open=(ui.hopen??hNow())===id;
+return`<section class="hblock h-${id} wide"><button class="hhead" data-ui="hopen" data-v="${open?'':id}" aria-expanded="${open}"><span class="heye">${label}</span><span class="hbig">${big}</span><span class="hsub">${sub}</span></button>${open?`<div class="hbody">${body}</div>`:''}</section>`}
+function hRoutine(){const day=viewDay(),[a,b]=spanCount(day);return hblock('r',day<TODAY()?'Routines du '+fdate(day,{weekday:'long',day:'numeric'}):'Mes routines du jour',`${a}/${b}`,!b?'Rien de prévu':a>=b?'Journée bouclée':(b-a)+' à faire',routine())}
+function hEvents(){const t=TODAY(),l=byTime(t),h=new Date().toTimeString().slice(0,5),n=l.find(e=>!e.time||e.time>=h);
+return hblock('a','Rendez-vous',n?E(n.time||'Journée'):String(l.length),n?E(n.t):l.length?'Plus rien à venir aujourd’hui':'Rien de prévu aujourd’hui',todayCard())}
+function hMeals(){const i=(dt(TODAY()).getDay()+6)%7,m=mealsOf(weekOf(TODAY()))[i]||{},eve=new Date().getHours()>=14,v=eve?m.d:m.l,todo=D.life.shop.filter(x=>!x.done).length;
+return hblock('m','Menu du jour',eve?'Soir':'Midi',v?E(v):'À prévoir',mealCard())}
+function hMoney(){const k=TODAY().slice(0,7),s=spendState(k);
+return hblock('d',!s.budget?'Dépensé ce mois-ci':s.rest<0?'Au-dessus du prévu':'Reste à dépenser',eur(s.budget?Math.abs(s.rest):s.spent),mName(k),spendHome()+payCard())}
+function home(){if(ui.prep)return prepView();return`<div class="col">${prepCard()}${D.journal.ob?.paused?card('','<div class="row between"><span>Ton onboarding n’est pas terminé.</span><button class="go" data-act="redo">Reprendre</button></div>','wide'):''}${weekStrip()}${rings()}${dayCard()}${rcHomeCard()}${shown('beauty')?hRoutine():''}</div><div class="col">${hEvents()}${shown('fitness')?hMeals():''}${shown('finance')?hMoney():''}<button class="ghost full-btn" data-act="prep">Préparer ma semaine →</button></div>`}
+ACT.gotoDay=d=>{ui.day=ui.day===d.d?null:d.d;if(ui.day&&ui.day<TODAY())ui.hopen='r'};
 const dayCard=()=>ui.day?card(fdate(ui.day,{weekday:'long',day:'numeric',month:'long'}),evList(byTime(ui.day),true),'wide'):'';
 ACT.habit=d=>{const h=D.habits.list.find(x=>x.id===d.id),t=viewDay();if(!h)return;if(h.auto==='sport'){location.hash='fitness';return}ui.pop=h.id;setTimeout(()=>ui.pop='',500);
 if(h.f==='w'&&!h.days?.length){const k='habits.done.w'+weekOf(t)+'.'+h.id,c=N(get(k));set(k,c>=N(h.n)?0:c+1);return}

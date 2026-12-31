@@ -37,6 +37,15 @@ if(!by&&N(B.cfg.base)>0&&!B.cfg.incomes?.length)B.cfg.incomes=[{t:'Salaire',v:N(
 if(B.cfg.byDays){const C=B.cfg;let last=0;for(const k of Object.keys(B.months).sort()){const M=B.months[k];if(M.days===''||M.days==null||!N(C.base))continue;last=R(N(C.base)-N(M.days)*N(C.ticket)/2);M.inc.unshift({id:uid()+k,t:'Salaire',v:last});M.days=''}
 if(!C.incomes?.length&&(last||N(C.base)))C.incomes=[{t:'Salaire',v:last||N(C.base)}];C.byDays=false;changed=true}
 if(ensurePots())changed=true;
+if(dropSeedPots())changed=true;
+return changed}
+/* « Précaution », « Voyage » et « Cadeaux » étaient préparés d'office : sans poste d'épargne ni nom choisi, on retire leur solde */
+function dropSeedPots(){const B=D.budget;let changed=false;for(const p of['p','v','c']){
+if(saveCats().some(c=>c.p===p)||B.cfg.potNames?.[p])continue;
+if(N(B.start[p])){B.start[p]=0;changed=true}
+if(N(B.cfg.goals?.[p])){B.cfg.goals[p]=0;changed=true}
+for(const M of Object.values(B.months)){if(M.real&&p in M.real){delete M.real[p];changed=true}
+for(const l of M.inc||[])if(l.p===p){delete l.p;changed=true}}}
 return changed}
 const planMonths=p=>[...Array(Math.max(1,N(p.n)))].map((_,i)=>addM(p.start,i)).filter(k=>!p.to||k<p.to);
 /* mensualités au centime : la dernière absorbe l'arrondi */
