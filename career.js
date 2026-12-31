@@ -70,7 +70,7 @@ ACT.crAsk=d=>{ui.crDel=d.v};
 ACT.crKeep=()=>{ui.crDel=null};
 ACT.crDrop=d=>{const t=D.work.tabs.find(x=>x.id===d.v);for(const x of t?.photos||[])if(x.img)assets?.delete(x.img).catch(()=>{});set('work.tabs',D.work.tabs.filter(x=>x.id!==d.v));ui.filter.car='main';ui.crDel=null};
 function careerView(){const tabs=D.work.tabs||[],c=crCar();let f=ui.filter.car||'main';if(f!=='new'&&!tabs.some(x=>x.id===f))f='main';
-const head=`<div class="wide"><div class="swipe" data-row="car">${[['main','Carrière'],...tabs.map(x=>[x.id,x.name]),['new','+ Ajouter un onglet']].map(([v,t])=>`<button class="chip ${v===f?'on':''}" data-filter="car" data-v="${v}">${E(t)}</button>`).join('')}</div></div>`;
+const head=`<div class="wide"><div class="swipe tabs" data-row="car">${[['main','Carrière'],...tabs.map(x=>[x.id,x.name]),['new','+ Ajouter un onglet']].map(([v,t])=>`<button class="chip ${v===f?'on':''}" data-filter="car" data-v="${v}">${E(t)}</button>`).join('')}</div></div>`;
 if(f==='new')return head+crNewTab();
 const i=tabs.findIndex(x=>x.id===f);if(i>=0)return head+crTabView(tabs[i],i);
 if(ui.crRedo||(!c.done&&!ui.crSkip))return head+crSetup();

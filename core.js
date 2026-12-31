@@ -56,11 +56,13 @@ function render(){const a=document.activeElement?.id,pg=PAGES[tab],y=scrollY,rea
 const news=ready&&!onb?rcCount():0,badge=k=>k==='recaps'&&news?`<b class="badge" aria-label="${news} nouveau">${news}</b>`:'';
 const links=Object.entries(PAGES).filter(([k])=>!ready||shown(k)).map(([k,p])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}>${p.nav}${badge(k)}</a>`).join('');
 $('nav').innerHTML=links;
-$('tabbar').innerHTML=Object.entries(TABS).filter(([k])=>!ready||shown(k)).map(([k,t])=>`<a href="#${k}" aria-label="${t}" ${k===tab?'aria-current="page"':''}>${icon(k)}${badge(k)}</a>`).join('')+`<button data-act="quick" aria-label="Ajouter" aria-expanded="${!!ui.quick}">${icon('plus')}</button>`;
+const bar_=Object.entries(TABS).filter(([k])=>!ready||shown(k)).map(([k,t])=>`<a href="#${k}" aria-label="${t}" ${k===tab?'aria-current="page"':''}>${icon(k)}<span>${k==='recaps'?'Récaps':t}</span>${badge(k)}</a>`);
+bar_.splice(Math.ceil(bar_.length/2),0,`<button data-act="quick" aria-label="Ajouter" aria-expanded="${!!ui.quick}">${icon('plus')}</button>`);$('tabbar').innerHTML=bar_.join('');
+document.body.dataset.tab=tab;
 $('menu').innerHTML=icon('menu');$('menu').setAttribute('aria-expanded',!!ui.more);$('sheet').hidden=!ui.more;$('sheet').innerHTML=links;
 $('quick').hidden=!ui.quick||onb||!ready;$('quick').innerHTML=$('quick').hidden?'':quickSheet();$('backdrop').hidden=!(ui.quick||ui.more);
 const pills=ready&&!onb?pg.pills?.()||[]:[];
-$('head').innerHTML=onb?'':`${pg.eyebrow?`<div class="eyebrow">${pg.eyebrow()}</div>`:''}<h1 data-type="t-${tab}" data-speed="70">${pg.title}</h1>${pg.phrase?`<p data-type="p-${tab}" data-delay="600" data-speed="30">${pg.phrase}</p>`:''}<div class="pills">${pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>`;
+$('head').innerHTML=onb?'':`${pg.eyebrow?`<div class="eyebrow">${pg.eyebrow()}</div>`:''}<h1 data-type="t-${tab}" data-speed="70">${pg.title}</h1><div class="pills">${pills.map(x=>`<span class="pill">${x}</span>`).join('')}</div>`;
 const rows=ui.last===tab?[...document.querySelectorAll('[data-row]')].map(e=>[e.dataset.row,e.scrollLeft]):[];
 $('view').innerHTML=!ready?'<p class="muted">Chargement de ton espace…</p>':onb?onboarding():`<div class="grid" style="${ui.last===tab?'animation:none':''}">${pg.view()}</div>`;
 ui.last=tab;document.querySelectorAll('details[data-k]').forEach(d=>{d.open=ui.open.has(d.dataset.k)});for(const[k,x]of rows){const e=document.querySelector(`[data-row="${CSS.escape(k)}"]`);if(e)e.scrollLeft=x}if(a)$(a)?.focus({preventScroll:true});scrollTo(0,y);typewrite()}

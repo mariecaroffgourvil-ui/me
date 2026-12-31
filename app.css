@@ -502,3 +502,81 @@ html[data-theme=dark] .sprow{border:0;border-bottom:1px solid var(--line);border
 .mealseg{display:flex;flex-wrap:wrap;margin-bottom:6px}
 
 .weeknav{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;margin-top:-6px}
+
+/* ——— style épuré : listes et filets, peu de cartes, un seul bouton fort, hiérarchie nette ——— */
+html:root{--line:#23260f1c;--soft:#fff}
+html[data-theme=dark]:root{--line:#ffffff1f;--soft:#14160a}
+html:root,html:root body{background:var(--soft)}html:root body::before{display:none}
+html:root body[data-tab=dashboard] main{background:linear-gradient(168deg,#e3ee9f 0,#fbe6d0 190px,transparent 420px) top/100% 420px no-repeat}
+html[data-theme=dark]:root body[data-tab=dashboard] main{background-image:linear-gradient(168deg,#39401a 0,#33271a 190px,transparent 420px)}
+html:root header h1{font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:-.01em;line-height:1.15}
+html:root .eyebrow{font-size:13px}
+html:root .grid{gap:28px}
+html:root body .col{gap:28px}
+html:root body .card{background:none;border:0;border-radius:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body .card h2{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px}
+html:root h3{font-size:13px;font-weight:700;color:var(--m);margin:16px 0 4px}
+html:root body .big{font-weight:700;letter-spacing:-.035em}
+html:root input,html:root select,html:root textarea,html:root button,html:root .btn{border-radius:10px}
+html:root body button.ghost{border:0;box-shadow:none;background:none;padding:8px 0;color:var(--m);font-size:14px;font-weight:500}
+html:root body button.ghost.full-btn{display:block}
+html:root body .skip{border:0;box-shadow:none;background:none;padding:6px 4px;font-size:12px;color:var(--m)}
+html:root body details>summary{border-radius:0;background:none;box-shadow:none;padding:8px 0;font-weight:500}
+/* onglets soulignés */
+html:root body .pills{gap:22px;border-bottom:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+html:root body .pills:empty{border:0}
+html:root body .pill{background:none;border:0;padding:0;border-radius:0;display:contents}
+html:root body .pills button{flex:none;background:none;border:0;box-shadow:none;border-radius:0;padding:6px 0 10px;color:var(--m);border-bottom:2px solid transparent}
+html:root body .pills button.on{color:var(--t);font-weight:700;border-bottom-color:var(--t);background:none}
+/* routines et lignes */
+html:root body .pills-grid{gap:0}
+html:root body .pillbox{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:10px 0;min-height:48px;font-size:15px;font-weight:500}
+html:root body .pillbox.done{background:none;color:var(--m)}
+html:root body .grp>summary,html:root body .fait>summary{display:flex;justify-content:space-between;width:100%;margin-top:0;border-bottom:1px solid var(--line);min-height:48px;align-items:center}
+html:root body .grp>summary span:last-child{color:var(--m)}
+html:root body .tl>.what{background:none;border-radius:0;border-left-width:3px;padding:6px 12px}
+html:root body .stile,html:root body .stat,html:root body .tile,html:root body .bud{border-radius:12px;border:1px solid var(--line);box-shadow:none}
+html:root body .pcard{border-radius:12px;box-shadow:none}
+html:root body .meals button.mealtile{border-radius:12px}
+html:root body .card button.shopline{border-radius:0;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0}
+/* frise et cercles */
+html:root body .week button{border-radius:21px}
+html:root body .weeknav{margin-top:-22px}
+.rings{display:flex;justify-content:space-around;gap:8px}
+html:root body .rg{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;box-shadow:none;padding:0;font-size:12px;font-weight:600}
+.rgc{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;background:conic-gradient(var(--rc) calc(var(--v)*1%),#fff 0)}
+.rgc::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fbf0dc}
+.rgc b{position:relative;font-size:15px}
+.r1{--rc:#6b7a1f}.r2{--rc:#3f6fb5}.r3{--rc:#c65f42}
+html[data-theme=dark] .rgc{background:conic-gradient(var(--rc) calc(var(--v)*1%),#ffffff24 0)}html[data-theme=dark] .rgc::before{background:#2a2716}
+html[data-theme=dark] .r1{--rc:#d8ec76}html[data-theme=dark] .r2{--rc:#86acea}html[data-theme=dark] .r3{--rc:#f09a7d}
+/* finance, aperçu */
+.monthnav{display:flex;justify-content:space-between;align-items:center}.monthnav b{text-transform:capitalize}.monthnav i{width:40px}
+html:root body .monthnav button{border:0;box-shadow:none;background:none;width:40px;font-size:22px;padding:0}
+.lead{font-size:13px;color:var(--m)}.herofig{font-size:clamp(40px,13vw,52px);font-weight:700;letter-spacing:-.04em;line-height:1.1}
+.figs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.figs>div{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column}.figs>div:nth-child(even){border-left:1px solid var(--line);padding-left:14px}
+.figs span{font-size:12px;color:var(--m)}.figs b{font-size:20px}
+.poles{display:flex;flex-direction:column}
+.pole{border-radius:22px 22px 0 0;padding:4px 20px 26px;margin-top:-18px;position:relative;box-shadow:0 -1px 0 #0000000d}
+.pole:first-child{margin-top:0}.pole:last-child{border-radius:22px;padding-bottom:10px}
+html:root body .pole>summary{display:flex;justify-content:space-between;width:100%;margin:0;min-height:52px;align-items:center;font-size:19px;font-weight:700;color:inherit;border:0}
+.poleline{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #8886;font-size:14px}
+.p1{background:#3d4420;color:#fff}.p2{background:#d8ec76;color:#17180c}.p3{background:#fbe6d0;color:#17180c}.p4{background:#e6eccd;color:#17180c}
+/* barre du bas avec libellés */
+@media(max-width:800px){
+html:root body .tabbar{left:12px;right:12px;transform:none;justify-content:space-around;gap:0;padding:8px 4px;border-radius:30px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 18px #0000001f;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body .tabbar a{width:58px;height:46px;border-radius:0;flex-direction:column;gap:2px;background:none;color:var(--m);font-size:11px;text-decoration:none;position:relative}
+html:root body .tabbar a[aria-current]{background:none;color:var(--t);font-weight:700}
+html:root body .tabbar button{width:48px;height:48px;border-radius:50%;background:#17180c;color:#fff}
+html[data-theme=dark]:root body .tabbar{background:#22250f}
+html[data-theme=dark]:root body .tabbar button{background:#d8ec76;color:#17180c}
+}
+/* onglets de page soulignés */
+html:root body .swipe.tabs{gap:22px;padding:0;border-bottom:1px solid var(--line)}
+html:root body .swipe.tabs .chip{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;padding:6px 0 10px;color:var(--m)}
+html:root body .swipe.tabs .chip.on{background:none;color:var(--t);font-weight:700;border-bottom-color:var(--t)}
+html:root body .pole>summary,html:root body .pole[open]>summary,html:root body .grp[open]>summary,html:root body .fait[open]>summary{background:none}
+html:root body .pills{border:0;gap:6px 16px;margin:6px 0 16px;flex-wrap:wrap}
+html:root body .pill{display:inline;color:var(--m);font-size:13px}
+html:root body .pills:empty{margin:0 0 14px}
