@@ -2,29 +2,33 @@
 const firstName=()=>D.journal?.ob?.name||(user?.user_metadata?.given_name||user?.user_metadata?.full_name||'').trim().split(' ')[0];
 const slotNow=()=>{const h=new Date().getHours();return h<12?'am':h<18?'day':'pm'};
 const ring=(v,label)=>`<div class="ring" style="--v:${v}"><b>${label}</b></div>`;
-function weekStrip(){const t=TODAY(),ev=new Set(events().map(e=>e.d));return`<div class="week">${weekDays(weekOf(t)).map(d=>`<button class="${d===t?'on':''} ${d===ui.day?'sel':''} ${ev.has(d)?'has':''}" data-act="gotoDay" data-d="${d}" aria-label="${fdate(d,{weekday:'long',day:'numeric',month:'long'})}"><b>${+d.slice(8)}</b><span>${dt(d).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</span><i></i></button>`).join('')}</div>`}
-function hero(){const[a,b]=spanCount();
-return`<section class="card hero wide"><div><div class="kicker">Mes routines</div><div class="big">${a}<small> / ${b}</small></div><div>${a===b&&b?'Journée complète':'faites'}</div></div>${ring(pct(a,b),pct(a,b)+' %')}</section>`}
+/* jour affiché sur l'accueil : un jour passé choisi dans la frise, sinon aujourd'hui */
+const viewDay=()=>tab==='dashboard'&&ui.day&&ui.day<TODAY()?ui.day:TODAY();
+function weekStrip(){const t=TODAY(),ev=new Set(events().map(e=>e.d));const wo=Math.min(0,ui.wo||0);return`<div class="week">${weekDays(dayPlus(weekOf(t),7*wo)).map(d=>`<button class="${d===t?'on':''} ${d===ui.day?'sel':''} ${ev.has(d)?'has':''}" data-act="gotoDay" data-d="${d}" aria-label="${fdate(d,{weekday:'long',day:'numeric',month:'long'})}"><b>${+d.slice(8)}</b><span>${dt(d).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</span><i></i></button>`).join('')}</div><div class="weeknav"><button class="ghost" data-act="weekShift" data-v="-1">‹ Semaine précédente</button>${wo?'<button class="ghost" data-act="weekShift" data-v="1">Semaine suivante ›</button>':''}</div>`}
+ACT.weekShift=d=>{ui.wo=Math.min(0,(ui.wo||0)+Number(d.v));ui.day=null};
+ACT.backToday=()=>{ui.day=null;ui.wo=0;setTimeout(()=>scrollTo(0,0))};
+function hero(){const day=viewDay(),past=day<TODAY(),[a,b]=spanCount(day);
+return`<section class="card hero wide"><div><div class="kicker">${past?'Mes routines du '+fdate(day,{weekday:'long',day:'numeric'}):'Mes routines'}</div><div class="big">${a}<small> / ${b}</small></div><div>${a===b&&b?'Journée complète':'faites'}</div></div>${ring(pct(a,b),pct(a,b)+' %')}</section>`}
 function tiles(){const t=TODAY(),wk=weekOf(t),n=sessionGoal(),goal=T('water')||2,l=litres(t);
 const tile=(cls,label,value,sub,v,attr)=>`<button class="stile ${cls}" ${attr} style="--v:${v}"><span class="kicker">${label}</span><span class="val">${value}</span><span class="sub">${sub}</span></button>`;
 return`<div class="tiles wide">${tile('water','Eau',litre(l),`sur ${litre(goal)} · toucher = 1 verre`,pct(l,goal),'data-act="drink" data-k="v" data-v="1"')}${tile('sport','Sport',`${sessionsIn(wk)} / ${n}`,'toucher = noter une séance',pct(sessionsIn(wk),n),'data-act="addSport"')}</div>`}
 function pill(id,label,done,extra='',act='habit'){return`<button class="pillbox ${done?'done':''} ${ui.pop===id?'pop':''}" data-act="${act}" data-id="${id}" aria-pressed="${done}"><i></i><span>${E(label)}</span>${extra}</button>`}
-function routine(){const edit=ui.edit==='1',list=listFor(),tasks=allTasks(),[done,count]=spanCount();
-const habit=h=>{const flex=h.f==='w'&&(h.auto||!h.days?.length),extra=h.f==='m'?'<small>Mois</small>':h.f==='w'&&flex?`<small>${weekCount(h,weekOf(TODAY()))}/${h.n}</small>`:'';const ok=habitDone(h),p=pill(h.id,h.t,ok,extra);if(ok)return p;
+function routine(){const day=viewDay(),past=day<TODAY(),edit=!past&&ui.edit==='1',list=listFor(day),tasks=tasksOn(day),[done,count]=spanCount(day);
+const habit=h=>{const flex=h.f==='w'&&(h.auto||!h.days?.length),extra=h.f==='m'?'<small>Mois</small>':h.f==='w'&&flex?`<small>${weekCount(h,weekOf(day))}/${h.n}</small>`:'';const ok=habitDone(h,day),p=pill(h.id,h.t,ok,extra);if(ok||past)return p;
 return`<div class="taskrow">${p}<button class="skip" data-act="skip" data-id="${h.id}" aria-label="Passer ${E(h.t)}">Passer</button>${h.f==='d'?'':`<button class="skip" data-act="postpone" data-id="${h.id}" aria-label="Reporter ${E(h.t)} à demain">Demain</button>`}</div>`};
-const task=x=>`<div class="taskrow">${pill(x.id,x.t+(x.key<SPANS[x.span].key()&&!x.done?' · reportée':''),x.done,'<small>Tâche</small>','task')}${del('journal.tasks',x.id)}</div>`;
-const all=[...list.map(x=>({g:x.f!=='d'?3:x.slot==='am'?0:x.slot==='pm'?2:1,done:habitDone(x),html:habit(x)})),...tasks.map(x=>({g:x.span==='j'?1:3,done:x.done,html:task(x)}))];
+const task=x=>`<div class="taskrow">${pill(x.id,x.t+(!past&&x.key<SPANS[x.span].key()&&!x.done?' · reportée':''),x.done,'<small>Tâche</small>','task')}${del('journal.tasks',x.id)}</div>`;
+const all=[...list.map(x=>({g:x.f!=='d'?3:x.slot==='am'?0:x.slot==='pm'?2:1,done:habitDone(x,day),html:habit(x)})),...tasks.map(x=>({g:x.span==='j'?1:3,done:x.done,html:task(x)}))];
 const open=all.filter(x=>!x.done),fait=all.filter(x=>x.done),box=a=>`<div class="pills-grid one">${a.map(x=>x.html).join('')}</div>`;
-const groups=['Matin','Dans la journée','Soir','Cette semaine'].map((t,g)=>{const a=open.filter(x=>x.g===g);return a.length?`<h3>${t}</h3>${box(a)}`:''}).join('')
-+(fait.length?`<details data-k="fait" class="fait"><summary>Fait (${fait.length})</summary>${box(fait)}</details>`:'')||empty('Rien pour aujourd’hui. Touche + pour ajouter.');
-const off=D.habits.list.filter(h=>skipped(h)||movedTo(h,dayPlus(TODAY(),1)));
+const groups=['Matin','Dans la journée','Soir',past?'Cette semaine-là':'Cette semaine'].map((t,g)=>{const a=open.filter(x=>x.g===g);return a.length?`<h3>${t}</h3>${box(a)}`:''}).join('')
++(fait.length?`<details data-k="fait" class="fait"><summary>Fait (${fait.length})</summary>${box(fait)}</details>`:'')||empty(past?'Rien de prévu ce jour-là.':'Rien pour aujourd’hui. Touche + pour ajouter.');
+const off=past?[]:D.habits.list.filter(h=>skipped(h)||movedTo(h,dayPlus(TODAY(),1)));
 const offBox=off.length?`<details data-k="passed" class="fait"><summary>Passées (${off.length})</summary>${off.map(h=>`<div class="li"><span class="grow">${E(h.t)}<br><span class="muted">${skipped(h)?'Passée':'Reportée à demain'}</span></span><button class="skip" data-act="unskip" data-id="${h.id}">Annuler</button></div>`).join('')}</details>`:'';
 const editRow=h=>{const i=D.habits.list.indexOf(h),b=(k,v,t,on)=>`<button class="${on?'on':''}" data-act="rec" data-id="${h.id}" data-k="${k}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`;
 const pas=h.steps||+(h.t.match(/(\d[\d\s]*)pas\b/)?.[1]||'').replace(/\D/g,'');
 return`<div class="hedit"><div class="li"><input class="grow" data-b="habits.list.${i}.t" id="${fid('h'+h.id)}" value="${E(h.t)}" aria-label="Habitude">${h.auto?'':del('habits.list',h.id)}</div>${pas?`<label class="row muted">Objectif de pas <input type="number" min="500" step="500" inputmode="numeric" data-steps="${h.id}" id="steps-${h.id}" value="${pas}"></label>`:''}${h.auto?'':sel(`habits.list.${i}.cat`,[['','Sans catégorie'],...habTypes()],'Catégorie')}${h.auto?'<p class="muted">Suit tes séances de sport.</p>':`<div class="opts">${[['d','Chaque jour'],['w','Semaine'],['m','Mois']].map(([v,t])=>b('f',v,t,h.f===v)).join('')}</div>${h.f==='w'?`<div class="opts">${DAYS.map((t,n)=>b('day',n,t,h.days?.includes(n))).join('')}</div>`:h.f==='m'?`<div class="opts">${[1,2,3,4].map(n=>b('wk',n,'Sem. '+n,(h.wk||1)===n)).join('')}</div>`:''}`}</div>`};
-return`<section class="card wide"><div class="row between"><h2>Mes routines</h2><span class="muted">${done} / ${count}</span></div>
+return`<section class="card wide"><div class="row between"><h2>${past?'Routines du '+fdate(day,{weekday:'long',day:'numeric'}):'Mes routines'}</h2><span class="muted">${done} / ${count}</span></div>
 ${edit?`<div>${D.habits.list.map(editRow).join('')}</div>`:groups+offBox}
-${edit?(ui.lib?libList(()=>false,'libadd'):'')+`<p><button class="ghost" data-ui="lib" data-v="${ui.lib?'':'1'}">${ui.lib?'Fermer la bibliothèque':'Bibliothèque d’habitudes'}</button></p>`:''}<p><button class="ghost" data-ui="edit" data-v="${edit?'':'1'}">${edit?'Terminé':'Modifier les habitudes'}</button></p></section>`}
+${edit?(ui.lib?libList(()=>false,'libadd'):'')+`<p><button class="ghost" data-ui="lib" data-v="${ui.lib?'':'1'}">${ui.lib?'Fermer la bibliothèque':'Bibliothèque d’habitudes'}</button></p>`:''}<p>${past?'<button class="go full-btn" data-act="backToday">Revenir à aujourd’hui</button>':`<button class="ghost" data-ui="edit" data-v="${edit?'':'1'}">${edit?'Terminé':'Modifier les habitudes'}</button>`}</p></section>`}
 ACT.libadd=d=>{const x=libItem(d.v);makeHabit(d.v,x.f,x.cat,d.v===STEPHAB?{steps:8000}:{});save('habits');toast('Habitude ajoutée')};
 document.addEventListener('change',e=>{const t=e.target,id=t.dataset.steps,v=+t.value;if(t.dataset.b?.endsWith('.cat')){const h=get(t.dataset.b.slice(0,-4));h.tag=h.cat==='Beauté'?'beauty':'';save('habits')}if(!id||!(v>0))return;const h=D.habits.list.find(x=>x.id===id);if(!h)return;h.steps=v;h.t=/\d[\d\s]*pas\b/.test(h.t)?h.t.replace(/\d[\d\s]*pas\b/,Math.round(v).toLocaleString('fr-FR')+' pas'):stepsName(v);save('habits');later()});
 const dayPlus=(d,n)=>{const x=dt(d);x.setDate(x.getDate()+n);return iso(x)};
@@ -67,9 +71,9 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.prep===unde
 function home(){if(ui.prep)return prepView();return`<div class="col">${prepCard()}${D.journal.ob?.paused?card('','<div class="row between"><span>Ton onboarding n’est pas terminé.</span><button class="go" data-act="redo">Reprendre</button></div>','wide'):''}${weekStrip()}${dayCard()}${rcHomeCard()}${shown('beauty')?hero():''}${shown('fitness')?tiles():''}${shown('beauty')?routine():''}</div><div class="col">${todayCard()}${shown('fitness')?mealCard():''}${shown('finance')?spendHome()+payCard():''}<button class="ghost full-btn" data-act="prep">Préparer ma semaine</button></div>`}
 ACT.gotoDay=d=>{ui.day=ui.day===d.d?null:d.d};
 const dayCard=()=>ui.day?card(fdate(ui.day,{weekday:'long',day:'numeric',month:'long'}),evList(byTime(ui.day),true),'wide'):'';
-ACT.habit=d=>{const h=D.habits.list.find(x=>x.id===d.id),t=TODAY();if(!h)return;if(h.auto==='sport'){location.hash='fitness';return}ui.pop=h.id;setTimeout(()=>ui.pop='',500);
+ACT.habit=d=>{const h=D.habits.list.find(x=>x.id===d.id),t=viewDay();if(!h)return;if(h.auto==='sport'){location.hash='fitness';return}ui.pop=h.id;setTimeout(()=>ui.pop='',500);
 if(h.f==='w'&&!h.days?.length){const k='habits.done.w'+weekOf(t)+'.'+h.id,c=N(get(k));set(k,c>=N(h.n)?0:c+1);return}
-if(h.f==='m'){const k='habits.done.m'+t.slice(0,7)+'.'+h.id,on=!get(k);set(k,on&&t);if(on)toast('Fait pour ce mois-ci ✓');return}
+if(h.f==='m'){const k='habits.done.m'+t.slice(0,7)+'.'+h.id,on=!get(k);set(k,on&&t);if(on)toast('Fait pour ce mois ✓');return}
 const k=`habits.done.${t}.${h.id}`;set(k,!get(k))};
 const mark=(field,d,id)=>{((D.habits[field]??={})[d]??={})[id]=1;save('habits')};
 ACT.skip=d=>{const h=D.habits.list.find(x=>x.id===d.id);mark('skip',skipKey(h,TODAY()),h.id);toast(h.f==='m'?'Passée pour ce mois-ci':h.f==='w'&&(h.auto||!h.days?.length)?'Passée pour cette semaine':'Passée pour aujourd’hui')};

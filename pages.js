@@ -45,7 +45,7 @@ const weekCount=(h,wk)=>{if(h.auto==='sport')return sessionsIn(wk);if(h.days?.le
 const skipKey=(h,d)=>h.f==='m'?'m'+d.slice(0,7):h.f==='w'&&(h.auto||!h.days?.length)?'w'+weekOf(d):d;
 const skipped=(h,d=TODAY())=>!!D.habits.skip?.[skipKey(h,d)]?.[h.id];
 const movedTo=(h,d)=>!!D.habits.later?.[d]?.[h.id];
-const listFor=()=>{const t=TODAY();return D.habits.list.filter(h=>{if(skipped(h,t)||movedTo(h,dayPlus(t,1)))return false;if(movedTo(h,t)||h.f==='d')return true;if(h.f==='w')return!!h.auto||!h.days?.length||h.days.includes(dow(t));const v=D.habits.done['m'+t.slice(0,7)]?.[h.id];return weekNum(t)===(h.wk||1)&&(!v||v===t)})};
+const listFor=(t=TODAY())=>{return D.habits.list.filter(h=>{if(skipped(h,t)||movedTo(h,dayPlus(t,1)))return false;if(movedTo(h,t)||h.f==='d')return true;if(h.f==='w')return!!h.auto||!h.days?.length||h.days.includes(dow(t));const v=D.habits.done['m'+t.slice(0,7)]?.[h.id];return weekNum(t)===(h.wk||1)&&(!v||v===t)})};
 const allTasks=()=>Object.keys(SPANS).flatMap(tasksFor);
 const recLabel=h=>h.f==='d'?'Chaque jour':h.f==='m'?'Semaine '+(h.wk||1):h.auto?h.n+' séances':h.days?.length?h.days.map(i=>DAYS[i]).join(' · '):'Jours à choisir';
 const opt=(type,name,v,t,on)=>`<label><input type="${type}" name="${name}" value="${v}" ${on?'checked':''}><span>${t}</span></label>`;
@@ -72,8 +72,10 @@ const thisMonth=()=>TODAY().slice(0,7),mg=k=>D.journal.months[k]||{};
 const SPANS={j:{f:'d',name:'Aujourd’hui',task:'Tâche du jour',key:()=>TODAY()},s:{f:'w',name:'Cette semaine',task:'Tâche de la semaine',key:()=>weekOf(TODAY())},m:{f:'m',name:'Ce mois-ci',task:'Tâche du mois',key:()=>TODAY().slice(0,7)}};
 const SLOTS={am:'Matin',day:'Dans la journée',pm:'Soir'};
 const tasksFor=sp=>{const k=SPANS[sp].key();return D.journal.tasks.filter(x=>x.span===sp&&(x.key===k||(x.key<k&&!x.done)||x.doneKey===k))};
-const habitDone=h=>{const t=TODAY();if(h.f==='m')return isDone('m'+t.slice(0,7),h.id);return h.f==='w'&&(h.auto||!h.days?.length)?weekCount(h,weekOf(t))>=N(h.n):isDone(t,h.id)};
-function spanCount(){const h=listFor(),t=allTasks();return[h.filter(habitDone).length+t.filter(x=>x.done).length,h.length+t.length]}
+const habitDone=(h,t=TODAY())=>{if(h.f==='m')return isDone('m'+t.slice(0,7),h.id);return h.f==='w'&&(h.auto||!h.days?.length)?weekCount(h,weekOf(t))>=N(h.n):isDone(t,h.id)};
+/* un jour passé ne montre que les tâches de ce jour-là */
+const tasksOn=d=>d===TODAY()?allTasks():D.journal.tasks.filter(x=>x.span==='j'&&x.key===d);
+function spanCount(d=TODAY()){const h=listFor(d),t=tasksOn(d);return[h.filter(x=>habitDone(x,d)).length+t.filter(x=>x.done).length,h.length+t.length]}
 const plur=(n,one,more)=>n>1?more:one,goalLine=(n,k,one,more)=>T(k)?`${bar(pct(n,T(k)))}<p class="muted">${n} ${plur(n,one,more)} · objectif ${T(k)}</p>`:'';
 /* bibliothèque d'habitudes : [nom, catégorie, motif pour reconnaître une habitude déjà présente] */
 const HCATS=['Maison','Beauté','Santé','Sport','Culture','Bien-être','Organisation','Nutrition','Développement personnel','Art de vivre','Finance','Carrière'];
@@ -193,7 +195,7 @@ const body=n===1?`<h2>Qu’aimerais-tu organiser ?</h2><p class="muted">Choisis 
 :`<h2>Des idées pour toi</h2><p class="muted">Touche celles que tu veux ajouter. Tu pourras tout modifier ensuite.</p>${z.types.map(t=>{const a=(HSUG[t]||[]).filter(([x])=>!hzName(x));return`<h3>${E(t)}</h3><div class="row">${a.map(([x,f])=>chip(z.picks.includes(t+'|'+x),'rzPick',t+'|'+x,`${E(x)} <small>${f==='d'?'jour':f==='w'?'semaine':'mois'}</small>`)).join('')||'<span class="muted">Pas de suggestion : ajoute les tiennes avec « + ».</span>'}</div>`}).join('')||'<p class="muted">Aucun type choisi.</p>'}`;
 return`<section class="card wide setup"><div class="row between"><span class="muted">Étape ${n} sur 2</span><button class="ghost" data-act="rzClose">Plus tard</button></div>${bar(n*50)}${body}<div class="row between"><button class="ghost" data-act="rzStep" data-v="-1">Retour</button>${n<2?'<button class="go" data-act="rzStep" data-v="1">Continuer</button>':`<button class="go" data-act="rzDone">Valider${z.picks.length?' ('+z.picks.length+')':''}</button>`}</div></section>`}
 function routView(){const list=D.habits.list,types=habTypes(),used=types.concat('Autre').filter(t=>list.some(h=>htype(h)===t)||(D.habits.types||[]).includes(t)),f=ui.filter.rt&&(ui.filter.rt==='Tous'||types.includes(ui.filter.rt)||ui.filter.rt==='Autre')?ui.filter.rt:'Tous';
-const due=listFor(),done=due.filter(habitDone).length;
+const due=listFor(),done=due.filter(h=>habitDone(h)).length;
 const card1=h=>{const i=list.indexOf(h),t=htype(h),cls=tint(t),field=(l,x)=>`<label class="pfield"><span>${l}</span>${x}</label>`;
 if(ui.ed===h.id){const b=(k,v,l,on)=>`<button type="button" class="chip ${on?'on':''}" data-act="rec" data-id="${h.id}" data-k="${k}" data-v="${v}" aria-pressed="${!!on}">${l}</button>`;
 return`<div class="pcard open ${cls}">${ui.delp===h.id?`<p>Supprimer « ${E(h.t)} » ?</p><div class="pactions"><button class="red" data-act="habRm" data-id="${h.id}">Oui, supprimer</button><button data-ui="delp" data-v="">Annuler</button></div>`:`<div class="pgrid">${field('Nom',`<input id="${fid('rn'+h.id)}" data-b="habits.list.${i}.t" value="${E(h.t)}">`)}${h.auto?'':field('Type',`<select data-htype="${h.id}" id="ht-${h.id}">${[...types,'Autre'].map(x=>`<option ${x===t?'selected':''}>${E(x)}</option>`).join('')}</select>`)}</div>${h.auto?'<p class="muted">Suit tes séances de sport.</p>':`<div class="opts">${b('f','d','Chaque jour',h.f==='d')}${b('f','w','Semaine',h.f==='w')}${b('f','m','Mois',h.f==='m')}</div>${h.f==='w'?`<div class="opts">${DAYS.map((x,k)=>b('day',k,x,h.days?.includes(k))).join('')}</div>`:''}${h.f==='m'?`<div class="opts">${[1,2,3,4].map(v=>b('wk',v,'Sem. '+v,(h.wk||1)===v)).join('')}</div>`:''}${h.f==='d'?field('Moment',sel(`habits.list.${i}.slot`,Object.entries(SLOTS),'Moment')):''}`}<div class="pactions">${h.auto?'<span></span>':`<button class="red" data-ui="delp" data-v="${h.id}">Supprimer</button>`}<button class="go" data-ui="ed" data-v="">OK</button></div>`}</div>`}

@@ -500,3 +500,5 @@ html[data-theme=dark] .sprow{border:0;border-bottom:1px solid var(--line);border
 
 /* repas : choix de la semaine */
 .mealseg{display:flex;flex-wrap:wrap;margin-bottom:6px}
+
+.weeknav{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;margin-top:-6px}
