@@ -701,3 +701,76 @@ html[data-frame=light]:root body main .monthcard.add{border-color:#4a5520;color:
 .h-r .hhead{padding:18px 0 4px}.h-r .hhead .heye{font-size:20px;letter-spacing:-.02em}.h-r .hhead b{font-size:26px;letter-spacing:-.04em}
 html:root body .h-r .hhead{flex-direction:row;justify-content:space-between;text-align:left}
 html[data-frame=light]:root body main .week button:not(.on) b{color:#23260f}
+
+/* ===== maquette Figma : accueil, routines, finance ===== */
+html:root body[data-tab=dashboard] header .eyebrow{display:none}
+html:root body[data-tab=dashboard] header h1{text-align:left;align-self:stretch;padding-inline:4px}
+html:root body .hcard{border-radius:28px;padding:16px;min-width:0;color:#23260f;--t:#23260f;--m:#6b6c5e;--line:#23260f1c}
+html:root body .hc-rout{background:#e6eccd}
+html:root body .hrhead{display:flex;flex-direction:column;gap:14px;width:100%;background:none;border:0;box-shadow:none;border-radius:0;padding:6px 0;color:inherit;text-align:left}
+html:root body .hrhead .row{align-items:center;flex-wrap:nowrap}html:root body .hrhead b{font-size:19px}html:root body .hrhead strong{font-size:28px;letter-spacing:-.04em}
+html:root body .hrhead .bar{margin:0;width:100%}
+html:root body .hc-rout .hbody .card{background:none;padding:8px 0 0;border:0;box-shadow:none;border-radius:0}
+html:root body .hc-rout .hbody .card>.row.between:first-child{display:none}
+.htiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;grid-template-areas:"w s" "m s"}
+.htiles .water{grid-area:w}.htiles .hmeal{grid-area:m}.htiles .sport{grid-area:s}
+html:root body .htile,html:root body .dtile,html:root body .ptile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;text-align:left;border:0;box-shadow:none;border-radius:26px;padding:16px;min-width:0;min-height:96px;color:#23260f;font:inherit}
+html:root body .htile .bar{margin:2px 0 0;width:100%}
+html:root body .htile.water{background:#e6eccd}html:root body .htile.hmeal,html:root body .htile.shop{background:#fbe6d0}html:root body .htile.money{background:#f1f3e4}
+html:root body .htile.sport{background:#6b6c5e;color:#fff;justify-content:space-between}
+.htile .hnum{font-size:28px;font-weight:700;letter-spacing:-.04em}.htile .hlab{font-size:12px;font-weight:600}
+.htile .hname{font-size:22px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.htile .hbig3{font-size:32px;font-weight:700;letter-spacing:-.04em}
+html:root body .htile.sport button{background:none;border:0;box-shadow:none;padding:0;color:#d8ec76;text-align:left;border-radius:0;min-height:0}
+html:root body .htile.sport .hmain{display:flex;flex-direction:column;gap:6px}html:root body .htile.sport .hbig2{font-size:30px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+html:root body .htile.sport .hmore{font-size:13px;font-weight:600}html:root body .htile.sport .hnum{color:#fff}
+.hpair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hpair>:only-child{grid-column:1/-1}
+html:root body .hc-rdv{background:#d8ec76;display:flex;flex-direction:column;gap:8px}
+.rlab{font-size:12px;font-weight:600;padding:0 4px}
+.rdv{display:flex;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:10px 16px;min-width:0}
+.rdv .grow{display:flex;flex-direction:column;min-width:0}.rdv small{color:#6b6c5e}.rdv strong{font-size:28px;letter-spacing:-.04em;white-space:nowrap}
+.rdv.dim{opacity:.65}
+.rfoot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+html:root body .rfoot .rmore{background:#6b6c5e;color:#d8ec76;border:0;border-radius:99px;padding:7px 16px;font-weight:600}
+html:root body .rfoot .ghosty{background:#fff;color:#23260f}
+/* routines en tuiles */
+html:root body .prow>.rtile{flex:0 0 31%;display:flex;flex-direction:column;justify-content:space-between;gap:8px;border:0;box-shadow:none;border-radius:24px;padding:12px;min-height:104px;color:#23260f;--t:#23260f;--m:#6b6c5e}
+html:root body .rtile.rt-peach{background:#fbe6d0}html:root body .rtile.rt-sage{background:#e6eccd}html:root body .rtile.rt-cream{background:#f1f3e4}
+html:root body .prow .rtile .sbody{padding:0}html:root body .rtile .stitle{font-size:14px;font-weight:600}
+html:root body .prow .rtile .rcheck{align-self:flex-end;width:24px;height:24px;min-height:0;flex:none;padding:0;border-radius:50%;background:none;border:1.5px solid #6b6c5e;box-shadow:none;color:#d8ec76;font-size:13px;line-height:1}
+html:root body .prow .rtile.on .rcheck{background:#3d4420;border-color:#3d4420}
+html:root body .prow>.hpop{flex:0 0 100%;background:#fff;border:1px solid #23260f1c;border-radius:28px;color:#23260f;--t:#23260f;--m:#6b6c5e}
+html:root body .hpop .hptitle{font-weight:700;font-size:16px;border:0;background:none;padding:4px 0;color:#23260f}
+html:root body .pfield.drop select{background-color:#23260f;color:#f1f3e4;border:0;border-radius:99px;padding:12px 16px;width:100%}
+html:root body .hpop .skip{align-self:flex-start}
+/* finance */
+html:root body .months{grid-template-columns:repeat(2,minmax(0,1fr))}html:root body .months .monthcard.add{grid-column:1/-1;min-height:64px;flex-direction:row;gap:8px;border:0;background:#f1f3e4;color:#23260f;--t:#23260f}
+.figlist .li b{white-space:nowrap}
+.ptiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html:root body .ptile{gap:2px}html:root body .ptile span{font-size:12px;font-weight:600}.ptile b{font-size:25px;letter-spacing:-.04em}.ptile small{font-size:12px;line-height:1.4}
+html:root body .ptile.p1{background:#3d4420;color:#fff}html:root body .ptile.p2{background:#d8ec76}html:root body .ptile.p3{background:#fbe6d0}html:root body .ptile.p4{background:#f1f3e4}
+html:root body .card.goals{background:#fbe6d0;--t:#23260f;--m:#6b6c5e;color:#23260f}
+html:root body .dtile{background:#f1f3e4;justify-content:flex-start;gap:2px}.dtile span{font-size:12px;font-weight:600}.dtile b{font-size:25px;letter-spacing:-.04em}.dtile small{font-size:12px}
+html:root body .dtile button{align-self:flex-end;background:#6b6c5e;color:#d8ec76;border:0;border-radius:99px;padding:6px 14px;font-weight:600;margin-top:auto}
+.msplit .legend div{display:flex;align-items:center;gap:8px}.msplit .legend div span{flex:1}.msplit .legend{flex:1}
+.track{display:flex;flex-direction:column;gap:4px;width:100%}.track small{font-size:11px;font-weight:600;color:#6b6c5e}.track .bar{margin:0;width:100%}
+html:root body .pcard .track .bar{background:#fff}.track.over small,html:root body .track.over small{color:#b53d22}html:root body .track.over .bar i{background:#b53d22}
+.pcard .pnote.strong{font-weight:700}.pcard .bar{width:100%;margin:2px 0}
+.posth{font-size:30px;margin:0}
+.pfollow{text-align:center}.pfollow.neg .big{color:#b53d22}
+.postform{display:flex;flex-direction:column;gap:10px}
+html:root body .switch{display:flex;justify-content:space-between;align-items:center;background:none;border:0;box-shadow:none;padding:6px 0;color:inherit;font-weight:600}
+.switch i{width:44px;height:26px;border-radius:99px;background:#a3a78c;position:relative;flex:none}.switch i::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px}
+.switch.on i{background:#3d4420}.switch.on i::after{left:21px}
+.stack{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#23260f1c;margin-top:12px}.stack i{display:block}
+.cols{display:flex;justify-content:space-between;align-items:flex-end;gap:6px}.cols>div{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0}
+.cols b{font-size:11px;white-space:nowrap}.cols i{display:block;width:100%;max-width:30px;border-radius:8px;background:#a3a78c}.cols .cnow i{background:#3d4420}.cols .cfut i{background:#d8ec76}.cols span{font-size:11px;color:var(--m)}
+@media(min-width:801px){.htiles,.hpair{max-width:720px}html:root body .prow>.rtile{flex:0 0 170px}html:root body .prow>.hpop{flex-basis:340px}}
+html[data-theme=dark]:root body .htile.water,html[data-theme=dark]:root body .htile.money,html[data-theme=dark]:root body .htile.hmeal,html[data-theme=dark]:root body .htile.shop{color:#23260f}
+html:root body .hpair>.htile,html:root body .hpair>.dtile{width:100%;justify-self:stretch}
+.htile .hbig3{white-space:nowrap}
+html:root body .htile.sport .bar{background:#ffffff33}html:root body .htile.sport .bar i{background:#d8ec76}
+html:root body .hpop .skip{background:#f1f3e4;border:0;border-radius:99px;padding:8px 18px;font-weight:600;color:#23260f}
+html:root body .hpop .pfield.drop{width:100%;align-self:stretch}
+html:root body .hpop input.hptitle{border:0;box-shadow:none;width:100%}
+html:root body .pfollow.neg .bar i{background:#b53d22}
+html:root body .posth{font-weight:700}
