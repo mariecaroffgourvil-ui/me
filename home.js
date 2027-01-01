@@ -42,10 +42,10 @@ return card('Repas du jour',`<div class="meals">${meal('Midi',m.l)}${meal('Soir'
 /* prochains prélèvements : abonnements (jour du mois) et mensualités */
 const onDay=(k,day)=>k+'-'+String(Math.min(N(day),monthDays(k).length)).padStart(2,'0');
 function payments(t=TODAY(),end=weekDays(weekOf(t))[6]){const out=[],m=t.slice(0,7);
-for(const s of D.budget.subs)if(s.day&&!s.to)for(const k of[m,addM(m,1)]){const d=onDay(k,s.day);if(d>=t&&d<=end){out.push({d,t:s.t,v:N(s.v),info:'Abonnement'});break}}
-const B=D.budget;for(const c of B.cats)if(c.day&&c.type==='Charges'&&!c.archived)for(const k of[m,addM(m,1)]){const d=onDay(k,c.day),v=N((B.months[k]||B.months[curBudget()])?.amt?.[c.id]);if(v&&d>=t&&d<=end){out.push({d,t:c.name,v,info:'Charge'});break}}
-for(const p of B.plans)if(p.annual&&!p.to)for(const y of[+t.slice(0,4),+t.slice(0,4)+1]){const d=y+p.due.slice(4);if(d>=p.due&&d>=t&&d<=end){out.push({d,t:p.t,v:N(p.total),info:'Dépense annuelle'});break}}
-for(const p of B.plans)if(p.day&&!p.annual)planMonths(p).forEach((k,i)=>{const d=onDay(k,p.day);if(d>=t&&d<=end)out.push({d,t:p.t,v:planPart(p,i),info:`Échéance ${i+1}/${p.n}`})});
+for(const s of D.budget.subs)if(s.day&&!s.to)for(const k of[m,addM(m,1)]){const d=onDay(k,s.day);if(d>=t&&d<=end){out.push({d,t:s.t,v:N(s.v),info:'Abonnement',k:'sub',id:s.id});break}}
+const B=D.budget;for(const c of B.cats)if(c.day&&c.type==='Charges'&&!c.archived)for(const k of[m,addM(m,1)]){const d=onDay(k,c.day),v=N((B.months[k]||B.months[curBudget()])?.amt?.[c.id]);if(v&&d>=t&&d<=end){out.push({d,t:c.name,v,info:'Charge',k:'charge',id:c.id});break}}
+for(const p of B.plans)if(p.annual&&!p.to)for(const y of[+t.slice(0,4),+t.slice(0,4)+1]){const d=y+p.due.slice(4);if(d>=p.due&&d>=t&&d<=end){out.push({d,t:p.t,v:N(p.total),info:'Dépense annuelle',k:'annual',id:p.id});break}}
+for(const p of B.plans)if(p.day&&!p.annual)planMonths(p).forEach((k,i)=>{const d=onDay(k,p.day);if(d>=t&&d<=end)out.push({d,t:p.t,v:planPart(p,i),info:`Échéance ${i+1}/${p.n}`,k:'plan',id:p.id})});
 return out.sort((a,b)=>a.d.localeCompare(b.d))}
 function payCard(){const list=payments(),missing=[...D.budget.subs.filter(x=>!x.to),...D.budget.plans.filter(x=>!x.annual&&planMonths(x).length)].filter(x=>!x.day).length;
 return card('Paiements de la semaine',(list.map(x=>`<div class="tl"><div class="when">${fdate(x.d)}</div><div class="what">${E(x.t)}<br><span class="muted">${x.info}</span></div><b class="amt">${eur(x.v)}</b></div>`).join('')||empty('Rien d’ici dimanche.'))+(missing?`<p><button class="ghost" data-act="payDates">Ajouter ${missing} date(s) de prélèvement</button></p>`:''),'wide')}
@@ -94,6 +94,7 @@ return`<section class="hcard hc-rdv wide"><div class="rlab">${today?'Rendez-vous
 function hBottom(){const k=TODAY().slice(0,7),s=spendState(k),fin=shown('finance'),fit=shown('fitness'),todo=D.life.shop.filter(x=>!x.done).length;if(!fin&&!fit)return'';
 return`<div class="hpair wide">${fin?`<button class="htile money" data-act="seeMoney"><span class="hlab">${!s.budget?'Dépensé':s.rest<0?'Au-dessus du prévu':'Reste à dépenser'}</span><span class="hbig3 ${s.budget&&s.rest<0?'spover':''}">${Math.round(Math.abs(s.budget?s.rest:s.spent)).toLocaleString('fr-FR')} €</span><span class="hlab">en ${mName(k,{month:'long'})}</span></button>`:''}${fit?`<button class="htile shop" data-act="seeMeals"><span class="hname">Ma liste<br>de course</span>${todo?`<span class="hlab">${todo} article${todo>1?'s':''}</span>`:''}</button>`:''}</div>`}
 ACT.seeMoney=()=>{location.hash='finance'};
+document.addEventListener('click',e=>{if(e.target.closest('.hc-rdv')&&!e.target.closest('button')){ui.rdv=ui.rdv==='1'?'':'1';render()}});
 function home(){if(ui.prep)return prepView();return`<div class="col">${prepCard()}${D.journal.ob?.paused?card('','<div class="row between"><span>Ton onboarding n’est pas terminé.</span><button class="go" data-act="redo">Reprendre</button></div>','wide'):''}${weekStrip()}${shown('beauty')?hRoutineCard():''}${hTiles()}${rcHomeCard()}</div><div class="col">${hRdv()}${hBottom()}<button class="ghost full-btn" data-act="prep">Préparer ma semaine</button></div>`}
 ACT.gotoDay=d=>{ui.day=ui.day===d.d?null:d.d;if(ui.day&&ui.day<TODAY())ui.hopen='r'};
 ACT.habit=d=>{const h=D.habits.list.find(x=>x.id===d.id),t=viewDay();if(!h)return;if(h.auto==='sport'){location.hash='fitness';return}ui.pop=h.id;setTimeout(()=>ui.pop='',500);

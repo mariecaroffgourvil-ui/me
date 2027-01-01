@@ -774,3 +774,45 @@ html:root body .hpop .pfield.drop{width:100%;align-self:stretch}
 html:root body .hpop input.hptitle{border:0;box-shadow:none;width:100%}
 html:root body .pfollow.neg .bar i{background:#b53d22}
 html:root body .posth{font-weight:700}
+
+/* tuiles d'habitudes : toujours la même taille */
+html:root body .prow>.rtile{height:132px;min-height:132px;align-self:flex-start;overflow:hidden}
+html:root body .prow .rtile .sbody{min-height:0;overflow:hidden;justify-content:flex-start;gap:3px}
+.rtile .stitle,.rtile .pnote{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;flex:none}.rtile .stitle{-webkit-line-clamp:3}.rtile .pnote{-webkit-line-clamp:2;line-height:1.3}
+.rtile .rcheck.off{align-self:flex-end;width:24px;height:24px;flex:none;border:1.5px dashed #6b6c5e66;border-radius:50%}
+html:root body .prow>.add{height:132px;min-height:132px;align-self:flex-start}
+html:root body .hc-rdv{cursor:pointer}
+/* finance : typo et espacements resserrés */
+html:root body[data-tab=finance] header h1{font-size:30px;margin-bottom:0}
+html:root body[data-tab=finance] .grid{gap:10px}
+html:root body[data-tab=finance] .card{padding:14px;border-radius:22px;gap:8px}
+html:root body[data-tab=finance] .card h2{font-size:15px;text-align:left;margin:0 0 6px;letter-spacing:0}
+html:root body[data-tab=finance] .card .big{font-size:28px;margin:2px 0}
+html:root body[data-tab=finance] .card .li{padding:7px 0;min-height:0}
+html:root body[data-tab=finance] .card p{margin:4px 0;font-size:12px}
+html:root body[data-tab=finance] .herofig{font-size:40px;line-height:1.1;margin:2px 0}
+html:root body[data-tab=finance] .lead{font-size:12px}
+html:root body[data-tab=finance] .pcard{min-height:0;padding:12px 14px;gap:4px;border-radius:18px}
+html:root body[data-tab=finance] .pcard .val{font-size:19px;font-weight:600;margin:0}
+html:root body[data-tab=finance] .pcard .pname{font-size:13px}
+html:root body[data-tab=finance] .pcards{gap:8px}
+html:root body[data-tab=finance] .pcard.add{min-height:64px}
+html:root body[data-tab=finance] .ptitle{margin:4px 0 0;padding-block:0}
+html:root body[data-tab=finance] .monthcard{padding:14px;border-radius:20px}
+html:root body[data-tab=finance] .monthcard .val{font-size:20px;margin-top:4px}
+html:root body[data-tab=finance] .posth{font-size:22px}
+html:root body[data-tab=finance] .donut{width:96px;height:96px;flex:none}
+html:root body[data-tab=finance] .ptile,html:root body[data-tab=finance] .dtile{min-height:0;padding:12px 14px;border-radius:18px}
+.ptile b,.dtile b{font-size:21px}
+html:root body button.dtile{font:inherit;color:#23260f;text-align:left}
+html:root body .soon{padding:12px;border-radius:22px;gap:6px;cursor:auto}
+html:root body .soon button.rdv{width:100%;border:0;box-shadow:none;text-align:left;font:inherit;color:#23260f;padding:8px 14px;border-radius:16px;min-height:0}
+html:root body .soon .rdv strong{font-size:18px}.soon .rdv b{font-size:14px}.soon .rdv small{font-size:11px}
+.paytop{display:flex;flex-direction:column;gap:2px}.paytop span{font-size:12px;font-weight:600;color:var(--m)}.paytop b{font-size:32px;letter-spacing:-.04em}.paytop small{color:var(--m)}
+html:root body .payrow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;box-shadow:none;border-radius:0;padding:0;text-align:left;color:inherit;font:inherit;min-height:0}
+.payrow .grow{display:flex;flex-direction:column;min-width:0}.payrow b{font-size:15px}.payrow small{font-size:12px;color:var(--m)}.payrow strong{font-size:19px;white-space:nowrap}
+.payitem .bar{margin:0}
+.payform{display:flex;flex-direction:column;gap:8px;padding-top:6px}
+html:root body[data-tab=finance] .payitem+details .dated span,html:root body[data-tab=finance] details.fold .dated span{color:var(--m)}
+html[data-theme=dark]:root body[data-tab=finance] details.fold .dated span{color:#c9ccb4}
+.rdv>.grow,.payrow>.grow{flex:1}
