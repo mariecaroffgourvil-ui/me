@@ -103,7 +103,7 @@ user=data.session?.user;gcal.capture(data.session);if(user)return start();gate('
 /* apparence : propre à chaque appareil (auto suit le réglage du système) */
 const themeGet=()=>{try{return localStorage.getItem('me-theme')||'auto'}catch(e){return'auto'}};
 const themeDark=matchMedia('(prefers-color-scheme: dark)');
-function themeApply(){const t=themeGet(),d=t==='dark'||(t==='auto'&&themeDark.matches);document.documentElement.dataset.theme='light';document.documentElement.dataset.frame=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=d?'#0f1008':'#d8ec76'}
+function themeApply(){const t=themeGet(),d=t==='dark'||(t==='auto'&&themeDark.matches);document.documentElement.dataset.theme='light';document.documentElement.dataset.frame=d?'dark':'light';document.querySelector('meta[name=theme-color]').content=d?'#121310':'#f6f6f2'}
 themeDark.addEventListener('change',themeApply);
 const themeSeg=()=>`<div class="seg">${[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(([v,t])=>`<button class="${themeGet()===v?'on':''}" data-act="theme" data-v="${v}" aria-pressed="${themeGet()===v}">${t}</button>`).join('')}</div><p class="muted">Auto suit le réglage de cet appareil.</p>`;
 document.addEventListener('click',e=>{if(!e.target.closest('a.home'))return;ui.prep=false;ui.more=ui.quick=false;if(location.hash.slice(1)==='dashboard'){render();scrollTo(0,0)}});

@@ -108,12 +108,12 @@ const typeOf=p=>p.type||(/cardio/i.test(p.name)?'cardio':/mobilit|yoga|étiremen
 function syncGoal(){const n=sessionGoal();D.journal.targets.sessions=n;const h=D.habits.list.find(h=>h.auto==='sport');if(h){h.n=n;save('habits')}save('journal')}
 function hzInit(){const l=D.life,c=l.cfg||{};return{step:0,list:progAt(weekOf(TODAY())).map(p=>({id:p.id,name:p.name,type:typeOf(p),day:p.day,dur:p.dur||'',opt:isOpt(p)})),water:T('water')||2,meals:c.meals??true,weight:c.weight??!!(l.weights.length||N(l.start)),meas:c.meas??!!l.measures.length}}
 const fitNeedSetup=()=>!ui.hzSkip&&(ui.hz||!D.life.cfg?.setup);
-function fitSetup(){const z=ui.hz??=hzInit(),n=z.step;
+function fitSetup(){syncSports();const z=ui.hz??=hzInit(),n=z.step;
 const opts=(a,cur)=>a.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${v}" ${v===cur?'selected':''}>${t}</option>`}).join('');
 if(n===0)return`<section class="card wide setup"><h2>Ta forme, à ton rythme</h2><p>Ici, la <b>régularité</b> compte plus que la performance. Tu prévois tes séances, ME te montre où tu en es.</p><ol class="steps3"><li><b>Tes séances</b><span>Type, jour et durée.</span></li><li><b>Ton eau</b><span>Un objectif simple par jour.</span></li><li><b>Tes repas et ton suivi</b><span>Seulement ce que tu veux.</span></li></ol><button class="go full-btn" data-act="hzStep" data-v="1">Configurer</button>${D.life.cfg?.setup||D.life.program.length?'<button class="ghost" data-act="hzClose">Plus tard</button>':''}</section>`;
-const row=(x,i)=>`<div class="pcard open ${typeInfo(x.type)[2]}"><div class="pgrid"><label class="pfield"><span>Nom</span><input id="hz-n${i}" data-hz="list.${i}.name" value="${E(x.name)}"></label><label class="pfield"><span>Type</span><select id="hz-t${i}" data-hz="list.${i}.type">${opts(STYPEOPTS,x.type)}</select></label><label class="pfield"><span>Jour</span><select id="hz-d${i}" data-hz="list.${i}.day">${opts(FULLDAYS,x.day)}</select></label><label class="pfield"><span>Durée (min)</span><input type="number" min="0" inputmode="numeric" id="hz-m${i}" data-hz="list.${i}.dur" value="${E(x.dur)}"></label></div><button class="ghost" data-act="hzRm" data-i="${i}">Retirer</button></div>`;
+const row=(x,i)=>`<div class="pcard open ${typeInfo(x.type)[2]}"><div class="pgrid"><label class="pfield"><span>Nom</span><input id="hz-n${i}" data-hz="list.${i}.name" value="${E(x.name)}"></label><label class="pfield"><span>Sport</span><select id="hz-t${i}" data-hz="list.${i}.type">${opts(sportOpts(x.type).map(t=>[t[0],t[1]]),x.type)}</select></label><label class="pfield"><span>Jour</span><select id="hz-d${i}" data-hz="list.${i}.day">${opts(FULLDAYS,x.day)}</select></label><label class="pfield"><span>Durée (min)</span><input type="number" min="0" inputmode="numeric" id="hz-m${i}" data-hz="list.${i}.dur" value="${E(x.dur)}"></label></div><button class="ghost" data-act="hzRm" data-i="${i}">Retirer</button></div>`;
 const check=(k,label)=>`<label class="li"><input type="checkbox" id="hz-${k}" data-hz="${k}" ${z[k]?'checked':''}><span class="grow">${label}</span></label>`;
-const pg=[['Tes séances','Garde, modifie ou ajoute. Ton objectif de la semaine sera leur nombre.',z.list.map(row).join('')+'<button class="ghost full-btn" data-act="hzAdd">+ Ajouter une séance</button>'],
+const pg=[['Tes séances','Choisis tes sports, puis tes séances. Ton objectif de la semaine sera leur nombre.',sportPicker()+z.list.map(row).join('')+'<button class="ghost full-btn" data-act="hzAdd">+ Ajouter une séance</button>'],
 ['Ton eau','Combien de litres par jour ?',`<div class="row">${[1.5,2,2.5,3].map(v=>`<button class="chip ${N(z.water)===v?'on':''}" data-act="hzWater" data-v="${v}">${String(v).replace('.',',')} L</button>`).join('')}</div>`],
 ['Repas et suivi','Coche ce que tu veux voir. Tout reste facultatif.',check('meals','Prévoir mes repas de la semaine')+check('weight','Suivre mon poids')+check('meas','Suivre mes mensurations')]][n-1];
 return`<section class="card wide setup"><div class="row between"><span class="muted">Étape ${n} sur 3</span><button class="ghost" data-act="hzClose">Plus tard</button></div>${bar(pct(n,3))}<h2>${pg[0]}</h2><p class="muted">${pg[1]}</p>${pg[2]}<div class="row between"><button class="ghost" data-act="hzStep" data-v="-1">Retour</button>${n<3?'<button class="go" data-act="hzStep" data-v="1">Continuer</button>':'<button class="go" data-act="hzDone">Valider</button>'}</div></section>`}
@@ -136,7 +136,7 @@ return (c.weight?card('Suivi du poids',`<div class="big">${cur?cur+' kg':'—'}<
 ACT.hzOpen=()=>{ui.hzSkip=false;ui.hz=hzInit();ui.hz.step=1;setTimeout(()=>scrollTo(0,0))};
 ACT.hzClose=()=>{ui.hz=null;ui.hzSkip=true};
 ACT.hzStep=d=>{ui.hz.step=Math.max(0,ui.hz.step+ +d.v);setTimeout(()=>scrollTo(0,0))};
-ACT.hzAdd=()=>{ui.hz.list.push({name:'Séance',type:'renfo',day:'Lundi',dur:'',opt:false})};
+ACT.hzAdd=()=>{const s=sportOpts()[0];ui.hz.list.push({name:'Séance',type:s[0],day:'Lundi',dur:'',opt:false})};
 ACT.hzRm=d=>{ui.hz.list.splice(+d.i,1)};
 ACT.hzWater=d=>{ui.hz.water=+d.v};
 ACT.hzDone=()=>{hzDone();setTimeout(()=>scrollTo(0,0))};
@@ -148,7 +148,7 @@ const hzSet=e=>{const k=e.target.dataset?.hz;if(!k||!ui.hz)return;const a=k.spli
 document.addEventListener('input',hzSet);
 document.addEventListener('change',e=>{hzSet(e);if(/\.type$/.test(e.target.dataset?.hz||''))later();const id=e.target.dataset?.stype;if(id){D.life.program.find(x=>x.id===id).type=e.target.value;save('life');later()}
 if(/^life\.program\.\d+\.(opt|day)$/.test(e.target.dataset?.b||''))setTimeout(syncGoal)});
-document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.sess===undefined)return;e.preventDefault();const o=Object.fromEntries(new FormData(f));D.life.program.push({id:'p'+uid()+D.life.program.length,name:o.name,type:o.type,day:o.day,dur:N(o.dur)||'',desc:'',opt:false,...(ui.wk&&ui.wk>weekOf(TODAY())?{}:{})});ui.open.delete('add-sess');save('life');syncGoal();document.activeElement?.blur();render()});
+document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.sess===undefined)return;e.preventDefault();const o=Object.fromEntries(new FormData(f));D.life.program.push({id:'p'+uid()+D.life.program.length,name:o.name.trim()||sportName(o.type).replace(/&#39;/g,"'").replace(/&amp;/g,'&'),type:o.type,day:o.day,dur:N(o.dur)||'',desc:'',opt:false,...(ui.wk&&ui.wk>weekOf(TODAY())?{}:{})});ui.open.delete('add-sess');save('life');syncGoal();document.activeElement?.blur();render()});
 /* Routines : une carte par habitude, rangées par type ; la première visite propose des suggestions par type */
 const BASETYPES=['Beauté','Maison','Administratif','Santé','Bien-être','Travail et études','Culture'];
 const htype=h=>h.cat||(h.auto==='sport'?'Santé':h.tag==='beauty'?'Beauté':'Autre');
