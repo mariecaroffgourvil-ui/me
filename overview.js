@@ -7,7 +7,7 @@ function planState(p){const t=TODAY(),m=t.slice(0,7),parts=planMonths(p).map((k,
 return{n:parts.length,paid:parts.length-left.length,rest:R(left.reduce((a,x)=>a+x.v,0))}}
 const livePlans=()=>D.budget.plans.filter(p=>!p.annual&&planMonths(p).length&&planState(p).rest>0);
 const liveSubs=()=>D.budget.subs.filter(x=>!x.to||x.to>TODAY().slice(0,7));
-function subsDue(){const t=TODAY(),m=t.slice(0,7),list=subsAt(m);return R(list.filter(x=>!x.day||onDay(m,x.day)>t).reduce((a,x)=>a+N(x.v),0))}
+function subsDue(){const t=TODAY(),m=t.slice(0,7),list=subsAt(m);return R(list.filter(x=>!x.day||onDay(m,x.day)>t).reduce((a,x)=>a+subV(x,m),0))}
 function comingCard(){const list=payments(TODAY(),dayPlus(TODAY(),30)),open=ui.soon==='1';
 const row=x=>`<button class="rdv" data-act="payOpen" data-v="${x.k}" data-id="${x.id}"><span class="grow"><b>${E(x.t)}</b><small>${fdate(x.d,{weekday:'short',day:'numeric',month:'short'})} · ${x.info}</small></span><strong>${eur(x.v)}</strong></button>`;
 return`<section class="hcard hc-rdv wide soon"><div class="rlab">Paiements à venir · 30 jours</div>${list.slice(0,open?99:3).map(row).join('')||'<div class="rdv"><span class="grow"><b>Rien de prévu</b><small>Ajoute un jour de prélèvement à tes abonnements et charges.</small></span></div>'}${list.length>3?`<div class="rfoot"><button class="rmore" data-ui="soon" data-v="${open?'':'1'}">${open?'Voir moins':'Voir les '+(list.length-3)+' autres'}</button></div>`:''}</section>`}
@@ -31,23 +31,16 @@ return`<div class="wide row between"><button class="ghost" data-act="payClose">�
 function financeOverview(){const keys=bKeys();if(!keys.length)return firstMonth('Ton argent en un coup d’œil');
 if(ui.pay)return payView();
 if(!D.budget.months[ui.ov])ui.ov=curBudget();
-const k=ui.ov,c=calc(k),i=keys.indexOf(k),rest=R(c.inc-c.out),total=m=>R(Object.values(calc(m).now).reduce((a,b)=>a+b,0)),today=TODAY().slice(0,7);
-const subs=c.lines.filter(l=>l.sub),sum=t=>R(c.lines.filter(l=>l.type===t).reduce((s,l)=>s+l.v,0));
+const k=ui.ov,c=calc(k),i=keys.indexOf(k),today=TODAY().slice(0,7);
+const sum=t=>R(c.lines.filter(l=>l.type===t).reduce((s,l)=>s+l.v,0));
 const sp=spendState(k),spent=monthSpends(k),head=i>0?`<button data-ui="ov" data-v="${keys[i-1]}" aria-label="Mois précédent">‹</button>`:'<i></i>',next=i<keys.length-1?`<button data-ui="ov" data-v="${keys[i+1]}" aria-label="Mois suivant">›</button>`:'<i></i>';
-const pole=([ty,name,cls])=>{const v=sp.daily.filter(l=>l.type===ty),bud=sumV(v),used=sumV(spent.filter(x=>v.some(l=>l.id===x.cat))),big=ty==='Besoins'||ty==='Loisir'?used:ty==='Épargne'?c.saved:sum(ty);
-return`<button class="ptile ${cls}" data-act="finEdit"><span>${name}</span><b>${eur(big)}</b>${ty==='Charges'?'<small>prévus</small>':ty==='Épargne'?(k>today?'<small>prévus</small>':`<small>versés sur ${eur(c.planned)}</small>`):`<small>dépensés<br><strong>soit ${bud?Math.round(used/bud*100):0} %</strong> de ${eur(bud)}</small>`}</button>`};
-const plansNow=livePlans(),planRest=R(plansNow.reduce((a,p)=>a+planState(p).rest,0));
-const tile=(id,lab,big,sm)=>`<button class="dtile" data-act="payOpen" data-v="${id}"><span>${lab} ›</span><b>${big}</b><small>${sm}</small></button>`;
-const tiles=`<div class="hpair wide">${tile('sub','Abonnements',eur(R(liveSubs().reduce((a,x)=>a+N(x.v),0))),'par mois')}${tile('plan','En plusieurs fois',eur(planRest),'restant à payer')}</div>`;
-const hero=sp.budget||sp.spent?`<div class="lead">${sp.budget?(sp.rest<0?'Au-dessus du prévu':'Reste à dépenser'):'Dépensé'}</div><div class="herofig ${sp.budget&&sp.rest<0?'spover':''}">${eur(sp.budget?Math.abs(sp.rest):sp.spent)}</div>${sp.budget?`<div class="muted">sur un budget de ${eur(sp.budget)}</div>${bar(pct(sp.spent,sp.budget))}`:''}`:'';
-const goals=shownPots().filter(p=>saveCats().some(c=>c.p===p)||N(c.now[p]));
+const pole=([ty,name,cls])=>{const v=sp.daily.filter(l=>l.type===ty),bud=sumV(v),used=sumV(spent.filter(x=>v.some(l=>l.id===x.cat))),daily=ty==='Besoins'||ty==='Loisir',big=daily?used:ty==='Épargne'?c.saved:sum(ty);
+return`<button class="ptile ${cls}" data-act="finEdit"><span>${name}</span><b>${eur(big)}</b><small>${ty==='Charges'?'prévus':ty==='Épargne'?(k>today?'prévus':`versés sur ${eur(c.planned)}`):`dépensés sur ${eur(bud)}`}</small></button>`};
+const left=sp.budget&&sp.rest<0,hero=`<section class="fhero wide ${left?'neg':''}"><div class="fk">${sp.budget?(left?'Au-dessus du prévu':'Reste à dépenser'):'Dépensé'}</div><div class="fbig">${eur(sp.budget?Math.abs(sp.rest):sp.spent)}</div>${sp.budget?`${bar(Math.min(100,pct(sp.spent,sp.budget)))}<p>${eur(sp.spent)} dépensés sur ${eur(sp.budget)}</p>`:'<p>Aucun budget de dépenses ce mois-ci.</p>'}<button class="fgo" data-act="addSpend">+ Dépense</button></section>`;
 return`<div class="wide monthnav">${head}<b>${mName(k)}</b>${next}</div>`
-+(hero?`<div class="wide center">${hero}</div>`:'')
-+comingCard()+tiles
-+card('',[['Reste après répartition',rest],['Entrées',c.inc],['Dépenses',c.out],['Épargné',c.saved]].map(([t,v])=>`<div class="li"><span class="grow">${t}</span><b class="${v<0?'spover':''}">${Math.round(v).toLocaleString('fr-FR')} €</b></div>`).join(''),'wide figlist')
-+`<div class="ptiles wide">${[['Charges','Charges','p1'],['Besoins','Besoins','p2'],['Loisir','Loisirs','p3'],['Épargne','Épargne','p4']].map(pole).join('')}</div>`
-+lastSpends(spent,'ov')+(!D.budget.months[today]&&monthSpends(today).length?lastSpends(monthSpends(today),'now'):'')
-+`<div class="wide center"><button class="ghost" data-act="finEdit">Ouvrir ce mois →</button></div>`
-+(goals.length?card('Mes objectifs d’épargne',goals.map(p=>{const g=N(D.budget.cfg.goals[p]);return`<div class="row between"><span>${E(potName(p))}</span><b>${g?pct(c.now[p],g)+' %':eur(c.now[p])}</b></div>${bar(pct(c.now[p],g))}`}).join(''),'wide goals'):'')
++hero+comingCard()
++`<div class="wide fslabel"><span>Mes postes</span></div><div class="ptiles wide">${[['Charges','Charges','p1'],['Besoins','Besoins','p2'],['Loisir','Loisirs','p3'],['Épargne','Épargne','p4']].map(pole).join('')}</div>`
++lastSpends(spent,'ov',false)+(!D.budget.months[today]&&monthSpends(today).length?lastSpends(monthSpends(today),'now',false):'')
++`<button class="fwhite wide" data-act="finEdit">Voir le mois</button>`
 }
-ACT.finEdit=()=>{ui.filter.fin='Mois';ui.bm=ui.ov;ui.post='';ui.mopen=true;scrollTo(0,0)};
+ACT.finEdit=()=>{ui.filter.fin='Mois';ui.bm=ui.ov;ui.post=ui.mt='';ui.mopen=true;scrollTo(0,0)};

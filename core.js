@@ -49,12 +49,13 @@ function pic(p,label){const id=get(p);return`<div class="pic">${id?`<img src="${
 function calendar(k,mini,sel){const days=monthDays(k),off=(dt(days[0]).getDay()+6)%7;return`<div class="cal ${mini?'mini':''}">${['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}${'<div></div>'.repeat(off)}${days.map(d=>{const ev=events().filter(e=>e.d===d),t=d===TODAY()?'today':'';if(mini)return sel?`<button class="day ${t} ${ev.length?'ev':''} ${d===sel?'sel':''}" data-ui="day" data-v="${d}" aria-label="${fdate(d)}">${+d.slice(8)}<span class="dots">${[...new Set(ev.map(evColor).filter(Boolean))].slice(0,3).map(calDot).join('')}</span></button>`:`<div class="day ${t} ${ev.length?'ev':''}" title="${E(ev.map(e=>e.t).join(', '))}">${+d.slice(8)}</div>`;const s=dayScore(d);return`<div class="day ${t} ${s>=50?'good':''}">${+d.slice(8)}${s?`<span class="muted"> ${s}%</span>`:''}${ev.map(e=>`<em>${E(e.t)}</em>`).join('')}</div>`}).join('')}</div>`}
 /* rendu et interactions */
 let down=false,pending=false;
-const ICONS={dashboard:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',fitness:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z',finance:'M3 7h18v12H3zM3 11h18M7 15h3',recaps:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5',beauty:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6',plus:'M12 5v14M5 12h14',menu:'M4 7h16M4 12h16M4 17h16'};
-const TABS={dashboard:'Accueil',beauty:'Routines',finance:'Finance'};
+const ICONS={food:'M7 3v7a2 2 0 0 0 4 0V3M9 12v9M18 3c-2 2-3 5-3 8h3v10',dashboard:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',fitness:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z',finance:'M3 7h18v12H3zM3 11h18M7 15h3',recaps:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5',beauty:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6',plus:'M12 5v14M5 12h14',menu:'M4 7h16M4 12h16M4 17h16'};
+const TABS={dashboard:'Accueil',finance:'Finance',food:'Alimentation'};
+const MENU=['dashboard','beauty','fitness','food','finance','career','culture','bilan','reglages'];
 const icon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 function render(){const a=document.activeElement?.id,pg=PAGES[tab],y=scrollY,ready=DOCS.every(n=>D[n]),onb=ready&&!D.journal.onboarded;document.body.classList.toggle('onb-on',!!onb);document.body.classList.remove('ck-on');
-const news=ready&&!onb?rcCount():0,badge=k=>k==='recaps'&&news?`<b class="badge" aria-label="${news} nouveau">${news}</b>`:'';
-const links=Object.entries(PAGES).filter(([k])=>!ready||shown(k)).map(([k,p])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}>${p.nav}${badge(k)}</a>`).join('');
+const news=ready&&!onb?rcCount():0,badge=k=>k==='bilan'&&news?`<b class="badge" aria-label="${news} nouveau">${news}</b>`:'';
+const here=tab==='recaps'?'bilan':tab,links=[...MENU,...Object.keys(PAGES).filter(k=>!MENU.includes(k)&&k!=='recaps')].filter(k=>PAGES[k]&&(!ready||shown(k))).map(k=>`<a href="#${k}" ${k===here?'aria-current="page"':''}>${PAGES[k].nav}${badge(k)}</a>`).join('');
 $('nav').innerHTML=links;
 const bar_=Object.entries(TABS).filter(([k])=>!ready||shown(k)).map(([k,t])=>`<a href="#${k}" aria-label="${t}" ${k===tab?'aria-current="page"':''}>${icon(k)}<span>${t}</span></a>`);
 bar_.splice(Math.min(2,bar_.length),0,`<button class="plus" data-act="quick" aria-label="Ajouter" aria-expanded="${!!ui.quick}">${icon('plus')}</button>`);

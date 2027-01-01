@@ -129,5 +129,5 @@ ACT.rcPrep=()=>{location.hash='dashboard';setTimeout(()=>{ui.prep=true;ui.mw=nul
 ACT.rcBudget=()=>{location.hash='finance';setTimeout(()=>{ui.filter.fin='Mois';ui.mopen=false;render()},60)};
 function recapView(){const list=rcList();
 return`<div class="wide rclist">${list.map(r=>`<button class="rcitem ${rcNew(r)?'new':''}" data-act="recapOpen" data-v="${r.id}"><span><b>${r.title}</b><small>${r.type==='w'?'Hebdo':'Mensuel'} · arrivé le ${fdate(r.at)}</small></span>${rcNew(r)?'<em>Nouveau</em>':'<i>›</i>'}</button>`).join('')}</div>`+card('Je veux recevoir',rcPicks(),'wide')}
-const rcHomeCard=()=>{const r=rcList().find(rcNew);if(!r)return'';const w=r.type==='w',t=w?'Ta semaine<br>est prête.':`Ton ${mName(r.k,{month:'long'})}<br>est emballé.`;
-return`<section class="rchome wide">${star('peach a',12,.7)}<i class="b"></i><small>Nouveau</small><h2>${t}</h2><button type="button" data-act="recapOpen" data-v="${r.id}">${w?'Voir':'Déballer'}</button></section>`};
+const rcHomeCard=()=>{const r=rcList().find(rcNew);if(!r)return'';const w=r.type==='w',t=w?'Ta semaine est prête.':`Ton mois de ${mName(r.k,{month:'long'})} est emballé.`;
+return`<section class="rchome wide"><small>Nouveau</small><h2>${t}</h2><button type="button" data-act="recapOpen" data-v="${r.id}">${w?'Voir':'Déballer'}</button></section>`};

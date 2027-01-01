@@ -72,7 +72,7 @@ document.body.classList.add('onb-on','ck-on');
 return`<div class="onb wide"><div class="top"><button class="ghost" data-act="${i?'ckGo':'ckBack'}" data-v="${i-1}">‹ Retour</button><button class="ghost" data-act="ckLater">Plus tard</button></div>${i<CK_STEPS.length?`<div class="steps">${CK_STEPS.map((_,k)=>`<button type="button" class="${k<=i?'on':''}" ${CUI().done||k<i?`data-act="ckGo" data-v="${k}"`:'disabled'} aria-label="Étape ${k+1}"></button>`).join('')}</div><p class="muted obnum">Étape ${i+1} sur ${CK_STEPS.length}</p>`:''}<h1>${S.t}</h1><p>${S.s}</p><div class="obody">${S.body()}</div><button class="go" data-act="ckGo" data-v="${i+1}">${i===CK_STEPS.length?'Voir mes recettes':'Continuer'}</button>${S.skip?`<button class="ghost obskip" data-act="ckGo" data-v="${i+1}">Passer</button>`:''}</div>`}
 const ckTop=()=>setTimeout(()=>scrollTo(0,0));
 ACT.ckOpen=()=>{ui.ck2=0;ui.rc=null;ui.filter.fit='Repas';ckTop()};
-ACT.ckBack=()=>{ui.ck2=null;if(!CUI().done){ui.filter.fit='Séances'}ckTop()};
+ACT.ckBack=()=>{ui.ck2=null;if(!CUI().done)location.hash='dashboard';ckTop()};
 ACT.ckLater=()=>{ui.ck2=null;if(!CUI().done)set('life.cuisine.later',true);ckTop()};
 ACT.ckGo=d=>{const to=+d.v;ckTop();if(to<=CK_STEPS.length){ui.ck2=Math.max(0,to);return}
 ui.ck2=null;const p=parseInt(CUI().people,10);if(p)set('life.portions',p);set('life.cuisine.done',true);ui.rc={...rc0()}};

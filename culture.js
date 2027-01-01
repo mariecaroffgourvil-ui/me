@@ -115,7 +115,8 @@ const SHORT={ART_CULTURE:'Art et culture',HISTOIRE:'Histoire',SCIENCES_NATURE:'S
 /* l’ancien « sujet du mois » déjà lu reste compté */
 const readMap=()=>{const c=mlCfg(),out={};for(const[m,e]of Object.entries(c.history||{}))if(e.done)out[e.theme+'|'+e.level]={read:m+'-01'};return{...out,...(c.read||{})}};
 const markRead=(key,more={})=>{const c=mlCfg();(c.read??={})[key]={read:TODAY(),...readMap()[key],...more};save('work')};
-const lessonsAll=()=>THEMES.flatMap(([th])=>LEVELS.map(([lv])=>({key:th+'|'+lv,th,lv,x:LESSONS[th+'|'+lv]?.[0]})).filter(l=>l.x));
+/* la première leçon d’un niveau garde sa clé « THEME|niveau » (historique conservé), les suivantes ajoutent leur rang */
+const lessonsAll=()=>THEMES.flatMap(([th])=>LEVELS.flatMap(([lv])=>(LESSONS[th+'|'+lv]||[]).map((x,i)=>({key:th+'|'+lv+(i?'|'+(i+1):''),th,lv,x}))));
 const lessonOf=key=>lessonsAll().find(l=>l.key===key);
 /* une icône à deux tons par thème */
 const THEME_ICONS={

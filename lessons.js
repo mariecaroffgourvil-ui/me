@@ -1,4 +1,4 @@
-/* Textes de l'apprentissage du mois, version 5 minutes : un sujet par thème et par niveau. */
+/* Textes de l'apprentissage du mois, 5 minutes : cinq sujets par thème. */
 const lesson=(key,title,text)=>(LESSONS[key]??=[]).push({title,5:text});
 
 lesson('ART_CULTURE|deb','L’impressionnisme : peindre l’instant',`
@@ -985,3 +985,563 @@ Demande toujours : quelle différence linguistique, quelle tâche, quel effet, d
 ## À retenir
 La langue est moins une prison qu’un projecteur.
 Question : dans une autre langue, qu’est-ce qui te paraît plus facile à dire ?`);
+
+lesson('ART_CULTURE|deb','La perspective : creuser une surface plate',`
+Une toile est plate. Alors pourquoi a-t-on parfois l’impression de pouvoir entrer dans un tableau ?
+## Avant
+Dans beaucoup de peintures du Moyen Âge, la taille d’un personnage dit surtout son importance. La Vierge peut être bien plus grande que les gens autour d’elle, même s’ils sont au même endroit. Le but n’est pas d’imiter ce que l’œil voit.
+## Une méthode
+Au début du XVe siècle, à Florence, l’architecte Filippo Brunelleschi met au point une construction géométrique de l’espace. Quelques années plus tard, Leon Battista Alberti l’explique aux peintres dans un traité.
+L’idée de base tient en deux points. Plus un objet est loin, plus on le dessine petit. Et les lignes parallèles qui s’éloignent de nous semblent se rejoindre en un point : le point de fuite.
+## Le voir
+Imagine une route droite dans une plaine. Ses deux bords paraissent se toucher à l’horizon. Le peintre trace ce même effet, puis place les murs, les dalles et les personnages le long de ces lignes.
+## Trois repères
+Masaccio, avec sa « Trinité » peinte à Florence, donne l’illusion d’une chapelle creusée dans le mur.
+Léonard de Vinci, dans « La Cène », fait converger les lignes vers la tête du Christ : ton regard y va sans que tu le décides.
+Il ajoute aussi une perspective de l’air : au loin, les couleurs pâlissent et bleuissent.
+## Les limites
+Cette méthode suppose un seul œil, immobile, à un endroit précis. Nous en avons deux, et nous bougeons. D’autres traditions, comme la peinture chinoise en rouleau, font voyager le regard avec plusieurs points de vue. Ce n’est pas une erreur, c’est un autre choix.
+## À retenir
+La perspective est un outil pour organiser l’espace et guider le regard. Devant un tableau, cherche le point de fuite : tu verras souvent ce que le peintre voulait que tu regardes en premier.`);
+
+lesson('ART_CULTURE|int','L’Art nouveau : la ligne qui pousse',`
+Des entrées de métro qui ressemblent à des plantes : d’où vient cette idée ?
+## Le moment
+Autour de 1890 à 1910, en Europe, des artistes et des architectes en ont assez de recopier les styles du passé. L’industrie produit des objets en série, souvent surchargés d’ornements empruntés. Ils veulent un art de leur temps.
+## Le principe
+Ils prennent la nature comme réserve de formes : tiges, fleurs, insectes, chevelures. La ligne ondule, se courbe, repart. Surtout, ils refusent de séparer les « grands » arts des arts décoratifs. Une poignée de porte mérite autant de soin qu’un tableau.
+## Des noms différents
+On dit Art nouveau en France et en Belgique, Jugendstil en Allemagne, modernisme en Catalogne, Liberty en Italie. Les styles varient, l’ambition se ressemble.
+## Quatre repères
+À Bruxelles, Victor Horta construit des maisons où le fer, visible, se déploie comme des tiges.
+À Paris, Hector Guimard dessine les entrées du métro, en fonte et en verre.
+À Nancy, Émile Gallé et ses proches travaillent le verre et le bois à partir de l’observation des plantes.
+Alphonse Mucha crée des affiches, notamment pour l’actrice Sarah Bernhardt, qui diffusent ce style dans la rue.
+## Une tension
+Ces artistes rêvent de beauté pour tout le monde. Mais le travail artisanal coûte cher, et beaucoup de leurs œuvres restent réservées à une clientèle aisée.
+## La suite
+Après 1910, le goût se tourne vers des formes plus géométriques, qu’on retrouvera dans l’Art déco. L’Art nouveau est alors jugé démodé, et des bâtiments sont détruits. On le redécouvre surtout à partir des années 1960.
+## À retenir
+L’Art nouveau voulait mettre l’art dans la vie quotidienne, avec la nature pour modèle. Lève les yeux sur les façades anciennes : une courbe de fer ou une fleur sculptée le trahit souvent.`);
+
+lesson('HISTOIRE|deb','Gutenberg et l’imprimerie',`
+Avant, pour avoir un livre, quelqu’un devait le recopier à la main. Qu’est-ce qui change quand une machine s’en charge ?
+## Avant la presse
+En Europe, les manuscrits sont copiés par des moines, puis aussi par des ateliers de ville. C’est long et coûteux. En Asie, on imprimait déjà : avec des blocs de bois gravés en Chine, et avec des caractères métalliques en Corée.
+## Ce que fait Gutenberg
+Vers 1450, à Mayence, Johannes Gutenberg réunit plusieurs techniques. Des lettres en métal, fondues une par une et réutilisables. Une encre grasse qui accroche le métal. Et une presse inspirée de celles qui servaient au vin ou au papier.
+Vers 1455 sort sa célèbre Bible, dite « à 42 lignes ».
+## Ce qui change
+En quelques décennies, des ateliers ouvrent dans de nombreuses villes d’Europe. Les livres deviennent plus nombreux et moins chers. Les textes circulent dans les langues parlées, pas seulement en latin.
+## Un effet visible
+En 1517, Martin Luther critique des pratiques de l’Église. Imprimés en feuilles courtes, ses écrits se répandent très vite. Les savants, eux, peuvent comparer les mêmes éditions, corriger les erreurs et discuter à distance.
+## Une nuance
+L’imprimerie ne rend pas tout le monde lecteur du jour au lendemain. L’alphabétisation progresse lentement, sur des siècles. Et la presse diffuse aussi des rumeurs et des textes violents. Les pouvoirs organisent vite la censure.
+## À retenir
+La force de l’invention, c’est la copie rapide et identique. Elle change qui peut lire, écrire et contester. Quand un nouveau moyen de communication arrive, la même question revient : qui prend la parole, et qui vérifie ?`);
+
+lesson('HISTOIRE|int','La route de la soie, un réseau plus qu’une route',`
+On imagine une longue piste entre la Chine et Rome, avec des caravanes qui la parcourent d’un bout à l’autre. La réalité est différente.
+## Le nom
+L’expression « route de la soie » est récente : on la doit au géographe allemand Ferdinand von Richthofen, au XIXe siècle. Les marchands d’autrefois ne l’employaient pas.
+## Un réseau
+Il y avait de nombreux chemins, par les oasis d’Asie centrale, par les steppes, et aussi par la mer, à travers l’océan Indien. Les marchandises passaient de main en main. Peu de gens faisaient tout le trajet. Les Sogdiens, un peuple d’Asie centrale, ont été de grands intermédiaires.
+## Ce qui circule
+La soie, bien sûr, mais aussi des chevaux, des épices, de l’argent, du verre. Le papier, inventé en Chine, gagne le monde islamique puis l’Europe.
+## Les idées aussi
+Le bouddhisme passe de l’Inde à la Chine en suivant ces chemins. Des chrétiens, des manichéens et des musulmans les empruntent également. Des styles artistiques se mélangent.
+## Et les maladies
+La peste du XIVe siècle s’est propagée en partie le long des voies commerciales. Les échanges apportent tout, le meilleur comme le pire.
+## Deux voyageurs
+Marco Polo, marchand vénitien, passe de longues années en Asie à la fin du XIIIe siècle. Au siècle suivant, Ibn Battûta, parti du Maroc, voyage encore plus loin. Leurs récits mêlent observations et choses entendues.
+## Le tournant
+Les routes terrestres ne disparaissent pas d’un coup. Mais à partir du XVIe siècle, les grandes liaisons maritimes prennent de plus en plus de place.
+## À retenir
+La route de la soie est un ensemble de relais. Les objets et les idées vont loin, même quand les personnes vont peu loin. C’est encore vrai d’une bonne partie de ce que tu as chez toi.`);
+
+lesson('SCIENCES_NATURE|deb','Pourquoi la Lune change de forme',`
+Croissant, quartier, pleine lune : la Lune change-t-elle vraiment ?
+## Une lumière empruntée
+La Lune ne produit pas de lumière visible. Elle renvoie celle du Soleil. Comme une balle éclairée par une lampe, elle a toujours une moitié au jour et une moitié dans la nuit.
+## Notre point de vue
+La Lune tourne autour de la Terre. Selon sa position, nous voyons une part plus ou moins grande de sa moitié éclairée. C’est tout le secret des phases.
+À la nouvelle lune, elle est à peu près du côté du Soleil : sa face tournée vers nous est dans l’ombre. À la pleine lune, elle est à l’opposé : nous voyons sa face éclairée.
+## Le cycle
+D’une nouvelle lune à la suivante, il s’écoule environ 29 jours et demi. La forme grandit, puis diminue. Beaucoup de calendriers anciens s’appuient sur ce rythme.
+## L’erreur courante
+Les phases ne sont pas causées par l’ombre de la Terre. Quand l’ombre de la Terre tombe sur la Lune, c’est une éclipse de lune, qui ne peut arriver qu’à la pleine lune.
+Pourquoi pas chaque mois ? Parce que l’orbite de la Lune est un peu inclinée. La plupart du temps, elle passe au-dessus ou au-dessous de l’ombre.
+## Toujours la même face
+La Lune tourne sur elle-même exactement au même rythme qu’autour de la Terre. Elle nous montre donc toujours à peu près la même face. L’autre côté n’est pas plus sombre : il reçoit aussi le Soleil, on ne le voit simplement pas d’ici.
+## Essaie
+Prends une lampe et une orange. Tiens l’orange à bout de bras et tourne sur toi-même, dos puis face à la lampe. Tu verras les phases apparaître.
+## À retenir
+La Lune ne change pas de forme. C’est notre angle de vue sur sa moitié éclairée qui change.`);
+
+lesson('SCIENCES_NATURE|int','La photosynthèse : fabriquer avec de la lumière',`
+Un grand arbre pèse plusieurs tonnes. D’où vient toute cette matière ?
+## La surprise
+On pense souvent au sol. Pourtant, l’essentiel de la matière sèche d’une plante vient de l’air : du carbone tiré du dioxyde de carbone. Le sol apporte l’eau et des minéraux.
+## La recette
+Avec l’énergie de la lumière, la plante combine de l’eau et du dioxyde de carbone pour fabriquer des sucres. Elle relâche du dioxygène, qui provient de l’eau.
+## L’usine
+Cela se passe dans les chloroplastes, de petits compartiments des cellules. Ils contiennent la chlorophylle, qui absorbe surtout le rouge et le bleu. Le vert est davantage renvoyé : d’où la couleur des feuilles.
+## Deux temps
+D’abord, la lumière sert à casser des molécules d’eau et à charger des porteurs d’énergie. Ensuite, cette énergie permet d’assembler le carbone en sucres, dans une série d’étapes appelée cycle de Calvin.
+## Et la nuit ?
+La plante respire, comme nous : elle utilise une partie de ses sucres et consomme du dioxygène. Sur l’ensemble de sa croissance, elle en produit plus qu’elle n’en consomme.
+## Une histoire ancienne
+Les premiers à produire du dioxygène de cette façon sont des bactéries, les cyanobactéries. Il y a plus de deux milliards d’années, leur activité a profondément transformé l’atmosphère.
+## La part de l’océan
+Les forêts ne sont pas seules. Le phytoplancton, minuscule et flottant, assure environ la moitié de la photosynthèse de la planète.
+## À retenir
+Une plante transforme de la lumière, de l’eau et de l’air en matière. Presque toute la nourriture que nous mangeons commence là. La prochaine bûche que tu verras est, pour une bonne part, de l’air solidifié.`);
+
+lesson('PSYCHOLOGIE|deb','Comment naît une habitude',`
+Tu attaches ta ceinture sans y penser. Comment un geste devient-il automatique ?
+## La boucle
+On décrit souvent une habitude en trois temps. Un signal : un lieu, une heure, une action précédente. Un comportement. Puis un résultat qui donne envie de recommencer.
+À force de répéter le geste dans le même contexte, le signal suffit à le déclencher.
+## Combien de temps ?
+On entend souvent « 21 jours ». Ce chiffre n’a pas de base solide. Une étude britannique publiée en 2010 a suivi des personnes qui prenaient une nouvelle habitude : il leur fallait en moyenne environ deux mois, avec des écarts très grands d’une personne et d’un geste à l’autre.
+Dans la même étude, manquer une occasion de temps en temps ne ruinait pas le processus.
+## Des leviers
+Choisis un geste petit, assez facile pour les jours sans énergie.
+Accroche-le à quelque chose qui existe : « après mon café, j’ouvre mon carnet ».
+Prépare le décor : un livre posé sur l’oreiller se rappelle à toi.
+Rends-le agréable, par exemple avec une musique que tu aimes.
+## Le plan « si… alors »
+Décider à l’avance « s’il pleut, je m’étire chez moi » aide à passer à l’action. Le psychologue Peter Gollwitzer a beaucoup étudié ces plans.
+## Pour en changer une
+Il est souvent plus simple de remplacer que de supprimer. Repère le signal, garde-le, et essaie une autre réponse. Changer de contexte, après un déménagement par exemple, peut aussi ouvrir une fenêtre.
+## À retenir
+Une habitude se construit par la répétition dans un contexte stable, pas par la volonté seule. Un jour manqué n’efface rien : tu reprends au prochain signal.`);
+
+lesson('PSYCHOLOGIE|int','L’effet de groupe et l’expérience d’Asch',`
+Dirais-tu qu’une ligne est plus longue qu’une autre, contre tes propres yeux, parce que tout le monde le dit ?
+## L’expérience
+Dans les années 1950, le psychologue Solomon Asch demande à des participants de comparer des longueurs de lignes. La réponse est évidente. Mais les autres personnes du groupe sont des complices, qui donnent parfois la même mauvaise réponse.
+## Le résultat
+Environ un tiers des réponses suivent alors la majorité, et se trompent. Une majorité des participants cède au moins une fois. Environ un quart ne cède jamais.
+Les deux faits comptent : la pression est réelle, et la résistance aussi.
+## Pourquoi céder ?
+On distingue souvent deux raisons. On veut être accepté, et on évite de se distinguer. Ou bien on doute de soi : si tous voient autre chose, c’est peut-être moi qui me trompe.
+## Ce qui change tout
+Quand un seul complice donne la bonne réponse, la conformité chute fortement. Un allié suffit à rendre le désaccord possible. Répondre en privé, par écrit, la réduit aussi.
+## Une nuance
+Ces résultats dépendent de l’époque et de la culture : les taux varient d’une étude à l’autre. Et suivre le groupe n’est pas toujours une faute. Souvent, les autres savent réellement quelque chose que tu ignores.
+## Dans la vie
+En réunion, le premier avis entendu pèse lourd. Demander à chacun de noter son idée avant d’en parler protège la diversité des points de vue.
+## À retenir
+Le groupe influence même des jugements simples. Si tu vois autrement, le dire peut libérer quelqu’un d’autre. Et si quelqu’un ose le premier, ton écoute compte.`);
+
+lesson('PHILOSOPHIE|deb','La caverne de Platon',`
+Et si ce que tu prends pour la réalité n’était qu’une ombre ?
+## La scène
+Dans « La République », Platon fait raconter à Socrate ceci. Des prisonniers sont enchaînés depuis l’enfance au fond d’une caverne. Ils ne voient qu’un mur. Derrière eux, un feu projette les ombres d’objets que l’on fait passer. Pour eux, ces ombres sont le monde.
+## La sortie
+L’un d’eux est libéré. La lumière du feu lui fait mal. Dehors, le soleil l’éblouit. Il lui faut du temps pour voir les reflets, puis les choses, puis le soleil lui-même.
+## Le retour
+Il redescend prévenir les autres. Dans l’obscurité, il voit mal et paraît ridicule. Les prisonniers ne veulent pas le croire, et pourraient même s’en prendre à lui. On pense ici à Socrate, condamné à mort par Athènes.
+## Le sens
+Pour Platon, apprendre n’est pas remplir une tête vide. C’est tourner son regard dans la bonne direction, et cela demande un effort. Au-delà des apparences changeantes, il y aurait des réalités stables, qu’il appelle les Idées.
+Celui qui a vu devrait revenir aider la cité, même s’il préférerait rester dehors.
+## Des objections
+Qui décide de ce qui est l’ombre et de ce qui est la réalité ? Quelqu’un qui se croit sorti de la caverne peut devenir autoritaire. Le doute vaut aussi pour lui.
+## Aujourd’hui
+On compare souvent la caverne aux écrans : des images choisies par d’autres, prises pour le monde. La comparaison est utile si l’on ne s’arrête pas à « les autres sont dupes ».
+## À retenir
+Sortir de la caverne, c’est accepter d’être d’abord gêné par ce qu’on découvre. Quelle opinion as-tu changée après avoir résisté ?`);
+
+lesson('PHILOSOPHIE|int','Le dilemme du tramway',`
+Un tramway fonce vers cinq personnes. Tu peux actionner un levier qui le détourne vers une voie où se trouve une seule personne. Que fais-tu ?
+## D’où il vient
+La philosophe Philippa Foot propose un cas de ce genre en 1967. Judith Jarvis Thomson le développe ensuite avec des variantes.
+## Première réponse
+Beaucoup de gens actionneraient le levier : cinq vies valent plus qu’une. C’est le raisonnement conséquentialiste, qui juge un acte à ses effets.
+## La variante
+Maintenant, tu es sur un pont. Le seul moyen d’arrêter le tramway est de pousser un homme très corpulent sur la voie. Le calcul est le même : un contre cinq. Pourtant, la plupart des gens refusent.
+## Pourquoi ?
+Une réponse, proche de Kant : on ne doit pas utiliser quelqu’un seulement comme un moyen. Avec le levier, la mort de la personne seule est un effet prévu mais non voulu. Sur le pont, elle est l’instrument même du sauvetage. On appelle parfois cela la doctrine du double effet.
+## Les critiques
+Ces situations sont artificielles : on n’y est jamais certain des conséquences. Elles restent utiles, comme une expérience en laboratoire, pour isoler ce qui pèse dans nos jugements.
+## Des échos réels
+Les questions de priorité dans les soins ou le comportement d’une voiture autonome ressemblent parfois à ces cas, en beaucoup plus incertain.
+## À retenir
+Le dilemme ne cherche pas la bonne réponse unique. Il montre que nous tenons à la fois aux résultats et à la manière de les obtenir. Quel détail te ferait changer d’avis ?`);
+
+lesson('GEOGRAPHIE|deb','Pourquoi il y a des saisons',`
+On croit souvent qu’il fait chaud en été parce que la Terre est plus près du Soleil. C’est faux.
+## La preuve
+La Terre est au plus près du Soleil début janvier. Et quand c’est l’été en France, c’est l’hiver en Argentine. La distance ne peut pas l’expliquer.
+## L’inclinaison
+La Terre tourne sur un axe penché d’environ 23 degrés par rapport à son orbite. Cet axe garde la même direction pendant tout son tour annuel. Une moitié de la planète est donc tantôt inclinée vers le Soleil, tantôt à l’opposé.
+## Deux effets
+Quand ton hémisphère penche vers le Soleil, celui-ci monte plus haut : ses rayons se concentrent sur une plus petite surface. Et il reste plus longtemps au-dessus de l’horizon. Plus de chaleur reçue, donc.
+## Les repères
+Aux solstices, vers le 21 juin et le 21 décembre, la différence entre le jour et la nuit est la plus forte. Aux équinoxes, vers le 20 mars et le 22 septembre, jour et nuit ont à peu près la même durée.
+## Un retard
+Le jour le plus long n’est pas le plus chaud. La terre et surtout la mer mettent du temps à se réchauffer. C’est pourquoi juillet et août sont souvent plus chauds que juin.
+## Ailleurs
+Près de l’équateur, le Soleil reste haut toute l’année : on parle plutôt de saison sèche et de saison des pluies. Près des pôles, il peut ne pas se coucher en été, ni se lever en hiver.
+## À retenir
+Les saisons viennent de l’inclinaison de l’axe terrestre. Elle change la hauteur du Soleil et la durée du jour. Ton ombre à midi, longue en hiver et courte en été, le montre très bien.`);
+
+lesson('GEOGRAPHIE|int','Les fleuves, frontières et liens',`
+Beaucoup de grandes villes sont au bord d’un fleuve. Ce n’est pas un hasard.
+## Ce qu’ils donnent
+Un fleuve apporte de l’eau, des terres fertiles, du poisson et un moyen de transport. Là où l’on peut le traverser, par un gué ou un pont, les routes se croisent et un marché s’installe. Paris s’est développée autour d’une île de la Seine.
+## Des vocabulaires
+Le bassin versant est tout le territoire dont l’eau rejoint le même fleuve. L’estuaire est une embouchure ouverte sur la mer. Le delta est une embouchure divisée en bras, construite par les sédiments, comme celui du Nil.
+## Partager l’eau
+Le Danube traverse ou longe une dizaine de pays, plus que tout autre fleuve au monde. Ce qui est fait en amont, barrage, prélèvement ou pollution, se ressent en aval.
+Autour du Nil, la construction d’un grand barrage par l’Éthiopie a ouvert de longues discussions avec l’Égypte et le Soudan.
+## Des règles
+Des commissions réunissent les pays riverains, par exemple pour le Rhin ou le Danube. Elles traitent de navigation, de crues et de qualité de l’eau.
+## Les crues
+Un fleuve déborde naturellement. Les zones humides et les plaines inondables absorbent une partie de l’eau. Quand on les bétonne, la crue peut frapper plus fort plus loin.
+## Un retour
+Beaucoup de villes ont longtemps tourné le dos à leur fleuve, devenu égout ou voie rapide. Plusieurs le redécouvrent avec des berges piétonnes et une eau mieux traitée.
+## À retenir
+Un fleuve relie plus qu’il ne sépare. Pour le comprendre, regarde tout son bassin, pas seulement la portion qui passe devant chez toi. Sais-tu où finit l’eau de ta ville ?`);
+
+lesson('ECONOMIE_FINANCE|deb','Les intérêts composés',`
+Pourquoi le temps compte-t-il autant quand on met de l’argent de côté, ou quand on emprunte ?
+## Simple ou composé
+Avec des intérêts simples, on calcule toujours sur la somme de départ. Avec des intérêts composés, les intérêts déjà gagnés s’ajoutent à la somme et produisent à leur tour des intérêts.
+## Un exemple
+Prends 100 euros placés à 5 % par an, un taux choisi juste pour l’exemple. Après un an : 105 euros. La deuxième année, les 5 % portent sur 105 : on arrive à 110,25 euros. La différence semble minime.
+Après 20 ans, la somme dépasse 265 euros. Avec des intérêts simples, elle serait de 200 euros.
+## La règle de 72
+Pour estimer en combien d’années une somme double, divise 72 par le taux. À 3 %, environ 24 ans. À 6 %, environ 12 ans. C’est une approximation pratique.
+## Côté dette
+Le même mécanisme joue contre toi quand des intérêts impayés s’ajoutent à une dette. Les crédits renouvelables ont souvent des taux élevés. Le chiffre à regarder est le TAEG, qui réunit les intérêts et les frais obligatoires.
+## Deux limites
+Un placement réel n’a pas forcément un rendement régulier, et certains peuvent perdre de la valeur. L’inflation réduit aussi ce que la somme permet d’acheter.
+## À retenir
+Les intérêts composés sont lents au début, puis de plus en plus visibles. Ceci est une explication générale, pas un conseil de placement. La prochaine fois que tu vois un taux, demande-toi sur quelle somme et pendant combien de temps il s’applique.`);
+
+lesson('ECONOMIE_FINANCE|int','L’offre, la demande et leurs limites',`
+Pourquoi les fraises coûtent-elles moins cher en pleine saison ?
+## L’idée de base
+La demande, c’est ce que les acheteurs veulent acheter à un prix donné. En général, plus c’est cher, moins ils en prennent. L’offre, c’est ce que les vendeurs proposent : plus le prix est haut, plus ils ont intérêt à vendre.
+Le prix tend vers un niveau où les deux se rencontrent.
+## Quand ça bouge
+En saison, il y a beaucoup de fraises : l’offre augmente, le prix baisse. Si une vague de chaleur fait soudain vouloir des ventilateurs, la demande monte, et le prix ou les ruptures aussi.
+## L’élasticité
+Certains achats réagissent beaucoup au prix, d’autres peu. Quand on ne peut pas s’en passer à court terme, comme le carburant pour aller travailler, la quantité change peu même si le prix grimpe.
+## Quand le marché coince
+La pollution est un coût que le prix ne contient pas toujours : on parle d’externalité. Un vendeur unique peut imposer ses conditions. Et l’acheteur ne sait pas toujours ce qu’il achète, comme pour une voiture d’occasion.
+## L’intervention
+Taxes, normes, prix planchers ou plafonds essaient de corriger ces problèmes. Ils ont aussi des effets secondaires. Un loyer plafonné peut protéger des locataires en place et, selon le contexte, réduire le nombre de logements proposés. Les économistes en discutent.
+## À retenir
+L’offre et la demande expliquent beaucoup de mouvements de prix, mais pas tous. Devant une hausse, demande-toi : y a-t-il moins à vendre, plus d’acheteurs, ou trop peu de concurrence ?`);
+
+lesson('TECH_INNOVATION|deb','Comment le GPS sait où tu es',`
+Ton téléphone te place sur une carte à quelques mètres près. Envoie-t-il un signal dans l’espace ?
+## Il écoute
+Non : pour se situer par satellite, il se contente de recevoir. Des satellites diffusent en permanence leur position et l’heure exacte, grâce à des horloges atomiques.
+## La distance
+Le signal voyage à la vitesse de la lumière. En comparant l’heure d’émission et l’heure de réception, le récepteur calcule à quelle distance se trouve le satellite.
+## Le croisement
+Avec une distance, tu sais que tu es quelque part sur une grande sphère autour du satellite. En croisant plusieurs sphères, la position se précise. Il faut au moins quatre satellites : trois dimensions, plus la correction de l’horloge du téléphone, bien moins précise.
+## Plusieurs systèmes
+GPS est le système américain. L’Europe a Galileo, la Russie Glonass, la Chine BeiDou. Les téléphones récents en combinent souvent plusieurs.
+## Einstein dans ta poche
+Les horloges des satellites ne battent pas au même rythme que celles au sol, à cause de leur vitesse et de la gravité plus faible. Sans correction tenant compte de la relativité, les erreurs s’accumuleraient vite.
+## En ville
+Les immeubles masquent ou renvoient les signaux. Le téléphone s’aide alors des réseaux Wi-Fi, des antennes et de ses capteurs.
+## Et la vie privée
+Recevoir le signal ne te signale à personne. En revanche, une application autorisée à lire ta position peut la transmettre. Tu peux vérifier ces autorisations dans les réglages.
+## À retenir
+La position se calcule à partir de temps de trajet. Une horloge très précise devient une règle pour mesurer l’espace.`);
+
+lesson('TECH_INNOVATION|int','Le chiffrement : un cadenas pour tes messages',`
+Comment envoyer un secret à quelqu’un que tu n’as jamais rencontré, sur un réseau où l’on peut intercepter le trafic ?
+## Chiffrer
+Chiffrer, c’est transformer un message pour qu’il soit illisible sans une clé. La méthode est publique et étudiée par de nombreux experts : le secret repose sur la clé.
+## Une seule clé
+Dans le chiffrement symétrique, la même clé sert à fermer et à ouvrir. C’est rapide. Mais comment la transmettre sans qu’on la vole ?
+## Deux clés
+Dans les années 1970 apparaît la cryptographie à clé publique. Tu possèdes une paire : une clé publique, que tu peux donner à tous, et une clé privée, que tu gardes. Imagine un cadenas ouvert que tu distribues : chacun peut fermer une boîte, toi seul peux l’ouvrir.
+## En pratique
+Les sites en « https » se servent de ces techniques pour s’identifier et pour convenir d’une clé symétrique, qui chiffre ensuite les échanges.
+## De bout en bout
+Avec ce chiffrement, seuls les appareils des personnes qui discutent peuvent lire les messages, pas le service qui les transporte.
+## Les limites
+Le cadenas du navigateur ne garantit pas que le site est honnête : un site frauduleux peut aussi l’afficher. Le chiffrement ne protège pas non plus un téléphone déverrouillé, ni un message photographié par son destinataire.
+## Les gestes utiles
+Fais les mises à jour, utilise des mots de passe différents et active la double vérification.
+## À retenir
+Le chiffrement protège le trajet. La sécurité dépend aussi des deux extrémités : les appareils, les comptes et les personnes.`);
+
+lesson('SOCIETE_ACTU|deb','Vérifier une information avant de la partager',`
+Une image choquante arrive sur ton écran. Tu as envie de la transmettre tout de suite. C’est le moment de ralentir.
+## L’émotion d’abord
+Les contenus qui provoquent la colère, la peur ou l’indignation se partagent facilement. Une forte réaction n’est pas une preuve : c’est un signal pour vérifier.
+## Qui parle ?
+Cherche l’auteur et le média. Ouvre un autre onglet pour voir ce que d’autres disent de cette source. Les vérificateurs professionnels font souvent cela avant de lire la page en détail.
+## Quand ?
+Une information vraie mais ancienne, présentée comme nouvelle, trompe tout autant. Regarde la date.
+## L’image
+Une photo authentique peut venir d’un autre pays ou d’un autre événement. La recherche inversée d’image permet de retrouver des publications plus anciennes. Des images et des voix peuvent aussi être fabriquées par une intelligence artificielle, parfois de façon très crédible.
+## Recouper
+L’information est-elle reprise par plusieurs sources indépendantes ? Dix comptes qui recopient le même message ne font qu’une source.
+## Lire plus loin
+Un titre résume, simplifie, parfois exagère. Lis l’article avant de le commenter. Et distingue les faits d’une opinion.
+## Si tu t’es trompé
+Cela arrive à tout le monde. Supprime ou corrige, simplement.
+## À retenir
+Trois questions avant de partager : qui le dit, de quand est-ce, qui d’autre le confirme ? Si tu ne peux pas répondre, attendre ne coûte rien.`);
+
+lesson('SOCIETE_ACTU|int','Comment naît une loi en France',`
+Entre une idée et une règle qui s’applique à tous, il y a un long parcours.
+## Qui propose ?
+Le Premier ministre peut déposer un « projet de loi ». Les députés et les sénateurs peuvent déposer une « proposition de loi ».
+## En commission
+Le texte est d’abord examiné par une commission d’élus spécialisés. Ils auditionnent, discutent et modifient.
+## La navette
+Le texte passe ensuite devant l’Assemblée nationale et le Sénat. Chacun peut l’amender. Il fait des allers-retours jusqu’à ce que les deux votent la même version.
+En cas de désaccord, le gouvernement peut réunir une commission mixte paritaire : sept députés et sept sénateurs cherchent un compromis. Si cela échoue, l’Assemblée nationale peut avoir le dernier mot.
+## Le contrôle
+Avant d’entrer en vigueur, la loi peut être soumise au Conseil constitutionnel, qui vérifie qu’elle respecte la Constitution. Il peut censurer tout ou partie du texte.
+## La fin
+Le président de la République promulgue la loi, qui est publiée au Journal officiel. Souvent, des décrets sont encore nécessaires pour préciser son application. Sans eux, certaines mesures restent en attente.
+## Une particularité
+L’article 49 alinéa 3 permet, dans certaines limites, au gouvernement de faire adopter un texte par l’Assemblée sans vote, sauf si une motion de censure est adoptée.
+## Ta place
+Les débats parlementaires sont publics et les textes sont consultables en ligne.
+## À retenir
+Une loi se construit par étapes, avec des corrections et des contrôles. Quand on annonce « la loi est votée », demande-toi à quelle étape elle en est vraiment.`);
+
+lesson('CINEMA_LITTERATURE|deb','Les plans au cinéma',`
+Un film te fait sentir la solitude ou la tension sans un mot. Une partie du secret tient au cadre.
+## Le plan
+Un plan est un morceau de film entre deux coupes. Sa « grosseur » dit à quelle distance on se trouve de ce qu’on montre.
+## Les distances
+Le plan d’ensemble montre un lieu : un personnage peut y paraître minuscule, perdu. Le plan moyen le montre en pied, en action. Le plan rapproché l’isole à la taille ou à la poitrine, pour suivre un échange. Le gros plan remplit l’écran d’un visage ou d’un objet : une émotion, un indice.
+## L’angle
+Filmé d’en bas, un personnage semble imposant : c’est la contre-plongée. Filmé d’en haut, il paraît plus petit ou vulnérable : la plongée.
+## Le mouvement
+Dans un panoramique, la caméra pivote sur place. Dans un travelling, elle se déplace. Suivre quelqu’un de dos nous met à ses côtés.
+## Le montage
+Assembler deux plans crée du sens. Un visage, puis une assiette : on pense qu’il a faim. Le même visage, puis un cercueil : on y lit du chagrin. On appelle cela l’effet Koulechov, du nom d’un cinéaste russe.
+## Le hors-champ
+Ce qu’on ne voit pas compte aussi. Une porte qu’un personnage fixe, un bruit derrière lui : ton imagination travaille.
+## À retenir
+Un cadre est un choix. À ta prochaine séance, prends une scène et demande-toi : à quelle distance suis-je, et pourquoi ? Tu n’as pas besoin de le faire tout le film.`);
+
+lesson('CINEMA_LITTERATURE|int','Le roman policier et son contrat',`
+Pourquoi aime-t-on tant chercher un coupable ?
+## Les débuts
+En 1841, Edgar Allan Poe publie « Double assassinat dans la rue Morgue ». Son détective, Dupin, résout l’affaire par l’observation et le raisonnement. Arthur Conan Doyle crée ensuite Sherlock Holmes, en 1887.
+## Le contrat
+Dans le roman à énigme, l’auteur joue avec toi. Les indices sont sous tes yeux, mais noyés ou présentés de façon trompeuse. La solution doit surprendre tout en paraissant, après coup, évidente.
+## La fausse piste
+Un suspect trop parfait détourne l’attention. Les anglophones l’appellent « red herring ». Agatha Christie en a fait un art.
+## Le roman noir
+À partir des années 1920 et 1930, aux États-Unis, Dashiell Hammett puis Raymond Chandler déplacent le jeu. La question n’est plus seulement « qui ? » mais dans quel monde cela arrive : corruption, argent, violence. Le détective n’en sort pas intact.
+## En France
+Georges Simenon, auteur belge de langue française, crée le commissaire Maigret, qui cherche surtout à comprendre les personnes. Plus tard, le « néo-polar » fait du crime un regard sur la société.
+## Pourquoi ça marche
+L’enquête promet de remettre de l’ordre dans le chaos. Le lecteur avance avec un but clair, question après question. Le noir, lui, refuse parfois cette consolation.
+## À retenir
+Un polar repose sur une information distribuée avec soin. En refermant le prochain, cherche le moment où la réponse était déjà là, et ce qui t’a fait regarder ailleurs.`);
+
+lesson('MUSIQUE|deb','Les familles d’instruments',`
+Un orchestre, c’est beaucoup de monde. Comment s’y retrouver ?
+## Ce qui vibre
+Tout son vient d’une vibration. Les instruments se distinguent surtout par ce qui vibre et par la façon de le mettre en mouvement.
+## Les cordes
+Violon, alto, violoncelle et contrebasse ont des cordes frottées par un archet, ou pincées. La harpe et la guitare sont pincées. Plus une corde est courte, fine ou tendue, plus le son est aigu.
+## Les bois
+Flûte, hautbois, clarinette, basson : on y fait vibrer une colonne d’air. La famille se nomme « bois » même quand l’instrument est en métal, comme la flûte moderne ou le saxophone, à cause de son mode de production du son.
+## Les cuivres
+Trompette, cor, trombone, tuba : ce sont les lèvres du musicien qui vibrent contre l’embouchure.
+## Les percussions
+Timbales, caisse claire, cymbales, xylophone : on frappe, secoue ou frotte. Certaines jouent des notes précises, d’autres non.
+## Et le piano ?
+Il a des cordes, mais elles sont frappées par des marteaux. On le classe selon les cas parmi les cordes ou les percussions.
+## Le timbre
+Une même note jouée par un violon et une clarinette ne sonne pas pareil. Chaque instrument ajoute à la note principale un mélange particulier d’harmoniques. C’est sa signature.
+## Essaie
+Choisis un morceau et suis un seul instrument du début à la fin. Puis réécoute en suivant la basse. Tu entendras autre chose dans la même musique.
+## À retenir
+Cordes, bois, cuivres, percussions : la famille dépend de la façon de produire le son, plus que de la matière. Quel instrument reconnais-tu le plus vite ?`);
+
+lesson('MUSIQUE|int','Le blues, une racine de la musique moderne',`
+Rock, jazz, soul : une grande partie de ces musiques doit quelque chose au blues.
+## D’où il vient
+Le blues naît dans le sud des États-Unis à la fin du XIXe siècle, chez les Africains-Américains. Il hérite des chants de travail et des chants religieux, dans un contexte d’esclavage récemment aboli puis de ségrégation.
+## La forme
+Le modèle le plus connu tient en douze mesures et trois accords. Les paroles répètent souvent une première phrase, puis en ajoutent une troisième qui répond.
+## La couleur
+Certaines notes sont abaissées ou glissées : les « blue notes ». Elles donnent cette impression entre joie et peine. La voix et la guitare les plient volontiers.
+## Appel et réponse
+Une phrase chantée reçoit la réplique d’un instrument ou d’un chœur. On retrouve ce dialogue dans le gospel, le jazz et le rock.
+## Les chemins
+Au XXe siècle, beaucoup de familles noires quittent le Sud pour les villes du Nord. À Chicago, la guitare devient électrique. Muddy Waters en est une grande figure. Bessie Smith avait déjà été une immense vedette dans les années 1920.
+## L’héritage
+Dans les années 1960, des groupes britanniques reprennent ce répertoire et le rapportent à un large public. La reconnaissance et l’argent ne sont pas toujours allés à ceux qui l’avaient créé.
+## Plus que la tristesse
+Le blues parle de peine, mais aussi d’humour, de désir et de résistance. Chanter un malheur, c’est déjà le mettre à distance.
+## À retenir
+Douze mesures, des notes pliées, un dialogue. Écoute un vieux blues puis un morceau de rock : compte les mesures, la parenté s’entend souvent.`);
+
+lesson('GASTRONOMIE|deb','Pourquoi le pain lève',`
+De la farine, de l’eau, un peu de sel : et la pâte se met à gonfler. Que se passe-t-il ?
+## Les levures
+La levure est un champignon microscopique. Elle se nourrit de sucres présents dans la farine et produit du gaz carbonique et un peu d’alcool, qui s’évapore en grande partie à la cuisson. C’est la fermentation.
+## Le réseau
+En mélangeant farine et eau, puis en pétrissant, des protéines forment le gluten. Ce filet élastique retient les bulles de gaz. Sans lui, la pâte gonfle peu : les farines sans gluten demandent d’autres astuces.
+## Levain ou levure
+Le levain est un mélange de farine et d’eau où vivent des levures sauvages et des bactéries. Les bactéries apportent une acidité et des arômes. Il agit plus lentement que la levure de boulanger.
+## La température
+Au tiède, la fermentation va vite. Au frais, elle ralentit et peut développer davantage de goût. Une eau très chaude tue les levures.
+## Le sel
+Il donne du goût, renforce la pâte et ralentit un peu les levures.
+## Au four
+La chaleur dilate les gaz : le pain monte encore. Puis les levures meurent, la mie se fige et la croûte brunit. Un peu de vapeur au début aide le pain à se développer.
+## Se faire la main
+Une recette simple se contente de quatre ingrédients. Le temps fait une grande partie du travail : on pétrit, on attend, on façonne, on attend encore.
+## À retenir
+Des levures fabriquent du gaz, le gluten le retient, la chaleur fixe le tout. Un pain un peu dense reste très bon grillé, et t’apprend quelque chose pour le suivant.`);
+
+lesson('GASTRONOMIE|int','La fermentation, cuisine du vivant',`
+Yaourt, fromage, choucroute, chocolat : quel point commun ? Des micro-organismes sont passés par là.
+## Le principe
+Des bactéries, des levures ou des moisissures transforment des sucres et d’autres composants. Elles produisent des acides, des gaz, de l’alcool et des arômes.
+## Conserver
+Bien avant le réfrigérateur, fermenter permettait de garder les aliments. L’acidité ou l’alcool gênent de nombreux microbes indésirables.
+## Trois exemples
+Dans le yaourt, des bactéries lactiques transforment le lactose en acide lactique : le lait caille et devient acidulé.
+Dans la choucroute, le chou salé rend son eau, et les bactéries naturellement présentes font le reste, à l’abri de l’air.
+Les fèves de cacao fermentent avant d’être séchées et torréfiées : une étape essentielle pour le goût du chocolat.
+## Dans le monde
+Sauce soja et miso au Japon, kimchi en Corée, injera en Éthiopie, kéfir dans le Caucase : presque toutes les cuisines ont leurs fermentés.
+## La science
+Au XIXe siècle, Louis Pasteur montre le rôle des micro-organismes dans la fermentation. Cela permet de mieux la maîtriser.
+## Santé
+Certains aliments fermentés contiennent encore des microbes vivants, d’autres non, comme le pain cuit. Les effets varient : inutile d’en attendre des miracles.
+## À la maison
+Il faut des ustensiles propres, la bonne dose de sel et une recette fiable. Une odeur de pourri ou des moisissures inattendues : on jette.
+## À retenir
+Fermenter, c’est choisir quels microbes vont travailler, en leur offrant les bonnes conditions. Lequel de tes aliments préférés est passé par là ?`);
+
+lesson('MODE_LIFESTYLE|deb','Le jean, du travail à la garde-robe',`
+C’est peut-être le vêtement le plus porté au monde. Au départ, il n’avait rien d’élégant.
+## Les mots
+« Denim » viendrait de « serge de Nîmes », un tissu robuste. « Jean » est souvent rattaché à la ville de Gênes. Ces origines sont anciennes et discutées.
+## L’invention
+En 1873, aux États-Unis, le tailleur Jacob Davis et le marchand Levi Strauss obtiennent un brevet : des rivets en métal renforcent les poches des pantalons de travail. Mineurs et ouvriers les adoptent.
+## La teinture
+Le bleu vient de l’indigo, d’abord tiré de plantes, puis fabriqué par la chimie. Il reste en surface du fil : c’est pourquoi le jean se délave en gardant la trace des plis.
+## Le tournant
+Les westerns le rendent familier. Dans les années 1950, Marlon Brando et James Dean en font un signe de jeunesse et de rébellion. Certaines écoles l’interdisent. Puis il entre partout, jusque dans la mode de luxe.
+## Le coût caché
+La culture du coton demande souvent beaucoup d’eau. Les effets délavés peuvent mobiliser des produits chimiques. Le sablage, dangereux pour les poumons des ouvriers, a été abandonné par plusieurs marques.
+## Des gestes
+Porter longtemps, laver moins souvent et à basse température, réparer, acheter d’occasion.
+## Le confort
+Un jean est fait pour ton corps, pas l’inverse. La taille indiquée varie d’une marque à l’autre : elle ne dit rien de toi.
+## À retenir
+Un vêtement de travail est devenu un langage commun. Quelle histoire raconte ton jean préféré ?`);
+
+lesson('MODE_LIFESTYLE|int','Le hygge et l’art d’être bien chez soi',`
+Des bougies, un plaid, une boisson chaude : le « hygge » danois a fait le tour du monde. Que désigne-t-il vraiment ?
+## Le mot
+Il évoque une atmosphère chaleureuse et détendue, où l’on se sent en sécurité. Ce peut être un repas entre proches, sans écran ni mise en scène. Ou un moment calme seul.
+## Le contexte
+Au Danemark, les hivers sont longs et sombres. Soigner la lumière et la vie à l’intérieur a du sens.
+## Des voisins
+La Suède parle de « fika » : une pause café partagée. Et de « lagom » : juste ce qu’il faut. Le Japon évoque le « wabi-sabi », la beauté de l’imparfait et du temps qui passe.
+## Le piège du catalogue
+Les marques ont vite vendu du hygge en coussins et en bougies. Or l’essentiel n’est pas un objet : c’est la présence et le rythme.
+## Des idées sans achat
+Baisser les lumières fortes le soir. Ranger un seul coin pour s’y poser. Préparer quelque chose de simple à partager. Laisser les téléphones plus loin.
+## Des nuances
+Ces mots sont souvent idéalisés. Ils ne résument pas un pays, et un cocon entre habitués peut aussi laisser des gens dehors.
+## Une précaution
+Si tu aimes les bougies, aère la pièce et ne les laisse jamais sans surveillance.
+## À retenir
+Le hygge est une attention portée à un moment ordinaire. Quel instant de ta semaine pourrais-tu ralentir un peu, avec ce que tu as déjà ?`);
+
+lesson('BUSINESS|deb','Chiffre d’affaires, coûts et bénéfice',`
+« Cette boutique fait beaucoup de ventes. » Gagne-t-elle de l’argent ? Pas forcément.
+## Trois mots
+Le chiffre d’affaires est le total des ventes. Les coûts sont ce qu’il faut dépenser. Le bénéfice est ce qui reste quand on retire les coûts des ventes. S’il est négatif, c’est une perte.
+## Fixes et variables
+Un coût fixe tombe même sans vente : le loyer, un abonnement. Un coût variable suit la quantité : la farine d’une boulangerie, l’emballage.
+## Un exemple
+Imagine des bougies vendues 12 euros pièce, avec 5 euros de matière et d’emballage chacune. Chaque vente laisse 7 euros. Avec 140 euros de frais fixes par mois, il faut vendre 20 bougies pour les couvrir. C’est le seuil de rentabilité. Ces chiffres sont inventés pour l’exemple.
+## Ce qu’on oublie
+Les commissions des plateformes, la livraison, les retours, les impôts et les cotisations. Et surtout ton temps : une activité qui ne te paie jamais n’est pas tenable.
+## La trésorerie
+On peut être rentable sur le papier et manquer d’argent. Tu achètes la matière aujourd’hui, le client paie dans deux mois. La trésorerie, c’est l’argent réellement disponible à un moment donné.
+## Fixer un prix
+Le prix doit couvrir les coûts, mais aussi correspondre à ce que des clients acceptent de payer. Regarde les deux.
+## À retenir
+Vendre beaucoup ne suffit pas. Demande ce que rapporte une vente, ce qu’il faut couvrir chaque mois, et quand l’argent arrive.`);
+
+lesson('BUSINESS|int','L’art de négocier sans écraser',`
+Négocier, est-ce forcément un bras de fer ?
+## Positions et intérêts
+Une position, c’est ce qu’on réclame. Un intérêt, c’est la raison derrière. Deux personnes veulent la même orange : l’une pour le jus, l’autre pour le zeste. En parlant des raisons, chacune obtient tout ce qu’il lui faut. Roger Fisher et William Ury ont popularisé cette approche.
+## Préparer
+Avant la discussion, note ce que tu vises, ton minimum acceptable et ce que tu feras si rien n’aboutit. Cette solution de repli s’appelle en anglais la BATNA. Plus elle est solide, plus tu négocies sereinement.
+## L’ancrage
+Le premier chiffre annoncé influence souvent la suite. Si tu es bien informé, le proposer peut t’aider. Face à un chiffre extrême, reviens à des critères vérifiables.
+## Écouter
+Pose des questions ouvertes : « Qu’est-ce qui compte le plus pour vous ? » Reformule. Un silence après ta demande n’a pas besoin d’être rempli.
+## Élargir
+Le prix n’est pas tout : délai, horaires, formation, quantité. Plusieurs variables permettent des échanges où chacun gagne sur ce qui compte pour lui.
+## Rester juste
+Mentir ou mettre la pression peut marcher une fois et abîmer la relation. Tu peux être ferme sur le problème et respectueux avec la personne.
+## S’arrêter
+Dire non est possible quand l’accord est moins bon que ton repli.
+## À retenir
+Prépare ton repli, cherche les raisons, élargis les options. Essaie sur un petit sujet cette semaine.`);
+
+lesson('LANGUES|deb','L’écoute active',`
+Écouter semble simple. Pourtant, on prépare souvent sa réponse pendant que l’autre parle.
+## Le but
+L’écoute active consiste à comprendre ce que l’autre veut dire, et à le lui montrer.
+## Laisser finir
+Attends une courte pause avant de répondre. Pose le téléphone. Un signe de tête ou un « je vois » suffit souvent.
+## Questions ouvertes
+« Comment tu l’as vécu ? » ouvre plus que « Tu étais énervé ? », qui appelle oui ou non.
+## Reformuler
+Redis avec tes mots : « Si je comprends bien, c’est surtout le délai qui t’inquiète. » L’autre peut confirmer ou corriger. Les malentendus apparaissent tôt.
+## Nommer avec prudence
+« Tu as l’air déçu » montre que tu es attentif. Formule-le comme une hypothèse : c’est l’autre qui sait.
+## Les réflexes à surveiller
+Donner tout de suite une solution. Raconter sa propre histoire. Minimiser avec « ce n’est rien ». Ils partent d’une bonne intention, mais ferment parfois la porte.
+Tu peux demander : « Tu veux une idée, ou juste en parler ? »
+## Le corps
+Le regard et la posture comptent, mais leurs codes changent selon les personnes et les cultures. Regarder fixement peut gêner.
+## Les limites
+Écouter ne veut pas dire approuver, ni tout porter. Tu peux dire que tu n’es pas disponible maintenant et proposer un autre moment.
+## À retenir
+Laisse finir, reformule, demande. Essaie dans ta prochaine conversation de reformuler une fois avant de donner ton avis.`);
+
+lesson('LANGUES|int','La communication non violente',`
+« Tu ne m’écoutes jamais. » Cette phrase a peu de chances d’être écoutée.
+## L’origine
+Le psychologue américain Marshall Rosenberg a formalisé une méthode appelée communication non violente. Elle aide à dire les choses sans attaquer.
+## Quatre temps
+L’observation : ce qui s’est passé, sans jugement. « Pendant que je parlais, tu as regardé ton téléphone. »
+Le sentiment : « Je me suis senti mis de côté. »
+Le besoin : « J’ai besoin d’attention quand je raconte quelque chose d’important. »
+La demande : « Tu peux le poser quelques minutes ? »
+## Observation ou jugement
+« Tu es toujours en retard » juge. « Tu es arrivé vingt minutes après l’heure prévue » décrit. La description se discute plus calmement.
+## De faux sentiments
+« Je me sens ignoré » ou « trahi » contient une accusation. Cherche ce que tu ressens : triste, inquiet, frustré.
+## Demander vraiment
+Une demande est concrète, positive et peut recevoir un non. Sinon, c’est une exigence.
+## Écouter aussi
+La même grille sert à comprendre l’autre : qu’a-t-il observé, que ressent-il, de quoi a-t-il besoin ?
+## Les limites
+Récitée mot à mot, la méthode sonne artificielle. Elle peut aussi être détournée pour manipuler. Et face à une violence ou un danger, la priorité est de se protéger et de demander de l’aide.
+## À retenir
+Décrire, ressentir, avoir besoin, demander. Avant un échange délicat, écris tes quatre phrases. Tu n’as pas à les dire exactement ainsi.`);

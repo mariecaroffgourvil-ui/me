@@ -17,7 +17,7 @@ const val=k=>OB()[k]==='Autre'?OB()[k+'Other']||'':OB()[k]||'';
 const list=k=>(OB()[k]||[]).map(v=>v==='Autre'?OB()[k+'Other']||'':v).filter(Boolean);
 /* les espaces que l'on peut masquer ; tant que rien n'est choisi, tout est affiché */
 const SPACES=[['fitness','Santé','Séances, repas et eau'],['beauty','Routines','Tes habitudes'],['finance','Finance','Budget et épargne'],['career','Carrière','Objectifs et projets'],['culture','Culture','Livres, films, séries et savoirs']];
-const shown=k=>{const s=D.journal?.spaces;return!s||!SPACES.some(x=>x[0]===k)||s.includes(k)};
+const shown=k=>{if(k==='food')k='fitness';const s=D.journal?.spaces;return!s||!SPACES.some(x=>x[0]===k)||s.includes(k)};
 const spaceList=()=>`<div class="picks">${SPACES.map(([k,t,d])=>`<button type="button" class="pick ${shown(k)?'on':''}" data-act="space" data-k="${k}" aria-pressed="${shown(k)}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
 ACT.space=d=>{const cur=D.journal.spaces??SPACES.map(x=>x[0]),next=cur.includes(d.k)?cur.filter(x=>x!==d.k):[...cur,d.k];if(!next.length){toast('Garde au moins un espace');return}if(!D.journal.onboarded)(D.journal.ob??={}).spacesTouched=true;set('journal.spaces',next)};
 /* objectifs proposés : [intitulé, espace suggéré, habitudes [nom, type de routine]] */
