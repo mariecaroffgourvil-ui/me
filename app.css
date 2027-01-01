@@ -727,7 +727,7 @@ html:root body .htile.sport .hmore{font-size:13px;font-weight:600}html:root body
 html:root body .hc-rdv{background:#d8ec76;display:flex;flex-direction:column;gap:8px}
 .rlab{font-size:12px;font-weight:600;padding:0 4px}
 .rdv{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:10px 16px;min-width:0}
-.rdv .grow{display:flex;flex-direction:column;min-width:0}.rdv small{color:#6b6c5e}.rdv strong{font-size:28px;letter-spacing:-.04em;white-space:nowrap}
+.rdv .grow{display:flex;flex-direction:column;min-width:0}.rdv small{color:#6b6c5e}.rdv strong{font-size:15px;font-weight:600;white-space:nowrap}
 .rdv.dim{opacity:.65}
 .rfoot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 html:root body .rfoot .rmore{background:#6b6c5e;color:#d8ec76;border:0;border-radius:10px;padding:7px 16px;font-weight:600}
@@ -807,7 +807,7 @@ html:root body[data-tab=finance] .ptile,html:root body[data-tab=finance] .dtile{
 html:root body button.dtile{font:inherit;color:#23260f;text-align:left}
 html:root body .soon{padding:12px;border-radius:12px;gap:6px;cursor:auto}
 html:root body .soon button.rdv{width:100%;border:0;box-shadow:none;text-align:left;font:inherit;color:#23260f;padding:8px 14px;border-radius:12px;min-height:0}
-html:root body .soon .rdv strong{font-size:18px}.soon .rdv b{font-size:14px}.soon .rdv small{font-size:11px}
+html:root body .soon .rdv strong{font-size:14px}.soon .rdv b{font-size:14px}.soon .rdv small{font-size:11px}
 .paytop{display:flex;flex-direction:column;gap:2px}.paytop span{font-size:12px;font-weight:600;color:var(--m)}.paytop b{font-size:32px;letter-spacing:-.04em}.paytop small{color:var(--m)}
 html:root body .payrow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;box-shadow:none;border-radius:0;padding:0;text-align:left;color:inherit;font:inherit;min-height:0}
 .payrow .grow{display:flex;flex-direction:column;min-width:0}.payrow b{font-size:15px}.payrow small{font-size:12px;color:var(--m)}.payrow strong{font-size:19px;white-space:nowrap}
@@ -1080,3 +1080,29 @@ html:root body .recos .ccard{padding:6px}.recos .cov{font-size:11px;padding:6px}
 .soon{align-self:flex-start;background:#d8ec76;color:#1c1e12;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:600}
 .pic.booked{aspect-ratio:2/3;width:100%;max-width:170px;margin:0 auto}.pic.booked>img{position:absolute;inset:0;height:100%;max-height:none}.pic.booked .tools{z-index:1}
 .pic.booked>div{position:absolute;right:8px;bottom:8px;z-index:1}
+/* lecture : un paragraphe par écran, le bouton reste à la même place */
+.card.reading{min-height:390px}.reading .lesson{width:100%;padding:0}.reading .lesson p:first-child{font-size:17px;line-height:1.65;font-weight:400;margin:0}
+.backlink.prev{align-self:center}
+
+/* ===== Finance : réglages (maquette Figma 05b à 05f) ===== */
+body[data-tab=finance]:has(.fssub) #head,body[data-tab=finance] .grid:has(.fssub)>.wide:first-child:not(.fssub){display:none}
+.fslabel{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:var(--m);margin-top:6px}.fslabel b{color:inherit}
+.fscard{background:#fff;color:#1c1e12;border:1px solid #e2e2d9;border-radius:14px;padding:2px 16px;min-width:0}
+.fscard>*+*{border-top:1px solid #e2e2d9!important}
+html:root body main button.fsrow{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:13px 0;background:none;border:0;border-radius:0;box-shadow:none;color:#1c1e12;text-align:left;min-height:0}
+.fsrow>span{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;overflow-wrap:anywhere}.fsrow b{font-size:15px;font-weight:600}.fsrow small{font-size:12px;font-weight:400;color:#66685a}
+.fsrow strong{font-size:15px;font-weight:600;white-space:nowrap}.fsrow i{font-style:normal;font-size:18px;color:#66685a}
+.fstop{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.fstop p{margin:0;font-size:13px;color:var(--m)}
+html:root body main .fstop h2{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0;text-align:left;overflow-wrap:anywhere}
+html:root body main button.fsback,html:root body main button.fsdelbtn{background:none;border:0;box-shadow:none;padding:4px 0;min-height:32px;font-size:14px;font-weight:600;color:var(--m)}
+.fsfilters{display:flex;gap:6px}
+html:root body main .fsfilters button{flex:1;margin:0;padding:10px 6px;min-height:0;font-size:12px;font-weight:600;background:#efefe8;color:#1c1e12;border:0;border-radius:10px;box-shadow:none}
+html:root body main .fsfilters button.on{background:#d8ec76}
+.fsform{display:flex;flex-direction:column;gap:12px}
+.fsfield{display:flex;flex-direction:column;gap:6px;min-width:0}.fsfield>span{font-size:12px;font-weight:600;color:var(--m)}
+html:root body main .fsform :is(input,select){width:100%;min-width:0;margin:0;min-height:46px;padding:11px 14px;font-size:16px;background:#fff;color:#1c1e12;border:1px solid #e2e2d9;border-radius:10px;box-shadow:none;text-align:left}
+.fscatform:not(:has(#fs-type option[value=Charges]:checked)) .fsday{display:none}
+.fsdel{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.fsdel .row{justify-content:center}
+html:root body main button.fsdelbtn{color:#a83326}
+html[data-frame=dark]:root body main button.fsdelbtn{color:#f0a196}
+

@@ -124,9 +124,12 @@ const hay=l=>plain(l.x.title+' '+themeName(l.th)),ok=l=>matches(hay(l),[l.th],q,
 return(due?`<section class="replay wide"><small>À rejouer</small><h2>${E(lessonOf(due[0]).x.title)}</h2><p>3 questions, pour voir ce qu’il t’en reste un mois après.</p><button data-act="quizStart" data-v="${due[0]}">Rejouer le quiz</button></section>`:'')
 +`<h2 class="wide sect">Pour toi</h2><div class="wide finder"><input type="search" class="full" id="search-lesson" data-search="lesson" value="${E(q)}" placeholder="Rechercher un sujet" aria-label="Rechercher un sujet">${gchips('glesson',THEMES.filter(([t])=>lessonsAll().some(l=>l.th===t)).map(([t])=>[t,SHORT[t]]))}<div class="gchips">${[['','Tous niveaux'],...LEVELS.map(l=>[l[0],l[1]])].map(([v,t])=>`<button class="chip ${lv===v?'on':''}" data-filter="lvl" data-v="${v}">${t}</button>`).join('')}</div></div>`
 +`<div class="wide vstack">${all.map(l=>{const r=read[l.key];return`<button class="lcard" data-act="lessonOpen" data-v="${l.key}" data-hay="${E(hay(l))}" data-genres="${l.th}" ${ok(l)?'':'hidden'}><small>${themeName(l.th)} · ${levelName(l.lv)}</small><b>${E(l.x.title)}</b><small>${r?'✓ Lu'+(r.quiz?' · quiz fait':''):'5 min · quiz'}</small></button>`}).join('')}</div><p class="muted wide" id="nores" ${all.some(ok)?'hidden':''}>Aucun résultat.</p>`}
-function lessonView(l){const r=readMap()[l.key];return`<button class="backlink wide" data-act="lessonBack">‹ Tous les sujets</button>`
-+`<section class="card wide"><div class="kicker">${themeName(l.th)} · ${levelName(l.lv)}</div><h2>${E(l.x.title)}</h2><div class="lesson">${mlText(l.x[5])}</div></section>`
-+`<div class="wide vstack">${QUIZ[l.key]?`<button class="go" data-act="quizStart" data-v="${l.key}">Faire le quiz</button>`:''}<button class="soft" data-act="lessonRead" data-v="${l.key}">${r?'✓ Lu':'Marquer comme lu'}</button></div>`}
+/* une leçon : un paragraphe par écran, sous le titre de sa partie */
+const lessonPages=l=>{let h=l.x.title;return l.x[5].split('\n').filter(Boolean).reduce((out,s)=>{if(s.startsWith('## '))h=s.slice(3);else out.push({h,p:s});return out},[])};
+function lessonView(l){const P=lessonPages(l),i=Math.min(ui.page||0,P.length-1),last=i===P.length-1;if(last&&!readMap()[l.key])markRead(l.key);
+return`<button class="backlink wide" data-act="lessonBack">‹ Tous les sujets</button>`
++`<section class="card wide reading" aria-live="polite"><span class="flab">${i+1} sur ${P.length}</span>${bar(pct(i+1,P.length))}<h2>${E(P[i].h)}</h2><div class="lesson"><p>${E(P[i].p)}</p></div></section>`
++`<div class="wide vstack">${!last?'<button class="go" data-act="lessonPage" data-v="1">Suivant</button>':QUIZ[l.key]?`<button class="go" data-act="quizStart" data-v="${l.key}">Faire le quiz</button>`:'<button class="go" data-act="lessonBack">Terminer</button>'}${i?'<button class="backlink prev" data-act="lessonPage" data-v="-1">‹ Précédent</button>':''}</div>`}
 const shuffle3=()=>{const a=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function quizView(){const z=ui.quiz,l=lessonOf(z.key),Q=QUIZ[z.key],title=E(l.x.title.split(' : ')[0]);
 const back=`<button class="backlink wide" data-act="quizBack">‹ ${title}</button>`;
@@ -134,9 +137,9 @@ if(z.i>=Q.length)return back+`<section class="card wide center"><h2>Quiz termin�
 const[q,opts,why]=Q[z.i],done=z.pick!=null;
 return back+`<section class="card wide quiz"><span class="flab">Question ${z.i+1} sur ${Q.length}</span>${bar(pct(z.i+1,Q.length))}<h2>${E(q)}</h2>${z.order.map(k=>`<button class="qopt ${done&&k===0?'good':done&&k===z.pick?'picked':''}" data-act="quizPick" data-v="${k}" ${done?'disabled':''}>${done&&k===0?'✓  ':''}${E(opts[k])}</button>`).join('')}${done?`<div class="why2"><b>${z.pick===0?'Bien vu !':'La bonne réponse est en vert.'}</b><p>${E(why)}</p></div>`:''}</section>`
 +(done?`<button class="go full-btn wide" data-act="quizNext">${z.i+1<Q.length?'Question suivante':'Voir le résultat'}</button>`:'')}
-ACT.lessonOpen=d=>{ui.lesson=d.v;top0()};
+ACT.lessonOpen=d=>{ui.lesson=d.v;ui.page=0;top0()};
+ACT.lessonPage=d=>{ui.page=Math.max(0,(ui.page||0)+ +d.v);top0()};
 ACT.lessonBack=()=>{ui.lesson=null;top0()};
-ACT.lessonRead=d=>{if(!readMap()[d.v])markRead(d.v)};
 ACT.quizStart=d=>{ui.quiz={key:d.v,i:0,pick:null,score:0,order:shuffle3()};top0()};
 ACT.quizPick=d=>{const z=ui.quiz;z.pick=+d.v;if(z.pick===0)z.score++};
 ACT.quizNext=()=>{const z=ui.quiz;z.i++;z.pick=null;z.order=shuffle3();if(z.i>=QUIZ[z.key].length){markRead(z.key,{quiz:TODAY()});top0()}};

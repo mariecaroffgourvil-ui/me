@@ -46,7 +46,7 @@ for(const p of B.plans)if(p.day&&!p.annual)planMonths(p).forEach((k,i)=>{const d
 return out.sort((a,b)=>a.d.localeCompare(b.d))}
 function payCard(){const list=payments(),missing=[...D.budget.subs.filter(x=>!x.to),...D.budget.plans.filter(x=>!x.annual&&planMonths(x).length)].filter(x=>!x.day).length;
 return card('Paiements de la semaine',(list.map(x=>`<div class="tl"><div class="when">${fdate(x.d)}</div><div class="what">${E(x.t)}<br><span class="muted">${x.info}</span></div><b class="amt">${eur(x.v)}</b></div>`).join('')||empty('Rien d’ici dimanche.'))+(missing?`<p><button class="ghost" data-act="payDates">Ajouter ${missing} date(s) de prélèvement</button></p>`:''),'wide')}
-ACT.payDates=()=>{location.hash='finance';setTimeout(()=>{ui.filter.fin='Réglages';render()})};
+ACT.payDates=()=>{location.hash='finance';setTimeout(()=>{ui.filter.fin='Réglages';ui.fs='pay';ui.fp='sub';ui.fe='';render()})};
 ACT.addSport=()=>{ui.quick=true;ui.qk='sport';ui.more=false};
 /* préparer ma semaine : le dimanche, la semaine qui vient ; sinon la semaine en cours */
 const prepWeek=()=>{const t=TODAY();return dow(t)===6?dayPlus(t,1):weekOf(t)};
