@@ -6,7 +6,7 @@ const portions=()=>N(D.life.portions)||1;
 const slotName=k=>k==='l'?'Midi':'Soir';
 function setSlot(wk,i,k,r,text=''){const w=mealWeeks()[wk]??={},m=w[i]??={};m[k]=r?r.name:text;m[k+'r']=r?r.id:'';save('life')}
 const plate=(r,cls='')=>`<span class="rphoto ${cls}" style="--c:${r.color}">${r.photo?`<img src="${E(r.photo)}" alt="" loading="lazy">`:`<b aria-hidden="true">${E(r.name[0])}</b>`}</span>`;
-const macros=r=>`P ${r.p} · G ${r.c} · L ${r.f}`;
+const macros=r=>kcalOff()?'':`P ${r.p} · G ${r.c} · L ${r.f}`;
 
 /* liste de courses : calculée depuis les repas prévus, plus les coches et retraits de la semaine */
 const ckey=(n,u)=>(n+'|'+u).toLowerCase();
@@ -44,21 +44,24 @@ return`<div class="mslot"><button class="mmain" data-ui="ed" data-v="meal${id}" 
 return`<div class="wide">${mealPick(wk)}</div>`
 +`<section class="card wide"><div class="kicker">Repas prévus</div><div class="big">${n} <small class="muted">/ 14</small></div>${bar(pct(n,14))}<button class="go full-btn" data-act="rcOpen">Choisir des recettes</button><button class="ghost full-btn" data-act="seeCourses">Voir la liste de courses${arts?` (${arts})`:''}</button></section>`
 +`<div class="wide days">${FULLDAYS.map((d,i)=>`<section class="mday ${cur&&i===dow(t)?'now':''}"><h3>${d} ${+dayPlus(wk,i).slice(8)}</h3>${slot(i,'l')}${slot(i,'d')}</section>`).join('')}</div>`
++'<div class="wide center"><button class="ghost" data-act="ckOpen">Modifier mes goûts</button></div>'
 +(D.life.ideas.length?listCard('Idées de repas','life.ideas','Une idée de repas'):'')}
 function recipePick(){const s=ui.rc.slot,sel=ui.rc.sel,f=ui.rc.tag||'Toutes',q=(ui.rc.q||'').toLowerCase();
-const tags=['Toutes','Rapide',...new Set(RECIPES.flatMap(r=>r.tags))];
-const list=RECIPES.filter(r=>f==='Toutes'||(f==='Rapide'?r.time<=20:r.tags.includes(f)));
+const tags=['Toutes','Rapide',...new Set(RECIPES.flatMap(r=>r.tags))],mine=suited(),hid=RECIPES.length-mine.length;
+const list=mine.filter(r=>f==='Toutes'||(f==='Rapide'?r.time<=20:r.tags.includes(f)));
 const text=r=>[r.name,...r.ing.map(x=>x[0])].join(' ').toLowerCase();
 return`<div class="wide"><button class="ghost" data-act="rcClose">‹ Repas de la semaine</button><h2>${s?`${FULLDAYS[+s[0]]} · ${slotName(s[1]).toLowerCase()}`:'Mes recettes'}</h2><p class="muted">${s?'Touche une recette pour la placer.':'Sélectionne celles que tu veux cuisiner.'}</p>
+${hid?`<p class="muted">${hid} recette${hid>1?'s':''} masquée${hid>1?'s':''} par tes critères.</p>`:''}<button class="ghost" data-act="ckOpen">Modifier mes goûts</button>
 <input type="search" class="rsearch" id="rc-q" data-rq value="${E(ui.rc.q||'')}" placeholder="Chercher une recette ou un ingrédient" aria-label="Chercher">
 <div class="swipe">${tags.map(x=>`<button class="chip ${x===f?'on':''}" data-act="rcTag" data-v="${E(x)}">${E(x)}</button>`).join('')}</div></div>`
-+`<div class="wide rgrid">${list.map(r=>{const on=sel.includes(r.id);return`<article class="rcard ${on?'on':''}" data-text="${E(text(r))}" ${q&&!text(r).includes(q)?'hidden':''}><button class="rbody" data-act="rcPick" data-id="${r.id}" aria-pressed="${on}">${plate(r)}<b>${E(r.name)}</b><small>${r.time} min · ${r.kcal} kcal</small><small>${macros(r)}</small></button><div class="rfoot2"><button class="link" data-act="rcView" data-id="${r.id}">Voir la fiche</button>${s?'':`<button class="rdot" data-act="rcPick" data-id="${r.id}" aria-label="Sélectionner ${E(r.name)}" aria-pressed="${on}"></button>`}</div></article>`}).join('')}</div>`
++`<div class="wide rgrid">${list.map(r=>{const on=sel.includes(r.id);return`<article class="rcard ${on?'on':''}" data-text="${E(text(r))}" ${q&&!text(r).includes(q)?'hidden':''}><button class="rbody" data-act="rcPick" data-id="${r.id}" aria-pressed="${on}">${plate(r)}<b>${E(r.name)}</b><small>${r.time} min${kcalOff()?'':` · ${r.kcal} kcal`}</small><small>${macros(r)}</small></button><div class="rfoot2"><button class="link" data-act="rcView" data-id="${r.id}">Voir la fiche</button>${s?'':`<button class="rdot" data-act="rcPick" data-id="${r.id}" aria-label="Sélectionner ${E(r.name)}" aria-pressed="${on}"></button>`}</div></article>`}).join('')}</div>`
 +(s?`<form class="wide additem" data-free><input name="t" id="free-t" placeholder="Ou un repas libre (resto, reste…)" aria-label="Repas libre" required><button class="go">Placer</button></form>`
 :`<div class="wide center"><button class="go full-btn" data-act="rcAdd" ${sel.length?'':'disabled'}>${sel.length?`Ajouter ${sel.length} recette${sel.length>1?'s':''} à ma semaine`:'Sélectionne des recettes'}</button></div>`)
-+`<p class="wide muted center">Recettes d’exemple : le catalogue sera complété ensemble.</p>`}
++(list.length?'':'<p class="wide muted center">Aucune recette ne correspond pour l’instant.</p>')
++`<p class="wide muted center">D’autres recettes arrivent.</p>`}
 function recipeCard(r){if(!r){ui.rc.view='';return recipePick()}const n=portions(),on=ui.rc.sel.includes(r.id);
 return`<div class="wide"><button class="ghost" data-act="rcBack">‹ Retour</button>${plate(r,'big2')}<h2>${E(r.name)}</h2><p class="muted">${r.time} min de préparation</p>
-<div class="macros">${[[r.kcal,'kcal'],[r.p+' g','Protéines'],[r.c+' g','Glucides'],[r.f+' g','Lipides']].map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div><p class="muted">Par portion, à titre indicatif.</p>${portionsRow()}</div>`
+${kcalOff()?'':`<div class="macros">${[[r.kcal,'kcal'],[r.p+' g','Protéines'],[r.c+' g','Glucides'],[r.f+' g','Lipides']].map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div><p class="muted">Par portion, à titre indicatif.</p>`}${suits(r)?'':'<p class="why">Cette recette ne correspond pas à tes critères.</p>'}${portionsRow()}</div>`
 +card('Ingrédients',r.ing.map(([t,q,u])=>`<div class="li"><span class="grow">${E(t)}</span><b>${qty(R(q*n),u)}</b></div>`).join(''),'wide')
 +card('Préparation',`<ol class="steps">${r.steps.map(x=>`<li>${E(x)}</li>`).join('')}</ol>`,'wide')
 +`<div class="wide center"><button class="go full-btn" data-act="rcUse" data-id="${r.id}">${ui.rc.slot?'Placer ce repas':on?'Sélectionnée ✓':'Sélectionner'}</button></div>`}

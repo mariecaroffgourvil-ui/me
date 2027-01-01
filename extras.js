@@ -49,7 +49,7 @@ const seasonCache=()=>{try{return JSON.parse(localStorage.getItem('me-seasons'))
 let seasonBusy=false;
 const seasonLabel=f=>{const t=sInfo(f)[0];if(/^(\d|mini)/.test(t)&&!/en cours/.test(t))return t;const n=seasonCache()[f.id]?.n;return n?n+' saison'+(n>1?'s':'')+(t?' · '+t:''):t};
 async function loadSeasons(){if(seasonBusy)return;const c=seasonCache(),old=Date.now()-7*864e5,todo=SERIES.filter(f=>!/^(\d|mini)/.test(sInfo(f)[0])&&!(c[f.id]?.at>old));if(!todo.length)return;seasonBusy=true;let got=0;
-for(const f of todo){try{const r=await fetch('https://api.tvmaze.com/singlesearch/shows?embed=seasons&q='+encodeURIComponent(f.o));if(!r.ok)break;const s=(await r.json())._embedded?.seasons||[];c[f.id]={n:s.filter(x=>x.premiereDate&&x.premiereDate<=TODAY()).length,at:Date.now()};got++;localStorage.setItem('me-seasons',JSON.stringify(c))}catch{break}await new Promise(done=>setTimeout(done,600))}
+for(const f of todo){try{const r=await fetch('https://api.tvmaze.com/singlesearch/shows?embed=seasons&q='+encodeURIComponent(f.o));if(r.status===429){await new Promise(done=>setTimeout(done,10000));continue}if(!r.ok)break;const s=(await r.json())._embedded?.seasons||[];c[f.id]={n:s.filter(x=>x.premiereDate&&x.premiereDate<=TODAY()).length,at:Date.now()};got++;localStorage.setItem('me-seasons',JSON.stringify(c))}catch{break}await new Promise(done=>setTimeout(done,600))}
 seasonBusy=false;if(got)render()}
 
 /* fiche d'un film ou d'une série */

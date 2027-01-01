@@ -1,24 +1,20 @@
 /* catalogue de recettes : quantités et macros pour UNE portion (valeurs indicatives).
-   ing : [nom, quantité, unité, rayon]. photo : chemin d'image facultatif (ex. 'recettes/curry.jpg').
-   Les recettes ci-dessous sont des exemples, à remplacer par le vrai catalogue. */
+   ing : [nom, quantité, unité, rayon]. photo : chemin d'image facultatif (ex. 'recettes/kebab-bowl.webp').
+   CRITÈRES obligatoires pour chaque recette (utilisés par cuisine.js) :
+   protein : 'viande', 'porc', 'poisson' ou '' · vegan : aucun produit animal ·
+   allergens : parmi Gluten, Lactose, Œufs, Arachides, Fruits à coque, Poisson, Crustacés, Soja, Sésame (au moindre doute, l'indiquer) ·
+   gear : équipement indispensable (Plaques, Four, Micro-ondes, Air fryer, Mixeur, Robot cuiseur) ·
+   likes : familles d'aliments (Poulet, Bœuf, Poisson, Pâtes, Riz, Légumes, Fromage, Œufs, Légumineuses, Fruits).
+*/
 const AISLES=['Fruits et légumes','Viandes et poissons','Produits laitiers et œufs','Épicerie','Surgelés','Boissons','Autres'];
 const[FL,VP,PL,EP]=AISLES;
 const RECIPES=[
-{id:'curry',name:'Poulet curry coco',time:30,tags:['Protéinée'],kcal:520,p:38,c:45,f:18,color:'#e8c27a',
-ing:[['Blanc de poulet',150,'g',VP],['Lait de coco',100,'ml',EP],['Riz basmati',75,'g',EP],['Oignon',.5,'',FL],['Poivron rouge',.5,'',FL],['Pâte de curry',1,'c. à s.',EP]],
-steps:['Faire revenir l’oignon et le poivron.','Ajouter le poulet, le curry puis le lait de coco.','Laisser mijoter 15 minutes et servir avec le riz.']},
-{id:'saumon',name:'Saumon, riz, brocolis',time:25,tags:['Protéinée'],kcal:560,p:35,c:52,f:22,color:'#f0b9a0',
-ing:[['Pavé de saumon',1,'',VP],['Riz basmati',75,'g',EP],['Brocoli',200,'g',FL],['Citron',.5,'',FL]],
-steps:['Cuire le riz.','Cuire le brocoli à la vapeur.','Saisir le saumon 4 minutes par face et arroser de citron.']},
-{id:'bowl',name:'Bowl quinoa pois chiches',time:20,tags:['Végé'],kcal:480,p:19,c:62,f:16,color:'#c9d59a',
-ing:[['Quinoa',70,'g',EP],['Pois chiches cuits',120,'g',EP],['Concombre',.5,'',FL],['Avocat',.5,'',FL],['Feta',30,'g',PL]],
-steps:['Cuire le quinoa et le laisser tiédir.','Couper le concombre et l’avocat.','Assembler avec les pois chiches et la feta.']},
-{id:'bolo',name:'Pâtes bolognaise',time:35,tags:[],kcal:610,p:32,c:74,f:19,color:'#e6a58c',
-ing:[['Pâtes',90,'g',EP],['Bœuf haché',125,'g',VP],['Coulis de tomate',150,'g',EP],['Oignon',.5,'',FL],['Parmesan',15,'g',PL]],
-steps:['Faire revenir l’oignon puis le bœuf.','Ajouter le coulis et laisser mijoter 20 minutes.','Servir sur les pâtes avec le parmesan.']},
-{id:'omelette',name:'Omelette aux légumes',time:15,tags:['Végé'],kcal:340,p:22,c:12,f:22,color:'#cfe08a',
-ing:[['Œufs',3,'',PL],['Courgette',.5,'',FL],['Poivron rouge',.5,'',FL],['Parmesan',15,'g',PL]],
-steps:['Faire sauter les légumes en dés.','Verser les œufs battus.','Cuire à feu doux et parsemer de parmesan.']},
-{id:'porridge',name:'Porridge banane',time:10,tags:['Végé','Petit-déj'],kcal:390,p:14,c:60,f:10,color:'#ead9a8',
-ing:[['Flocons d’avoine',60,'g',EP],['Lait',200,'ml',PL],['Banane',1,'',FL],['Miel',1,'c. à c.',EP]],
-steps:['Chauffer l’avoine dans le lait en remuant.','Ajouter la banane en rondelles et le miel.']}];
+{id:'kebab',protein:'viande',vegan:false,allergens:['Lactose','Œufs','Gluten','Soja'],gear:['Plaques'],likes:['Légumes','Fromage'],name:'Kebab bowl',time:17,tags:['Protéinée'],kcal:645,p:39,c:14,f:48,color:'#e3b48a',photo:'recettes/kebab-bowl.webp',
+ing:[['Viande à kebab',150,'g',VP],['Sauce pita',30,'g',EP],['Huile d’olive',1,'c. à s.',EP],['Feta',30,'g',PL],['Tomates cerises',100,'g',FL],['Concombre',100,'g',FL],['Oignon rouge',30,'g',FL]],
+steps:['Couper le concombre en dés, les tomates en deux et l’oignon en fines lamelles.','Chauffer l’huile d’olive dans une poêle.','Cuire la viande et l’oignon ensemble 5 à 7 minutes en remuant.','Mettre la viande, l’oignon, les tomates et le concombre dans un bol.','Émietter la feta, ajouter la sauce et servir.']},
+{id:'veloute',protein:'',vegan:false,allergens:['Gluten','Lactose','Fruits à coque'],gear:['Plaques','Mixeur'],likes:['Légumes','Fromage'],name:'Velouté de potimarron et tartines',time:35,tags:['Végé'],kcal:780,p:23,c:80,f:41,color:'#eaa645',photo:'recettes/veloute-potimarron.webp',
+ing:[['Potimarron',300,'g',FL],['Oignon',.5,'',FL],['Huile d’olive',1,'c. à s.',EP],['Bouillon de légumes',250,'ml',EP],['Crème fraîche',1,'c. à s.',PL],['Graines de courge',5,'g',EP],['Pain de campagne',80,'g',EP],['Fromage de chèvre frais',40,'g',PL],['Miel',1,'c. à c.',EP],['Noix',10,'g',EP]],
+steps:['Laver le potimarron, l’épépiner et le couper en cubes (la peau se mange).','Faire revenir l’oignon émincé 3 minutes dans l’huile.','Ajouter le potimarron et le bouillon, couvrir et cuire 20 minutes.','Mixer, saler, poivrer, puis ajouter la crème et les graines de courge sur le dessus.','Griller le pain, tartiner le chèvre, ajouter les noix concassées et le miel.']},
+{id:'fondant',protein:'',vegan:false,allergens:['Gluten','Lactose','Œufs','Soja'],gear:['Four'],likes:[],name:'Fondant au chocolat',time:22,tags:['Végé','Dessert'],kcal:655,p:11,c:46,f:47,color:'#b98a6a',photo:'recettes/fondant-chocolat.webp',
+ing:[['Chocolat noir',50,'g',EP],['Beurre',25,'g',PL],['Sucre',20,'g',EP],['Œuf',1,'',PL],['Farine',10,'g',EP]],
+steps:['Préchauffer le four à 200 °C.','Faire fondre le chocolat et le beurre au bain-marie, à feu très doux.','Fouetter l’œuf avec le sucre.','Ajouter le chocolat fondu, puis la farine.','Verser dans un ramequin beurré.','Enfourner 10 à 12 minutes : le dessus est pris, le cœur reste tremblotant.','Laisser reposer 2 minutes avant de déguster.']}];

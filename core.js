@@ -52,7 +52,7 @@ let down=false,pending=false;
 const ICONS={dashboard:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',fitness:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z',finance:'M3 7h18v12H3zM3 11h18M7 15h3',recaps:'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5',beauty:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6',plus:'M12 5v14M5 12h14',menu:'M4 7h16M4 12h16M4 17h16'};
 const TABS={dashboard:'Accueil',beauty:'Routines',finance:'Finance'};
 const icon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
-function render(){const a=document.activeElement?.id,pg=PAGES[tab],y=scrollY,ready=DOCS.every(n=>D[n]),onb=ready&&!D.journal.onboarded;document.body.classList.toggle('onb-on',!!onb);
+function render(){const a=document.activeElement?.id,pg=PAGES[tab],y=scrollY,ready=DOCS.every(n=>D[n]),onb=ready&&!D.journal.onboarded;document.body.classList.toggle('onb-on',!!onb);document.body.classList.remove('ck-on');
 const news=ready&&!onb?rcCount():0,badge=k=>k==='recaps'&&news?`<b class="badge" aria-label="${news} nouveau">${news}</b>`:'';
 const links=Object.entries(PAGES).filter(([k])=>!ready||shown(k)).map(([k,p])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}>${p.nav}${badge(k)}</a>`).join('');
 $('nav').innerHTML=links;

@@ -12,7 +12,7 @@ const rcCount=()=>rcList().filter(rcNew).length;
 const monthFilms=m=>[...D.work.films.filter(f=>f.status==='Vu'&&String(f.date).startsWith(m)),...CLASSICS.map(f=>({...filmState(f.id),id:f.id,t:f.t})).filter(f=>f.seen&&String(f.date).startsWith(m))];
 function bestRun(days){let run=0,best=0;for(const d of days){run=dayScore(d)>=50?run+1:0;best=Math.max(best,run)}return best}
 /* les récaps en stories */
-const nlPoster=x=>{const img=x.id&&localImg(x.id,x.t)||(x.poster&&assets?`<img src="${E(photos.url(x.poster))}" alt="Affiche de ${E(x.t)}">`:'');return img||`<span class="noimg">${E(x.t)}</span>`};
+const nlPoster=x=>`<span class="noimg tint" style="background:${coverColor(x.t)}">${E(x.t)}</span>`;
 const rcSort=a=>a.sort((x,y)=>(x.d+(x.time||'')).localeCompare(y.d+(y.time||'')));
 const rcPl=(n,a,b)=>n>1?b:a;
 const de=w=>(/^[aeiouyéè]/i.test(w)?'d’':'de ')+w;
@@ -123,11 +123,11 @@ function rcShare(kind){const url=rcImage(kind).toDataURL('image/png'),bin=atob(u
 const save_=()=>{const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();toast('Image enregistrée ✓')};
 if(navigator.canShare?.({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')save_()});else save_()}
 
-ACT.rcOpen=d=>rcShow(d.v);
+ACT.recapOpen=d=>rcShow(d.v);
 addEventListener('hashchange',rcHide);
 ACT.rcPrep=()=>{location.hash='dashboard';setTimeout(()=>{ui.prep=true;ui.mw=null;render();scrollTo(0,0)},60)};
 ACT.rcBudget=()=>{location.hash='finance';setTimeout(()=>{ui.filter.fin='Mois';ui.mopen=false;render()},60)};
 function recapView(){const list=rcList();
-return`<div class="wide rclist">${list.map(r=>`<button class="rcitem ${rcNew(r)?'new':''}" data-act="rcOpen" data-v="${r.id}"><span><b>${r.title}</b><small>${r.type==='w'?'Hebdo':'Mensuel'} · arrivé le ${fdate(r.at)}</small></span>${rcNew(r)?'<em>Nouveau</em>':'<i>›</i>'}</button>`).join('')}</div>`+card('Je veux recevoir',rcPicks(),'wide')}
+return`<div class="wide rclist">${list.map(r=>`<button class="rcitem ${rcNew(r)?'new':''}" data-act="recapOpen" data-v="${r.id}"><span><b>${r.title}</b><small>${r.type==='w'?'Hebdo':'Mensuel'} · arrivé le ${fdate(r.at)}</small></span>${rcNew(r)?'<em>Nouveau</em>':'<i>›</i>'}</button>`).join('')}</div>`+card('Je veux recevoir',rcPicks(),'wide')}
 const rcHomeCard=()=>{const r=rcList().find(rcNew);if(!r)return'';const w=r.type==='w',t=w?'Ta semaine<br>est prête.':`Ton ${mName(r.k,{month:'long'})}<br>est emballé.`;
-return`<section class="rchome wide">${star('peach a',12,.7)}<i class="b"></i><small>Nouveau</small><h2>${t}</h2><button type="button" data-act="rcOpen" data-v="${r.id}">${w?'Voir':'Déballer'}</button></section>`};
+return`<section class="rchome wide">${star('peach a',12,.7)}<i class="b"></i><small>Nouveau</small><h2>${t}</h2><button type="button" data-act="recapOpen" data-v="${r.id}">${w?'Voir':'Déballer'}</button></section>`};
