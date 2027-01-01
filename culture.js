@@ -33,13 +33,13 @@ const BOOKS=[
 ].map(([id,t,a,y,g,r])=>({id,t,a,y,g,r}));
 const bookHay=b=>plain([b.t,b.a,b.y].join(' '));
 const myBook=b=>D.work.books.findIndex(x=>x.cat===b.id||plain(x.t)===plain(b.t));
-const cover=(t,cls='')=>`<span class="cov ${cls}" style="background:${coverColor(t)}">${E(t)}</span>`;
+const cover=(t,cls='')=>{const b=BOOKS.find(x=>x.t===t),f=!b&&SERIES.find(x=>x.t===t)||!b&&CLASSICS.find(x=>x.t===t);return`<span class="cov ${cls}" style="background:${coverColor(t)}">${E(t)}${b?coverImg(b):f?localImg(f.id,f.t)||f.id[0]==='s'&&tvImg(f.o,f.y,f.t)||'':''}</span>`};
 const seg=(key,cur,opts)=>`<div class="wide"><div class="seg">${opts.map(([v,t])=>`<button class="${cur===v?'on':''}" data-filter="${key}" data-v="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div></div>`;
 const pickBtn=kind=>`<button class="pickme wide" data-act="pick" data-k="${kind}">Choisis pour moi</button>`;
 const gchips=(name,list)=>`<div class="gchips">${[['','Tous'],...list].map(([v,t])=>`<button class="chip ${(ui.filter[name]||'')===v?'on':''}" data-filter="${name}" data-v="${v}">${t}</button>`).join('')}</div>`;
 function booksFind(){const q=ui.search?.book||'',g=ui.filter.gbook||'',ok=b=>matches(bookHay(b),[b.g],q,g);
-return pickBtn('book')+`<div class="wide finder"><input type="search" class="full" id="search-book" data-search="book" value="${E(q)}" placeholder="Rechercher un titre, un auteur" aria-label="Rechercher un livre">${gchips('gbook',BOOK_GENRES.map(x=>[x,x]))}</div>`
-+`<div class="cgrid wide">${BOOKS.map(b=>`<button class="ccard" data-act="bookOpen" data-v="${b.id}" data-hay="${E(bookHay(b))}" data-genres="${b.g}" ${ok(b)?'':'hidden'}>${cover(b.t)}<b>${E(b.t)}</b><small>${E(b.a)} · ${b.y}</small></button>`).join('')}</div><p class="muted wide" id="nores" ${BOOKS.some(ok)?'hidden':''}>Aucun résultat.</p>`}
+setTimeout(loadCovers);return bookTasteCard()+pickBtn('book')+recoView('book')+`<h2 class="wide sect">Tout découvrir</h2><div class="wide finder"><input type="search" class="full" id="search-book" data-search="book" value="${E(q)}" placeholder="Rechercher un titre, un auteur" aria-label="Rechercher un livre">${gchips('gbook',BOOK_GENRES.map(x=>[x,x]))}</div>`
++`<div class="cgrid wide">${BOOKS.map(b=>`<button class="ccard" data-act="bookOpen" data-v="${b.id}" data-hay="${E(bookHay(b))}" data-genres="${b.g}" ${ok(b)?'':'hidden'}>${cover(b.t)}<b>${E(b.t)}</b><small>${E(b.a)} · ${b.y}</small></button>`).join('')}</div><p class="muted wide" id="nores" ${BOOKS.some(ok)?'hidden':''}>Aucun résultat.</p>`+(D.work.tastes?.book||ui.btSkip?'<div class="wide center"><button class="ghost" data-act="btOpen">Revoir mes goûts</button></div>':'')+'<p class="muted wide">Couvertures : <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>.</p>'}
 const fiche=(t,by,meta,extra='')=>`<section class="card wide fiche">${cover(t,'lg')}<div><h2>${E(t)}</h2><p class="muted">${E(by)}</p><small class="muted">${E(meta)}</small>${extra}</div></section>`;
 function bookFiche(b){const i=myBook(b),x=D.work.books[i],n=+x?.rating||0;
 return`<button class="backlink wide" data-act="bookBack">‹ Tous les livres</button>`+fiche(b.t,b.a,b.y+' · '+b.g)
@@ -98,19 +98,18 @@ const SINFO=[
 const sInfo=f=>SINFO[SERIES.indexOf(f)]||['',''];
 const genreNames=f=>f.g.map(g=>GENRES.find(x=>x[0]===g)?.[1]).filter(Boolean).join(' · ');
 /* « Choisis pour moi » : d’abord les genres aimés, jamais ce qui est déjà dans tes listes */
-function pickPool(kind){if(kind==='book'){const liked=new Set(D.work.books.map(x=>bookById(x.cat)?.g).filter(Boolean)),free=BOOKS.filter(b=>myBook(b)<0),mine=free.filter(b=>liked.has(b.g));return{list:mine.length?mine:free,liked:mine.length>0}}
-const liked=D.work.tastes?.serie||[],free=SERIES.filter(f=>{const s=filmState(f.id);return!s.seen&&!s.list&&!s.cur}),mine=free.filter(f=>f.g.some(g=>liked.includes(g)));return{list:mine.length?mine:free,liked:mine.length>0}}
+function pickPool(kind){const all=scored(kind),mine=all.filter(r=>r.score>0);return{list:(mine.length?mine:all).map(r=>r.x),liked:mine.length>0}}
 function choose(kind){const{list}=pickPool(kind),others=list.filter(x=>x.id!==ui.pick?.id),a=others.length?others:list;ui.pick=a.length?{kind,id:a[Math.floor(Math.random()*a.length)].id}:{kind,id:null}}
 ACT.pick=d=>{choose(d.k);top0()};
 ACT.pickBack=()=>{ui.pick=null;top0()};
-ACT.pickKeep=d=>{if(d.k==='book'){addBook(bookById(d.v));toast('Ajouté à tes livres')}else{putFilm(d.v,d.seen?{seen:true,date:TODAY()}:{list:true});toast(d.seen?'C’est noté':'Ajouté à tes séries')}choose(d.k)};
-function pickView(){const{kind,id}=ui.pick,serie=kind==='serie',x=serie?SERIES.find(f=>f.id===id):bookById(id),liked=pickPool(kind).liked;
-const back=`<button class="backlink wide" data-act="pickBack">‹ ${serie?'Toutes les séries':'Tous les livres'}</button>`;
+ACT.pickKeep=d=>{if(d.k==='book'){addBook(bookById(d.v));toast('Ajouté à tes livres')}else{putFilm(d.v,d.seen?{seen:true,date:TODAY()}:{list:true});toast(d.seen?'C’est noté':'Ajouté à ta liste')}choose(d.k)};
+function pickView(){const{kind,id}=ui.pick,book=kind==='book',serie=kind==='serie',x=book?bookById(id):id&&workById(id),liked=pickPool(kind).liked,many=book?'livres':serie?'séries':'films';
+const back=`<button class="backlink wide" data-act="pickBack">‹ ${serie?'Toutes les':'Tous les'} ${many}</button>`;
 if(!x)return back+card('',empty('Tu as déjà tout dans tes listes.'),'wide');
-return back+`<section class="pickhead wide"><b>Choisi pour toi</b><span>${liked?'D’après les genres que tu aimes.':'Une idée au hasard.'}</span></section>`
-+(serie?fiche(x.t,x.d+' · '+x.y,genreNames(x),sInfo(x)[0]?`<p class="season">${sInfo(x)[0]}</p>`:''):fiche(x.t,x.a+' · '+x.y,x.g))
-+card(serie?'Résumé sans spoiler':'Résumé',`<p>${E(serie?sInfo(x)[1]:x.r)}</p>`,'wide')
-+`<div class="wide vstack"><button class="go" data-act="pickKeep" data-k="${kind}" data-v="${x.id}">Ajouter à mes ${serie?'séries':'livres'}</button>${serie?`<button class="soft" data-act="pickKeep" data-k="${kind}" data-v="${x.id}" data-seen="1">Je l’ai vue</button>`:''}<button class="soft" data-act="pick" data-k="${kind}">Une autre idée</button></div>`}
+return back+`<section class="pickhead wide"><b>Choisi pour toi</b><span>${liked?'D’après tes genres et tes notes.':'Une idée au hasard.'}</span></section>`
++(book?fiche(x.t,x.a+' · '+x.y,x.g):fiche(x.t,x.d+' · '+x.y,genreNames(x),serie&&seasonLabel(x)?`<p class="season">${seasonLabel(x)}</p>`:''))
++card(serie?'Résumé sans spoiler':'Résumé',`<p>${E(book?x.r:workInfo(x))}</p>`,'wide')
++`<div class="wide vstack"><button class="go" data-act="pickKeep" data-k="${kind}" data-v="${x.id}">Ajouter à mes ${many}</button>${book?'':`<button class="soft" data-act="pickKeep" data-k="${kind}" data-v="${x.id}" data-seen="1">${serie?'Je l’ai vue':'Je l’ai vu'}</button>`}<button class="soft" data-act="pick" data-k="${kind}">Une autre idée</button></div>`}
 /* apprendre : les leçons écrites, leurs quiz, et ce qui est à rejouer un mois après */
 const SHORT={ART_CULTURE:'Art et culture',HISTOIRE:'Histoire',SCIENCES_NATURE:'Sciences',PSYCHOLOGIE:'Psychologie',PHILOSOPHIE:'Philosophie',GEOGRAPHIE:'Géographie',ECONOMIE_FINANCE:'Économie',TECH_INNOVATION:'Technologie',SOCIETE_ACTU:'Société',CINEMA_LITTERATURE:'Cinéma et livres',MUSIQUE:'Musique',GASTRONOMIE:'Cuisine',MODE_LIFESTYLE:'Art de vivre',BUSINESS:'Business',LANGUES:'Langues'};
 /* l’ancien « sujet du mois » déjà lu reste compté */
@@ -146,7 +145,7 @@ function learnView(){if(ui.quiz)return quizView();const l=ui.lesson&&lessonOf(ui
 /* sorties : les envies, puis ce qui est fait */
 const OUT_TYPES=['Exposition','Musée','Spectacle','Autre'];
 function outingsView(){const w=D.work,wishes=w.wishes||[],goal=T('outings'),year=w.outings.filter(o=>o.d?.startsWith('2027')).length;
-return`<h2 class="wide sect">Mes envies</h2>`+(wishes.length?wishes.map(x=>`<section class="card wide wish"><div class="row between"><b>${E(x.t)}</b>${del('work.wishes',x.id)}</div><small class="muted">${E(x.type)} · ${x.d?fdate(x.d):'date à choisir'}</small><button class="soft" data-act="wishDone" data-v="${x.id}">J’y suis ${gx('allé','allée','allé·e')}</button></section>`).join(''):card('',empty('Note ici ce que tu aimerais voir.'),'wide'))
+return nearView()+`<h2 class="wide sect">Mes envies</h2>`+(wishes.length?wishes.map(x=>`<section class="card wide wish"><div class="row between"><b>${E(x.t)}</b>${del('work.wishes',x.id)}</div><small class="muted">${E(x.type)} · ${x.d?fdate(x.d):'date à choisir'}</small><button class="soft" data-act="wishDone" data-v="${x.id}">J’y suis ${gx('allé','allée','allé·e')}</button></section>`).join(''):card('',empty('Note ici ce que tu aimerais voir.'),'wide'))
 +`<details class="wide wadd" data-k="add-wish"><summary>+ Ajouter une envie</summary><form class="card" data-form="work.wishes"><input name="t" id="wish-t" placeholder="Ton envie" aria-label="Ton envie" required><select name="type" aria-label="Type">${OUT_TYPES.map(o=>`<option>${o}</option>`).join('')}</select><label class="flab">Date (facultative)<input name="d" id="wish-d" type="date"></label><button class="go">Ajouter</button></form></details>`
 +`<h2 class="wide sect">Mes sorties</h2><section class="card wide"><span class="flab">Objectif de l’année : ${goal?`${year} / ${goal}`:'à choisir'}</span>${goal?bar(pct(year,goal)):''}<details data-k="outgoal"><summary>Choisir mon objectif</summary>${inp('journal.targets.outings','number','Nombre de sorties')}</details>`
 +(w.outings.length?[...w.outings].map((x,i)=>`<div class="li"><span class="grow">${E(x.t)}<br><span class="muted">${fdate(x.d)} · ${E(x.type)}</span>${inp(`work.outings.${i}.note`,'text','Mes impressions','full')}</span>${del('work.outings',x.id)}</div>`).join(''):empty('Tes sorties faites apparaîtront ici, avec tes impressions.'))+'</section>'}
