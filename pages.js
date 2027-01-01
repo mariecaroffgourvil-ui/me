@@ -126,7 +126,7 @@ function mealWeeks(){const l=D.life;if(!l.mealWeeks){const old=Object.values(l.m
 const mealsOf=wk=>mealWeeks()[wk]||{};
 /* à partir du vendredi, on prépare la semaine suivante */
 function mealWk(){const now=weekOf(TODAY()),next=dayPlus(now,7);return ui.mw===now||ui.mw===next?ui.mw:dow(TODAY())>=4?next:now}
-const hasMeals=wk=>Object.values(mealsOf(wk)).some(m=>m?.l||m?.d);
+const hasMeals=wk=>Object.values(mealsOf(wk)).some(m=>['m','l','ls','d','ds'].some(k=>m?.[k]));
 function mealPick(wk){const now=weekOf(TODAY()),prev=dayPlus(wk,-7);
 return`<div class="seg mealseg">${[[now,'Cette semaine'],[dayPlus(now,7),'Semaine prochaine']].map(([k,t])=>`<button class="${k===wk?'on':''}" data-ui="mw" data-v="${k}" aria-pressed="${k===wk}">${t}</button>`).join('')}</div><p class="muted">Repas du ${fdate(wk)} au ${fdate(dayPlus(wk,6))}</p>${hasMeals(prev)?`<button class="ghost" data-act="mealCopy" data-v="${wk}">Reprendre la semaine précédente</button>`:''}`}
 function fitProgress(){const l=D.life,t=TODAY(),now=weekOf(t),w=[...l.weights].sort((a,b)=>a.d.localeCompare(b.d)),cur=w.at(-1)?.kg??l.start,names=progAt(now).map(p=>p.day+' · '+p.name),c=l.cfg||{};

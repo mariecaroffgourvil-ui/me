@@ -3,7 +3,13 @@ const recipe=id=>RECIPES.find(r=>r.id===id);
 /* une case garde le nom affiché (l, d) et, si c'est une recette, son identifiant (lr, dr) */
 const slotRecipe=(m,k)=>{const r=recipe(m?.[k+'r']);return r&&r.name===m[k]?r:null};
 const portions=()=>N(D.life.portions)||1;
-const slotName=k=>k==='l'?'Midi':'Soir';
+/* créneaux d’une journée : matin, midi, soir, plus un dessert facultatif le midi (ls) et le soir (ds) */
+const MEALS=['m','l','d'],SLOTKEYS=['m','l','ls','d','ds'];
+const slotName=k=>({m:'Matin',l:'Midi',d:'Soir'}[k]||'Dessert');
+const slotTitle=k=>k==='ls'?'dessert du midi':k==='ds'?'dessert du soir':slotName(k).toLowerCase();
+const slotCat=k=>k==='m'?'petit':k.length>1?'dessert':'plat';
+const fits=(r,k)=>r.cat.includes(slotCat(k));
+const slotOf=s=>[+s[0],s.slice(1)];
 function setSlot(wk,i,k,r,text=''){const w=mealWeeks()[wk]??={},m=w[i]??={};m[k]=r?r.name:text;m[k+'r']=r?r.id:'';save('life')}
 const plate=(r,cls='')=>`<span class="rphoto ${cls}" style="--c:${r.color}">${r.photo?`<img src="${E(r.photo)}" alt="" loading="lazy">`:`<b aria-hidden="true">${E(r.name[0])}</b>`}</span>`;
 const macros=r=>kcalOff()?'':`P ${r.p} · G ${r.c} · L ${r.f}`;
@@ -11,9 +17,11 @@ const macros=r=>kcalOff()?'':`P ${r.p} · G ${r.c} · L ${r.f}`;
 /* liste de courses : calculée depuis les repas prévus, plus les coches et retraits de la semaine */
 const ckey=(n,u)=>(n+'|'+u).toLowerCase();
 const courses=wk=>D.life.courses?.[wk]||{done:{},removed:{}};
-function generated(wk){const out=new Map;let meals=0;
-for(const m of Object.values(mealsOf(wk)))for(const k of['l','d']){const r=slotRecipe(m,k);if(!r)continue;meals++;
-for(const[n,q,u,a]of r.ing){const key=ckey(n,u),x=out.get(key)||{key,n,u,a,q:0};x.q+=q*portions();out.set(key,x)}}
+/* quantités : par portion (base 1) ou pour la recette entière quand elle fait plusieurs parts */
+const batches=(r,n)=>r.base?Math.ceil(n/r.base):n;
+function generated(wk){const out=new Map,count=new Map;let meals=0;
+for(const m of Object.values(mealsOf(wk)))for(const k of SLOTKEYS){const r=slotRecipe(m,k);if(!r)continue;meals++;count.set(r,(count.get(r)||0)+1)}
+for(const[r,times]of count){const b=batches(r,times*portions());for(const[n,q,u,a]of r.ing){const key=ckey(n,u),x=out.get(key)||{key,n,u,a,q:0};x.q+=q*b;out.set(key,x)}}
 const c=courses(wk),all=[...out.values()].map(x=>{const q=x.u?R(x.q):Math.ceil(x.q);return{...x,q,done:N(c.done?.[x.key])>=q}});
 return{meals,items:all.filter(x=>!c.removed?.[x.key]),removed:all.filter(x=>c.removed?.[x.key]).length}}
 const qty=(q,u)=>q.toLocaleString('fr-FR')+(u?' '+u:'');
@@ -30,27 +38,27 @@ const rows=[...g.items.map(x=>({a:x.a,n:x.n,q:qty(x.q,x.u),done:x.done,tick:`dat
 ...manual.map((x,i)=>({a:AISLES.includes(x.cat)?x.cat:'Autres',n:x.t,q:x.q||'',done:x.done,tick:`data-tog="life.shop.${i}.done"`,rm:`data-del="life.shop" data-i="${E(x.id)}"`}))];
 const done=rows.filter(x=>x.done).length,tint=['sage','peach','cream'];
 return`<div class="wide">${mealPick(wk)}</div>`
-+`<section class="card wide"><div class="kicker">Semaine du ${fdate(wk)}</div><div class="big">${done} <small class="muted">/ ${rows.length} article${rows.length>1?'s':''}</small></div>${bar(pct(done,rows.length))}<p class="muted">${g.meals?`Générée à partir de ${g.meals} repas.`:'Choisis des recettes dans « Repas » : la liste se remplit toute seule.'}</p></section>`
++`<section class="card wide"><div class="kicker">Semaine du ${fdate(wk)}</div><div class="big">${done} <small class="muted">/ ${rows.length} article${rows.length>1?'s':''}</small></div>${bar(pct(done,rows.length))}<p class="muted">${g.meals?`Générée à partir de ${g.meals} recette${g.meals>1?'s':''} prévue${g.meals>1?'s':''}.`:'Choisis des recettes dans « Repas » : la liste se remplit toute seule.'}</p></section>`
 +`<form class="wide additem" data-course><input name="t" id="co-t" placeholder="Ajouter un article" aria-label="Article" required><input name="q" id="co-q" placeholder="Qté" aria-label="Quantité"><select name="cat" id="co-c" aria-label="Rayon">${AISLES.map(a=>`<option ${a==='Autres'?'selected':''}>${a}</option>`).join('')}</select><button class="go">Ajouter</button></form>`
 +AISLES.map((a,n)=>{const l=rows.filter(x=>x.a===a);return l.length?`<section class="wide aisle ${tint[n%3]}"><h3>${a}<span>${l.length}</span></h3>${l.map(x=>`<div class="citem ${x.done?'on':''}"><button class="ctick" ${x.tick} aria-pressed="${!!x.done}"><i></i><span>${E(x.n)}</span><b>${E(x.q)}</b></button><button class="x" ${x.rm} aria-label="Retirer ${E(x.n)}">✕</button></div>`).join('')}</section>`:''}).join('')
 +(g.removed?`<div class="wide center"><button class="ghost" data-act="courseBack" data-w="${wk}">Rétablir ${g.removed} article${g.removed>1?'s':''} retiré${g.removed>1?'s':''}</button></div>`:'')}
 
 /* ——— repas ——— */
 function fitMeals(){if(ui.rc)return ui.rc.view?recipeCard(recipe(ui.rc.view)):recipePick();
-const t=TODAY(),wk=mealWk(),cur=wk===weekOf(t),w=mealsOf(wk);let n=0;for(const m of Object.values(w))n+=!!m?.l+!!m?.d;const arts=shopTodo(wk).length;
-const slot=(i,k)=>{const m=w[i]||{},r=slotRecipe(m,k),v=m[k],id=i+k;
-if(!v)return`<button class="mslot empty" data-act="rcOpen" data-s="${id}"><span><small>${slotName(k)}</small>+ Choisir une recette</span></button>`;
-return`<div class="mslot"><button class="mmain" data-ui="ed" data-v="meal${id}" aria-expanded="${ui.ed==='meal'+id}">${r?plate(r,'sm'):''}<span><small>${slotName(k)}</small>${E(v)}</span>${r?`<em>${r.time} min</em>`:''}</button>${ui.ed==='meal'+id?`<div class="mactions">${r?`<button data-act="rcView" data-id="${r.id}">Voir la fiche</button>`:''}<button data-act="rcOpen" data-s="${id}">Changer</button><button data-act="slotRm" data-s="${id}">Retirer</button></div>`:''}</div>`};
+const t=TODAY(),wk=mealWk(),cur=wk===weekOf(t),w=mealsOf(wk);let n=0;for(const m of Object.values(w))n+=!!m?.m+!!m?.l+!!m?.d;const arts=shopTodo(wk).length;
+const slot=(i,k)=>{const m=w[i]||{},r=slotRecipe(m,k),v=m[k],id=i+k,ds=k.length>1?' dess':'';
+if(!v)return ds?`<button class="mslot empty dess" data-act="rcOpen" data-s="${id}" aria-label="Ajouter un ${slotTitle(k)}"><span>+ Dessert</span></button>`:`<button class="mslot empty" data-act="rcOpen" data-s="${id}"><span><small>${slotName(k)}</small>+ Choisir une recette</span></button>`;
+return`<div class="mslot${ds}"><button class="mmain" data-ui="ed" data-v="meal${id}" aria-expanded="${ui.ed==='meal'+id}">${r?plate(r,'sm'):''}<span><small>${slotName(k)}</small>${E(v)}</span>${r?`<em>${r.time} min</em>`:''}</button>${ui.ed==='meal'+id?`<div class="mactions">${r?`<button data-act="rcView" data-id="${r.id}">Voir la fiche</button>`:''}<button data-act="rcOpen" data-s="${id}">Changer</button><button data-act="slotRm" data-s="${id}">Retirer</button></div>`:''}</div>`};
 return`<div class="wide">${mealPick(wk)}</div>`
-+`<section class="card wide"><div class="kicker">Repas prévus</div><div class="big">${n} <small class="muted">/ 14</small></div>${bar(pct(n,14))}<button class="go full-btn" data-act="rcOpen">Choisir des recettes</button><button class="ghost full-btn" data-act="seeCourses">Voir la liste de courses${arts?` (${arts})`:''}</button></section>`
-+`<div class="wide days">${FULLDAYS.map((d,i)=>`<section class="mday ${cur&&i===dow(t)?'now':''}"><h3>${d} ${+dayPlus(wk,i).slice(8)}</h3>${slot(i,'l')}${slot(i,'d')}</section>`).join('')}</div>`
++`<section class="card wide"><div class="kicker">Repas prévus</div><div class="big">${n} <small class="muted">/ 21</small></div>${bar(pct(n,21))}<button class="go full-btn" data-act="rcOpen">Choisir des recettes</button><button class="ghost full-btn" data-act="seeCourses">Voir la liste de courses${arts?` (${arts})`:''}</button></section>`
++`<div class="wide days">${FULLDAYS.map((d,i)=>`<section class="mday ${cur&&i===dow(t)?'now':''}"><h3>${d} ${+dayPlus(wk,i).slice(8)}</h3>${SLOTKEYS.map(k=>slot(i,k)).join('')}</section>`).join('')}</div>`
 +'<div class="wide center"><button class="ghost" data-act="ckOpen">Modifier mes goûts</button></div>'
 +(D.life.ideas.length?listCard('Idées de repas','life.ideas','Une idée de repas'):'')}
 function recipePick(){const s=ui.rc.slot,sel=ui.rc.sel,f=ui.rc.tag||'Toutes',q=(ui.rc.q||'').toLowerCase();
-const tags=['Toutes','Rapide',...new Set(RECIPES.flatMap(r=>r.tags))],mine=suited(),hid=RECIPES.length-mine.length;
+const pool=s?RECIPES.filter(r=>fits(r,slotOf(s)[1])):RECIPES,tags=['Toutes','Rapide',...new Set(pool.flatMap(r=>r.tags))],mine=suited().filter(r=>pool.includes(r)),hid=pool.length-mine.length;
 const list=mine.filter(r=>f==='Toutes'||(f==='Rapide'?r.time<=20:r.tags.includes(f)));
 const text=r=>[r.name,...r.ing.map(x=>x[0])].join(' ').toLowerCase();
-return`<div class="wide"><button class="ghost" data-act="rcClose">‹ Repas de la semaine</button><h2>${s?`${FULLDAYS[+s[0]]} · ${slotName(s[1]).toLowerCase()}`:'Mes recettes'}</h2><p class="muted">${s?'Touche une recette pour la placer.':'Sélectionne celles que tu veux cuisiner.'}</p>
+return`<div class="wide"><button class="ghost" data-act="rcClose">‹ Repas de la semaine</button><h2>${s?`${FULLDAYS[+s[0]]} · ${slotTitle(slotOf(s)[1])}`:'Mes recettes'}</h2><p class="muted">${s?'Touche une recette pour la placer.':'Sélectionne celles que tu veux cuisiner.'}</p>
 ${hid?`<p class="muted">${hid} recette${hid>1?'s':''} masquée${hid>1?'s':''} par tes critères.</p>`:''}<button class="ghost" data-act="ckOpen">Modifier mes goûts</button>
 <input type="search" class="rsearch" id="rc-q" data-rq value="${E(ui.rc.q||'')}" placeholder="Chercher une recette ou un ingrédient" aria-label="Chercher">
 <div class="swipe">${tags.map(x=>`<button class="chip ${x===f?'on':''}" data-act="rcTag" data-v="${E(x)}">${E(x)}</button>`).join('')}</div></div>`
@@ -59,10 +67,10 @@ ${hid?`<p class="muted">${hid} recette${hid>1?'s':''} masquée${hid>1?'s':''} pa
 :`<div class="wide center"><button class="go full-btn" data-act="rcAdd" ${sel.length?'':'disabled'}>${sel.length?`Ajouter ${sel.length} recette${sel.length>1?'s':''} à ma semaine`:'Sélectionne des recettes'}</button></div>`)
 +(list.length?'':'<p class="wide muted center">Aucune recette ne correspond pour l’instant.</p>')
 +`<p class="wide muted center">D’autres recettes arrivent.</p>`}
-function recipeCard(r){if(!r){ui.rc.view='';return recipePick()}const n=portions(),on=ui.rc.sel.includes(r.id);
-return`<div class="wide"><button class="ghost" data-act="rcBack">‹ Retour</button>${plate(r,'big2')}<h2>${E(r.name)}</h2><p class="muted">${r.time} min de préparation</p>
-${kcalOff()?'':`<div class="macros">${[[r.kcal,'kcal'],[r.p+' g','Protéines'],[r.c+' g','Glucides'],[r.f+' g','Lipides']].map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div><p class="muted">Par portion, à titre indicatif.</p>`}${suits(r)?'':'<p class="why">Cette recette ne correspond pas à tes critères.</p>'}${portionsRow()}</div>`
-+card('Ingrédients',r.ing.map(([t,q,u])=>`<div class="li"><span class="grow">${E(t)}</span><b>${qty(R(q*n),u)}</b></div>`).join(''),'wide')
+function recipeCard(r){if(!r){ui.rc.view='';return recipePick()}const n=batches(r,portions()),on=ui.rc.sel.includes(r.id);
+return`<div class="wide"><button class="ghost" data-act="rcBack">‹ Retour</button>${plate(r,'big2')}<h2>${E(r.name)}</h2><p class="muted">${r.time} min${r.rest?` + ${r.rest}`:''}</p>
+${kcalOff()?'':`<div class="macros">${[[r.kcal,'kcal'],[r.p+' g','Protéines'],[r.c+' g','Glucides'],[r.f+' g','Lipides']].map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div><p class="muted">Par portion, à titre indicatif.</p>`}${suits(r)?'':'<p class="why">Cette recette ne correspond pas à tes critères.</p>'}${portionsRow()}${r.note?`<p class="why">${E(r.note)}</p>`:''}</div>`
++card(r.base?`Ingrédients · ${r.base*n} parts`:'Ingrédients',r.ing.map(([t,q,u])=>`<div class="li"><span class="grow">${E(t)}</span><b>${qty(R(q*n),u)}</b></div>`).join(''),'wide')
 +card('Préparation',`<ol class="steps">${r.steps.map(x=>`<li>${E(x)}</li>`).join('')}</ol>`,'wide')
 +`<div class="wide center"><button class="go full-btn" data-act="rcUse" data-id="${r.id}">${ui.rc.slot?'Placer ce repas':on?'Sélectionnée ✓':'Sélectionner'}</button></div>`}
 const top0=()=>setTimeout(()=>scrollTo(0,0));
@@ -72,21 +80,23 @@ ACT.rcClose=()=>{ui.rc=null;top0()};
 ACT.rcView=d=>{ui.rc??={...rc0(),direct:true};ui.rc.view=d.id;ui.ed='';top0()};
 ACT.rcBack=()=>{if(ui.rc.direct)ui.rc=null;else ui.rc.view='';top0()};
 ACT.rcTag=d=>{ui.rc.tag=d.v};
-ACT.rcPick=d=>{const s=ui.rc.slot;if(s){setSlot(mealWk(),+s[0],s[1],recipe(d.id));ui.rc=null;toast('Repas ajouté ✓');top0();return}
+ACT.rcPick=d=>{const s=ui.rc.slot;if(s){setSlot(mealWk(),...slotOf(s),recipe(d.id));ui.rc=null;toast('Repas ajouté ✓');top0();return}
 const i=ui.rc.sel.indexOf(d.id);if(i<0)ui.rc.sel.push(d.id);else ui.rc.sel.splice(i,1)};
 ACT.rcUse=d=>{if(ui.rc.slot){ACT.rcPick(d);return}if(ui.rc.direct){ui.rc=null;top0();return}if(!ui.rc.sel.includes(d.id))ui.rc.sel.push(d.id);ui.rc.view='';top0()};
 /* remplit les cases vides, à partir d'aujourd'hui pour la semaine en cours */
-ACT.rcAdd=()=>{const wk=mealWk(),w=mealsOf(wk),from=wk===weekOf(TODAY())?dow(TODAY()):0,free=[];
-for(let i=from;i<7;i++)for(const k of['l','d'])if(!w[i]?.[k])free.push([i,k]);
-const todo=ui.rc.sel.slice(0,free.length),left=ui.rc.sel.length-todo.length;todo.forEach((id,n)=>setSlot(wk,free[n][0],free[n][1],recipe(id)));
+ACT.rcAdd=()=>{const wk=mealWk(),w=mealsOf(wk),from=wk===weekOf(TODAY())?dow(TODAY()):0,taken=new Set;let left=0;
+/* petit-déj → matins, plats → midis et soirs, desserts → cases dessert */
+for(const id of ui.rc.sel){const r=recipe(id),keys=r.cat[0]==='petit'?['m']:r.cat[0]==='dessert'?['ls','ds']:['l','d'];let put=false;
+for(let i=from;i<7&&!put;i++)for(const k of keys)if(!put&&!w[i]?.[k]&&!taken.has(i+k)){taken.add(i+k);setSlot(wk,i,k,r);put=true}
+if(!put)left++}
 ui.rc=null;toast(left?`Semaine pleine : ${left} non placée${left>1?'s':''}`:'Ajouté à ta semaine ✓');top0()};
-ACT.slotRm=d=>{setSlot(mealWk(),+d.s[0],d.s[1],null);ui.ed=''};
+ACT.slotRm=d=>{setSlot(mealWk(),...slotOf(d.s),null);ui.ed=''};
 ACT.seeCourses=()=>{ui.filter.fit='Courses';top0()};
 /* ne remplit que les cases vides */
-ACT.mealCopy=d=>{const src=mealsOf(dayPlus(d.v,-7)),dst=mealWeeks()[d.v]??={};for(const[i,m]of Object.entries(src)){const x=dst[i]??={};for(const k of['l','d'])if(!x[k]&&m[k]){x[k]=m[k];x[k+'r']=m[k+'r']||''}}save('life');toast('Repas repris ✓')};
+ACT.mealCopy=d=>{const src=mealsOf(dayPlus(d.v,-7)),dst=mealWeeks()[d.v]??={};for(const[i,m]of Object.entries(src)){const x=dst[i]??={};for(const k of SLOTKEYS)if(!x[k]&&m[k]){x[k]=m[k];x[k+'r']=m[k+'r']||''}}save('life');toast('Repas repris ✓')};
 document.addEventListener('input',e=>{if(e.target.dataset?.rq===undefined||!ui.rc)return;const q=ui.rc.q=e.target.value;for(const c of document.querySelectorAll('.rcard'))c.hidden=!c.dataset.text.includes(q.toLowerCase())});
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.course===undefined&&f.dataset.free===undefined)return;e.preventDefault();const o=Object.fromEntries(new FormData(f)),t=o.t.trim();if(!t)return;document.activeElement?.blur();
-if(f.dataset.free!==undefined){const s=ui.rc?.slot;if(!s)return;setSlot(mealWk(),+s[0],s[1],null,t);ui.rc=null;top0()}else{D.life.shop.push({id:uid(),t,q:o.q.trim(),cat:o.cat,done:false});save('life')}render()});
+if(f.dataset.free!==undefined){const s=ui.rc?.slot;if(!s)return;setSlot(mealWk(),...slotOf(s),null,t);ui.rc=null;top0()}else{D.life.shop.push({id:uid(),t,q:o.q.trim(),cat:o.cat,done:false});save('life')}render()});
 
 /* ——— séances ——— */
 const SPORTS=[['renfo','Renforcement','charges'],['course','Course','loisir'],['marche','Marche / rando','besoins'],['velo','Vélo','epargne'],['natation','Natation','charges'],['cardio','Cardio','loisir'],['yoga','Yoga','besoins'],['pilates','Pilates','epargne'],['mobilite','Mobilité','besoins'],['danse','Danse','loisir'],['boxe','Boxe','charges'],['raquette','Raquettes','epargne'],['collectif','Sport collectif','charges'],['escalade','Escalade','loisir']];

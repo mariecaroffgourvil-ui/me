@@ -55,7 +55,7 @@ function prepView(){const wk=prepWeek(),mw=mealWk(),mp=`life.mealWeeks.${mw}`,la
 return`<div class="wide row between"><button class="ghost" data-act="prepClose">‹ Accueil</button><h2>Ma semaine du ${fdate(wk)}</h2></div>`
 +card('Le bilan de la semaine du '+fdate(last),`<div class="row between"><span>Routines tenues</span><b>${pct(a,b)} %</b></div>${bar(pct(a,b))}<div class="row between"><span>Séances de sport</span><b>${sessionsIn(last)} / ${n}</b></div>`,'wide')
 +(!shown('fitness')?'':card('Mes séances',D.life.program.map((p,i)=>p.off?'':`<div class="li"><span class="grow">${E(p.name)}</span>${sel(`life.program.${i}.day`,DAYFULL,'Jour de '+p.name)}</div>`).join('')||empty('Aucune séance au programme.'),'wide')
-+card('Mes menus',mealPick(mw)+DAYFULL.map((d,i)=>`<div class="prepday"><b>${d}</b>${inp(`${mp}.${i}.l`,'text',d+' midi','','Déjeuner')}${inp(`${mp}.${i}.d`,'text',d+' soir','','Dîner')}</div>`).join('')+'<button class="ghost full-btn" data-act="seeShop">Voir ma liste de courses</button>','wide'))
++card('Mes menus',mealPick(mw)+DAYFULL.map((d,i)=>`<div class="prepday"><b>${d}</b>${inp(`${mp}.${i}.m`,'text',d+' matin','','Petit-déjeuner')}${inp(`${mp}.${i}.l`,'text',d+' midi','','Déjeuner')}${inp(`${mp}.${i}.d`,'text',d+' soir','','Dîner')}</div>`).join('')+'<button class="ghost full-btn" data-act="seeShop">Voir ma liste de courses</button>','wide'))
 +card('Mes priorités',tasks.map(x=>`<div class="li"><span class="grow">${E(x.t)}</span>${del('journal.tasks',x.id)}</div>`).join('')+'<form class="row" data-prep><input name="t" id="prep-t" class="grow" placeholder="Une chose à faire cette semaine-là" required><button class="go">Ajouter</button></form>','wide')
 +(+TODAY().slice(8)>=25&&!D.budget.months[next]?card('Fin de mois',`<p>Le budget de ${mName(next)} n’est pas encore prêt.</p><button class="ghost" data-act="prepBudget">Le préparer</button>`,'wide'):'')
 +'<div class="wide center"><button class="go full-btn" data-act="prepDone">Ma semaine est prête</button></div>'}
@@ -76,10 +76,10 @@ const progTitle=p=>p?p.name:'Repos';
 function hRoutineCard(){const day=viewDay(),[a,b]=spanCount(day),open=ui.hopen==='r';
 return`<section class="hcard hc-rout wide"><button class="hrhead" data-ui="hopen" data-v="${open?'':'r'}" aria-expanded="${open}"><span class="row between"><b>${day<TODAY()?'Ma routine du '+fdate(day,{weekday:'long',day:'numeric'}):'Ma routine'}</b><strong>${a}/${b}</strong></span>${bar(pct(a,b))}</button>${open?`<div class="hbody">${routine(true)}</div>`:''}</section>`}
 function hTiles(){const t=TODAY(),wk=weekOf(t),i=(dt(t).getDay()+6)%7,fit=shown('fitness');if(!fit)return'';
-const l=litres(t),g=T('water')||2,n=sessionGoal(),d=sessionsIn(wk),p=progAt(wk).find(x=>dayOf(x,wk)===DAYFULL[i]),m=mealsOf(wk)[i]||{},eve=new Date().getHours()>=14,v=eve?m.d:m.l;
+const l=litres(t),g=T('water')||2,n=sessionGoal(),d=sessionsIn(wk),p=progAt(wk).find(x=>dayOf(x,wk)===DAYFULL[i]),m=mealsOf(wk)[i]||{},hr=new Date().getHours(),k=hr<10?'m':hr<14?'l':'d',v=m[k];
 return`<div class="htiles wide"><button class="htile water" data-act="drink" data-k="v" data-v="1"><span class="hnum">${litre(l)}</span><span class="hlab">Eau · + 1 verre</span>${bar(pct(l,g))}</button>
 <div class="htile sport"><button class="hmain" data-act="addSport" aria-label="Noter une séance"><span class="hlab">Séance du jour</span><span class="hbig2">${E(progTitle(p))}</span></button><button class="hmore" data-act="seeSport">Voir plus</button>${bar(pct(d,n))}<span class="hnum">${d}/${n}</span></div>
-<button class="htile hmeal" data-act="seeMeals"><span class="hlab">${eve?'Ce soir':'Ce midi'}</span><span class="hname">${E(v||'À prévoir')}</span></button></div>`}
+<button class="htile hmeal" data-act="seeMeals"><span class="hlab">${{m:'Ce matin',l:'Ce midi',d:'Ce soir'}[k]}</span><span class="hname">${E(v||'À prévoir')}</span></button></div>`}
 ACT.seeSport=()=>{ui.hzSkip=true;ui.filter.fit='Séances';location.hash='fitness'};
 function hRdv(){const day=ui.day||TODAY(),today=day===TODAY(),list=byTime(day),h=new Date().toTimeString().slice(0,5),open=ui.rdv==='1';
 const next=today?list.find(e=>!e.time||e.time>=h):list[0];

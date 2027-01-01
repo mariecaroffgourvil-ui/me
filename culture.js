@@ -117,17 +117,38 @@ const readMap=()=>{const c=mlCfg(),out={};for(const[m,e]of Object.entries(c.hist
 const markRead=(key,more={})=>{const c=mlCfg();(c.read??={})[key]={read:TODAY(),...readMap()[key],...more};save('work')};
 const lessonsAll=()=>THEMES.flatMap(([th])=>LEVELS.map(([lv])=>({key:th+'|'+lv,th,lv,x:LESSONS[th+'|'+lv]?.[0]})).filter(l=>l.x));
 const lessonOf=key=>lessonsAll().find(l=>l.key===key);
-function learnList(){const read=readMap(),mine=mlCfg().topics,q=ui.search?.lesson||'',th=ui.filter.glesson||'',lv=ui.filter.lvl||'';
-const all=lessonsAll().filter(l=>!lv||l.lv===lv).sort((a,b)=>mine.includes(b.th)-mine.includes(a.th));
+/* une icône à deux tons par thème */
+const THEME_ICONS={
+ART_CULTURE:'<path d="M12 2C6.500 2 2 6.300 2 11.800S6.500 22 12 22c1.500 0 2.300-1 2.300-2.100 0-1.500-1.100-1.700-1.100-2.900 0-1 .800-1.800 1.900-1.800H18c2.400 0 4-1.700 4-4.200C22 5.900 17.500 2 12 2z" opacity=".35"/><circle cx="7" cy="12" r="2" opacity="1"/><circle cx="9.5" cy="7" r="2" opacity="1"/><circle cx="15" cy="6.8" r="2" opacity="1"/><circle cx="17.5" cy="11" r="2" opacity="1"/>',
+HISTOIRE:'<path d="M12 2 21 7.5V9H3V7.5z" opacity=".35"/><rect x="4.5" y="10.5" width="3" height="8" rx="1" opacity="1"/><rect x="10.5" y="10.5" width="3" height="8" rx="1" opacity="1"/><rect x="16.5" y="10.5" width="3" height="8" rx="1" opacity="1"/><rect x="3" y="19.5" width="18" height="2.5" rx="1" opacity="1"/>',
+SCIENCES_NATURE:'<path d="M9.5 3h5v6l5 8.6c1 1.8-.3 4.4-2.4 4.4H6.9c-2.100 0-3.400-2.600-2.400-4.4l5-8.600z" opacity=".35"/><path d="M7.3 15h9.4l1.700 3c.600 1.100-.100 2-1.200 2H6.800c-1.100 0-1.800-.900-1.200-2z"/><rect x="8" y="2" width="8" height="2.5" rx="1.2" opacity="1"/>',
+PSYCHOLOGIE:'<circle cx="12" cy="12" r="10" opacity="0.35"/><path d="M12 18s-6-3.600-6-8a3.200 3.200 0 0 1 6-1.600 3.200 3.200 0 0 1 6 1.600c0 4.400-6 8-6 8z"/>',
+PHILOSOPHIE:'<circle cx="12" cy="10" r="8" opacity="0.35"/><path d="M12 4.500c.600 3.300 2.200 4.900 5.500 5.500-3.300.600-4.900 2.200-5.500 5.500-.600-3.300-2.200-4.900-5.500-5.500 3.300-.600 4.900-2.200 5.500-5.500z"/><rect x="8.5" y="19.5" width="7" height="2.5" rx="1.2" opacity="1"/>',
+GEOGRAPHIE:'<circle cx="12" cy="12" r="10" opacity="0.35"/><path d="M16.800 7.200 14 14l-6.800 2.800L10 10z"/>',
+ECONOMIE_FINANCE:'<rect x="3" y="13" width="4.5" height="8" rx="1.5" opacity="0.35"/><rect x="9.75" y="8" width="4.5" height="13" rx="1.5" opacity="0.65"/><rect x="16.5" y="3" width="4.5" height="18" rx="1.5" opacity="1"/>',
+TECH_INNOVATION:'<rect x="3" y="3" width="18" height="18" rx="5" opacity="0.35"/><path d="M13.500 5.500 7.500 13.200h4L10.500 18.500l6-7.700h-4z"/>',
+SOCIETE_ACTU:'<circle cx="17" cy="8.5" r="3" opacity="0.35"/><path d="M14 14c4-1.200 8 1.500 8 5 0 .600-.400 1-1 1h-5z" opacity=".35"/><circle cx="9" cy="7.5" r="4" opacity="1"/><path d="M2 19.500c0-4 3.100-6.500 7-6.500s7 2.500 7 6.500c0 .800-.700 1.500-1.500 1.500h-11c-.800 0-1.500-.700-1.500-1.500z"/>',
+CINEMA_LITTERATURE:'<rect x="3" y="3" width="18" height="18" rx="5" opacity="0.35"/><path d="M9 7.800c0-.900 1-1.500 1.800-1l6.200 4.200c.700.500.700 1.500 0 2l-6.200 4.200c-.800.500-1.800-.100-1.800-1z"/>',
+MUSIQUE:'<rect x="3" y="10" width="3" height="8" rx="1.5" opacity="0.35"/><rect x="8" y="4" width="3" height="17" rx="1.5" opacity="1"/><rect x="13" y="7" width="3" height="11" rx="1.5" opacity="0.65"/><rect x="18" y="11" width="3" height="6" rx="1.5" opacity="0.35"/>',
+GASTRONOMIE:'<circle cx="7" cy="9.5" r="4.5" opacity="0.35"/><circle cx="17" cy="9.5" r="4.5" opacity="0.35"/><circle cx="12" cy="7.5" r="5.5" opacity="0.35"/><path d="M6.5 12h11v6h-11z"/><rect x="6.5" y="19.5" width="11" height="2.5" rx="1" opacity="1"/>',
+MODE_LIFESTYLE:'<circle cx="12" cy="12" r="10" opacity="0.35"/><path d="M17.500 6.500c.500 7-3 11-9.500 11l-1.500 1.500-1-1L7 16.500c-.500-6.500 3.500-10.500 10.500-10z"/>',
+BUSINESS:'<path d="M9 3.500h6c.800 0 1.500.700 1.500 1.500v3h-2.500V6h-4v2H7.500V5c0-.800.700-1.500 1.500-1.500z" opacity=".35"/><rect x="2" y="7.5" width="20" height="13.5" rx="4" opacity="0.65"/><rect x="9" y="11.5" width="6" height="3.5" rx="1.5" opacity="1"/>',
+LANGUES:'<path d="M11 9h8.500A2.500 2.500 0 0 1 22 11.500v6a2.500 2.500 0 0 1-2.500 2.500H19v2.500L15.500 20H11a2.500 2.500 0 0 1-2.500-2.500v-6A2.500 2.500 0 0 1 11 9z" opacity=".35"/><path d="M4.500 2h9A2.500 2.500 0 0 1 16 4.500v6a2.500 2.500 0 0 1-2.500 2.500H9l-4 3.500V13h-.500A2.500 2.500 0 0 1 2 10.500v-6A2.500 2.500 0 0 1 4.500 2z"/>'};
+const themeIcon=k=>`<span class="ticon"><svg viewBox="0 0 24 24" aria-hidden="true">${THEME_ICONS[k]||''}</svg></span>`;
+/* une carte par thème ; à l’intérieur, ses leçons du niveau débutant au niveau confirmé */
+function learnList(){const read=readMap(),mine=mlCfg().topics,all=lessonsAll();
+if(ui.theme){const list=all.filter(l=>l.th===ui.theme);return`<button class="backlink wide" data-act="themeBack">‹ Tous les thèmes</button><h2 class="wide sect">${themeName(ui.theme)}</h2>`
++`<div class="wide vstack">${list.map(l=>{const r=read[l.key];return`<button class="lcard" data-act="lessonOpen" data-v="${l.key}"><small>${levelName(l.lv)}</small><b>${E(l.x.title)}</b><small>${r?'✓ Lu'+(r.quiz?' · quiz fait':''):'5 min · quiz'}</small></button>`}).join('')}</div>`}
 const due=Object.entries(read).filter(([k,r])=>r.quiz&&QUIZ[k]&&r.quiz<=dayPlus(TODAY(),-30)&&lessonOf(k)).sort((a,b)=>a[1].quiz.localeCompare(b[1].quiz))[0];
-const hay=l=>plain(l.x.title+' '+themeName(l.th)),ok=l=>matches(hay(l),[l.th],q,th);
+const themes=THEMES.map(([t])=>t).filter(t=>all.some(l=>l.th===t)).sort((a,b)=>mine.includes(b)-mine.includes(a));
 return(due?`<section class="replay wide"><small>À rejouer</small><h2>${E(lessonOf(due[0]).x.title)}</h2><p>3 questions, pour voir ce qu’il t’en reste un mois après.</p><button data-act="quizStart" data-v="${due[0]}">Rejouer le quiz</button></section>`:'')
-+`<h2 class="wide sect">Pour toi</h2><div class="wide finder"><input type="search" class="full" id="search-lesson" data-search="lesson" value="${E(q)}" placeholder="Rechercher un sujet" aria-label="Rechercher un sujet">${gchips('glesson',THEMES.filter(([t])=>lessonsAll().some(l=>l.th===t)).map(([t])=>[t,SHORT[t]]))}<div class="gchips">${[['','Tous niveaux'],...LEVELS.map(l=>[l[0],l[1]])].map(([v,t])=>`<button class="chip ${lv===v?'on':''}" data-filter="lvl" data-v="${v}">${t}</button>`).join('')}</div></div>`
-+`<div class="wide vstack">${all.map(l=>{const r=read[l.key];return`<button class="lcard" data-act="lessonOpen" data-v="${l.key}" data-hay="${E(hay(l))}" data-genres="${l.th}" ${ok(l)?'':'hidden'}><small>${themeName(l.th)} · ${levelName(l.lv)}</small><b>${E(l.x.title)}</b><small>${r?'✓ Lu'+(r.quiz?' · quiz fait':''):'5 min · quiz'}</small></button>`}).join('')}</div><p class="muted wide" id="nores" ${all.some(ok)?'hidden':''}>Aucun résultat.</p>`}
++`<h2 class="wide sect">Thèmes</h2><div class="wide tgrid">${themes.map(t=>{const l=all.filter(x=>x.th===t),n=l.filter(x=>read[x.key]).length;return`<button class="lcard tcard" data-act="themeOpen" data-v="${t}">${themeIcon(t)}<b>${SHORT[t]}</b><small>${l.length} contenu${l.length>1?'s':''}${n?' · '+n+' lu'+(n>1?'s':''):''}</small></button>`}).join('')}</div>`}
+ACT.themeOpen=d=>{ui.theme=d.v;top0()};
+ACT.themeBack=()=>{ui.theme=null;top0()};
 /* une leçon : un paragraphe par écran, sous le titre de sa partie */
 const lessonPages=l=>{let h=l.x.title;return l.x[5].split('\n').filter(Boolean).reduce((out,s)=>{if(s.startsWith('## '))h=s.slice(3);else out.push({h,p:s});return out},[])};
 function lessonView(l){const P=lessonPages(l),i=Math.min(ui.page||0,P.length-1),last=i===P.length-1;if(last&&!readMap()[l.key])markRead(l.key);
-return`<button class="backlink wide" data-act="lessonBack">‹ Tous les sujets</button>`
+return`<button class="backlink wide" data-act="lessonBack">‹ ${themeName(l.th)}</button>`
 +`<section class="card wide reading" aria-live="polite"><span class="flab">${i+1} sur ${P.length}</span>${bar(pct(i+1,P.length))}<h2>${E(P[i].h)}</h2><div class="lesson"><p>${E(P[i].p)}</p></div></section>`
 +`<div class="wide vstack">${!last?'<button class="go" data-act="lessonPage" data-v="1">Suivant</button>':QUIZ[l.key]?`<button class="go" data-act="quizStart" data-v="${l.key}">Faire le quiz</button>`:'<button class="go" data-act="lessonBack">Terminer</button>'}${i?'<button class="backlink prev" data-act="lessonPage" data-v="-1">‹ Précédent</button>':''}</div>`}
 const shuffle3=()=>{const a=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -137,7 +158,7 @@ if(z.i>=Q.length)return back+`<section class="card wide center"><h2>Quiz termin�
 const[q,opts,why]=Q[z.i],done=z.pick!=null;
 return back+`<section class="card wide quiz"><span class="flab">Question ${z.i+1} sur ${Q.length}</span>${bar(pct(z.i+1,Q.length))}<h2>${E(q)}</h2>${z.order.map(k=>`<button class="qopt ${done&&k===0?'good':done&&k===z.pick?'picked':''}" data-act="quizPick" data-v="${k}" ${done?'disabled':''}>${done&&k===0?'✓  ':''}${E(opts[k])}</button>`).join('')}${done?`<div class="why2"><b>${z.pick===0?'Bien vu !':'La bonne réponse est en vert.'}</b><p>${E(why)}</p></div>`:''}</section>`
 +(done?`<button class="go full-btn wide" data-act="quizNext">${z.i+1<Q.length?'Question suivante':'Voir le résultat'}</button>`:'')}
-ACT.lessonOpen=d=>{ui.lesson=d.v;ui.page=0;top0()};
+ACT.lessonOpen=d=>{ui.lesson=d.v;ui.theme=d.v.split('|')[0];ui.page=0;top0()};
 ACT.lessonPage=d=>{ui.page=Math.max(0,(ui.page||0)+ +d.v);top0()};
 ACT.lessonBack=()=>{ui.lesson=null;top0()};
 ACT.quizStart=d=>{ui.quiz={key:d.v,i:0,pick:null,score:0,order:shuffle3()};top0()};

@@ -1165,3 +1165,14 @@ html:root body .onb .ckgrid :is(input.full,select){width:100%;min-width:0;margin
 html:root body .film .poster.tint{color:#1c1e12;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-weight:600}
 html:root body .film .poster.tint span{color:#1c1e12}
 #story .st-posters .noimg.tint,.nlposters .noimg.tint{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:8px;color:#1c1e12;text-align:center}
+
+/* repas : petit-déjeuner et desserts */
+.mslot.dess{margin-left:18px}
+html:root body button.mslot.empty.dess{width:auto;min-height:36px;padding:4px 14px;font-weight:400}
+.prepday input:first-of-type{grid-column:1/-1}
+/* apprendre : les thèmes en cartes, deux par ligne */
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html:root body .tcard{align-items:flex-start;gap:8px;border-radius:18px;overflow-wrap:anywhere}
+.ticon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:16px;background:#d8ec76;color:#3d4420}
+.ticon svg{width:26px;height:26px;fill:currentColor;stroke:none}
+html[data-frame=dark] .ticon{background:#3d4420;color:#d8ec76}
