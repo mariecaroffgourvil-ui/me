@@ -72,7 +72,7 @@ ACT.more=()=>{ui.more=!ui.more;ui.quick=false};
 ACT.close=()=>{ui.more=ui.quick=false};
 const later=()=>{if(down)pending=true;else setTimeout(render)};
 addEventListener('pointerdown',()=>down=true,true);addEventListener('pointerup',()=>setTimeout(()=>{down=false;if(pending){pending=false;render()}},30),true);addEventListener('pointercancel',()=>down=false,true);
-function go(){const h=location.hash.slice(1);tab=PAGES[h]&&(!D.journal||shown(h))?h:'dashboard';ui.more=ui.quick=false;ui.danger='';ui.filter.fin='';TW.reset();render();scrollTo(0,0)}
+function go(){const h=location.hash.slice(1);tab=PAGES[h]&&(!D.journal||shown(h))?h:'dashboard';ui.more=ui.quick=false;ui.danger='';ui.filter.fin='';ui.rc=null;TW.reset();render();scrollTo(0,0)}
 document.addEventListener('click',e=>{if(ui.more&&e.target.closest('#sheet a,#tabbar a')){ui.more=false;render()}});
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)ui.open[e.target.open?'add':'delete'](k)},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.b&&(t.tagName==='TEXTAREA'||t.type==='text'))set(t.dataset.b,t.value)});

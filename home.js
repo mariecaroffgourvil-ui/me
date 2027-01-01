@@ -36,9 +36,6 @@ const dayPlus=(d,n)=>{const x=dt(d);x.setDate(x.getDate()+n);return iso(x)};
 const byTime=d=>events().filter(e=>e.d===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 function todayCard(){const t=TODAY(),next=byTime(dayPlus(t,1));
 return card('Aujourd’hui',evList(byTime(t),false)+`<h3>Demain</h3>${next.slice(0,3).map(e=>`<div class="li mini"><span class="muted">${e.time||'Journée'}</span><span class="grow">${evColor(e)?calDot(evColor(e)):''}${E(e.t)}</span></div>`).join('')||empty('Rien de prévu.')}${next.length>3?`<p class="muted">+ ${next.length-3} autre(s)</p>`:''}<details data-k="avenir"><summary>Événements à venir</summary>${evList(upcoming(null,15),true)}</details>${gcal.cache()?'':'<p><button class="ghost" data-act="gcal">Connecter Google Agenda</button></p>'}`,'wide')}
-function mealCard(){const i=(dt(TODAY()).getDay()+6)%7,todo=D.life.shop.map((x,k)=>[x,k]).filter(([x])=>!x.done);
-const m=mealsOf(weekOf(TODAY()))[i]||{},meal=(l,v)=>`<button class="mealtile ${v?'':'todo'}" data-act="seeMeals"><span>${l}</span><b>${E(v||'À prévoir')}</b>${v?'':'<i aria-hidden="true">+</i>'}</button>`;
-return card('Repas du jour',`<div class="meals">${meal('Midi',m.l)}${meal('Soir',m.d)}</div><button class="shopline" data-act="seeMeals"><span>Courses</span><span>${todo.length?todo.length+' article'+(todo.length>1?'s':'')+' · '+E(todo.slice(0,3).map(([x])=>x.t).join(', ')):'Liste vide'} ›</span></button>`,'wide')}
 /* prochains prélèvements : abonnements (jour du mois) et mensualités */
 const onDay=(k,day)=>k+'-'+String(Math.min(N(day),monthDays(k).length)).padStart(2,'0');
 function payments(t=TODAY(),end=weekDays(weekOf(t))[6]){const out=[],m=t.slice(0,7);
@@ -58,12 +55,12 @@ function prepView(){const wk=prepWeek(),mw=mealWk(),mp=`life.mealWeeks.${mw}`,la
 return`<div class="wide row between"><button class="ghost" data-act="prepClose">‹ Accueil</button><h2>Ma semaine du ${fdate(wk)}</h2></div>`
 +card('Le bilan de la semaine du '+fdate(last),`<div class="row between"><span>Routines tenues</span><b>${pct(a,b)} %</b></div>${bar(pct(a,b))}<div class="row between"><span>Séances de sport</span><b>${sessionsIn(last)} / ${n}</b></div>`,'wide')
 +(!shown('fitness')?'':card('Mes séances',D.life.program.map((p,i)=>p.off?'':`<div class="li"><span class="grow">${E(p.name)}</span>${sel(`life.program.${i}.day`,DAYFULL,'Jour de '+p.name)}</div>`).join('')||empty('Aucune séance au programme.'),'wide')
-+card('Mes menus',mealPick(mw)+DAYFULL.map((d,i)=>`<div class="prepday"><b>${d}</b>${inp(`${mp}.${i}.l`,'text',d+' midi','','Déjeuner')}${inp(`${mp}.${i}.d`,'text',d+' soir','','Dîner')}</div>`).join('')+'<h3>Courses</h3>'+D.life.shop.map((x,k)=>x.done?'':`<div class="li">${chk(`life.shop.${k}.done`,x.t)}<span class="grow">${E(x.t)}</span>${del('life.shop',x.id)}</div>`).join('')+addForm('life.shop',[['t','Article']]),'wide'))
++card('Mes menus',mealPick(mw)+DAYFULL.map((d,i)=>`<div class="prepday"><b>${d}</b>${inp(`${mp}.${i}.l`,'text',d+' midi','','Déjeuner')}${inp(`${mp}.${i}.d`,'text',d+' soir','','Dîner')}</div>`).join('')+'<button class="ghost full-btn" data-act="seeShop">Voir ma liste de courses</button>','wide'))
 +card('Mes priorités',tasks.map(x=>`<div class="li"><span class="grow">${E(x.t)}</span>${del('journal.tasks',x.id)}</div>`).join('')+'<form class="row" data-prep><input name="t" id="prep-t" class="grow" placeholder="Une chose à faire cette semaine-là" required><button class="go">Ajouter</button></form>','wide')
 +(+TODAY().slice(8)>=25&&!D.budget.months[next]?card('Fin de mois',`<p>Le budget de ${mName(next)} n’est pas encore prêt.</p><button class="ghost" data-act="prepBudget">Le préparer</button>`,'wide'):'')
 +'<div class="wide center"><button class="go full-btn" data-act="prepDone">Ma semaine est prête</button></div>'}
 const prepCard=()=>{const d=dow(TODAY()),due=(d===6||d===0)&&D.journal.prep!==prepWeek();return due?card('Préparer ma semaine','<p class="muted">Bilan, séances, menus et priorités : cinq minutes.</p><button class="go full-btn" data-act="prep">Commencer</button>','wide'):''};
-ACT.prep=()=>{ui.prep=true;ui.mw=null;setTimeout(()=>scrollTo(0,0))};
+ACT.prep=()=>{ui.prep=true;ui.rc=null;ui.mw=null;setTimeout(()=>scrollTo(0,0))};
 ACT.prepClose=()=>{ui.prep=false;setTimeout(()=>scrollTo(0,0))};
 ACT.prepDone=()=>{ui.prep=false;set('journal.prep',prepWeek());toast('Belle semaine ✓');setTimeout(()=>scrollTo(0,0))};
 ACT.prepBudget=()=>{ui.prep=false;location.hash='finance';setTimeout(()=>{ui.filter.fin='Mois';ui.mopen=false;render()})};
@@ -79,7 +76,7 @@ const progTitle=p=>p?p.name:'Repos';
 function hRoutineCard(){const day=viewDay(),[a,b]=spanCount(day),open=ui.hopen==='r';
 return`<section class="hcard hc-rout wide"><button class="hrhead" data-ui="hopen" data-v="${open?'':'r'}" aria-expanded="${open}"><span class="row between"><b>${day<TODAY()?'Ma routine du '+fdate(day,{weekday:'long',day:'numeric'}):'Ma routine'}</b><strong>${a}/${b}</strong></span>${bar(pct(a,b))}</button>${open?`<div class="hbody">${routine(true)}</div>`:''}</section>`}
 function hTiles(){const t=TODAY(),wk=weekOf(t),i=(dt(t).getDay()+6)%7,fit=shown('fitness');if(!fit)return'';
-const l=litres(t),g=T('water')||2,n=sessionGoal(),d=sessionsIn(wk),p=progAt(wk).find(x=>x.day===DAYFULL[i]),m=mealsOf(wk)[i]||{},eve=new Date().getHours()>=14,v=eve?m.d:m.l;
+const l=litres(t),g=T('water')||2,n=sessionGoal(),d=sessionsIn(wk),p=progAt(wk).find(x=>dayOf(x,wk)===DAYFULL[i]),m=mealsOf(wk)[i]||{},eve=new Date().getHours()>=14,v=eve?m.d:m.l;
 return`<div class="htiles wide"><button class="htile water" data-act="drink" data-k="v" data-v="1"><span class="hnum">${litre(l)}</span><span class="hlab">Eau · + 1 verre</span>${bar(pct(l,g))}</button>
 <div class="htile sport"><button class="hmain" data-act="addSport" aria-label="Noter une séance"><span class="hlab">Séance du jour</span><span class="hbig2">${E(progTitle(p))}</span></button><button class="hmore" data-act="seeSport">Voir plus</button>${bar(pct(d,n))}<span class="hnum">${d}/${n}</span></div>
 <button class="htile hmeal" data-act="seeMeals"><span class="hlab">${eve?'Ce soir':'Ce midi'}</span><span class="hname">${E(v||'À prévoir')}</span></button></div>`}
@@ -89,10 +86,10 @@ const next=today?list.find(e=>!e.time||e.time>=h):list[0];
 const row=(e,dim)=>`<div class="rdv ${dim?'dim':''}" ${evColor(e)?`style="border-left:5px solid ${evColor(e)}"`:''}><span class="grow"><b>${E(e.t)}</b><small>${E(e.place||e.type||(e.g?'Google Agenda':'Événement'))}</small></span><strong>${E(e.time||'Journée')}</strong></div>`;
 const none=t=>`<div class="rdv"><span class="grow"><b>${t}</b></span></div>`;
 const tom=today?byTime(dayPlus(day,1)):[];
-const body=open?(list.map(e=>row(e)).join('')||none('Rien de prévu'))+(today?`<div class="rlab">Demain</div>`+(tom.map(e=>row(e,true)).join('')||none('Rien de prévu')):''):next?row(next):none(list.length?'Plus rien à venir':'Rien de prévu');
+const body=open?(list.map(e=>row(e)).join('')||none('Rien de prévu'))+(today?`<div class="rlab">Demain</div>`+(tom.map(e=>row(e,true)).join('')||none('Rien de prévu')):''):next?row(next):today&&tom.length?'<div class="rlab">Demain</div>'+row(tom[0]):none(list.length?'Plus rien à venir':'Rien de prévu');
 return`<section class="hcard hc-rdv wide"><div class="rlab">${today?'Rendez-vous':'Rendez-vous du '+fdate(day,{weekday:'long',day:'numeric',month:'long'})}</div>${body}<div class="rfoot">${gcal.cache()?'':'<button class="rmore ghosty" data-act="gcal">Connecter Google Agenda</button>'}<button class="rmore" data-ui="rdv" data-v="${open?'':'1'}" aria-expanded="${open}">${open?'Voir moins':'Voir plus'}</button></div></section>`}
-function hBottom(){const k=TODAY().slice(0,7),s=spendState(k),fin=shown('finance'),fit=shown('fitness'),todo=D.life.shop.filter(x=>!x.done).length;if(!fin&&!fit)return'';
-return`<div class="hpair wide">${fin?`<button class="htile money" data-act="seeMoney"><span class="hlab">${!s.budget?'Dépensé':s.rest<0?'Au-dessus du prévu':'Reste à dépenser'}</span><span class="hbig3 ${s.budget&&s.rest<0?'spover':''}">${Math.round(Math.abs(s.budget?s.rest:s.spent)).toLocaleString('fr-FR')} €</span><span class="hlab">en ${mName(k,{month:'long'})}</span></button>`:''}${fit?`<button class="htile shop" data-act="seeMeals"><span class="hname">Ma liste<br>de course</span>${todo?`<span class="hlab">${todo} article${todo>1?'s':''}</span>`:''}</button>`:''}</div>`}
+function hBottom(){const k=TODAY().slice(0,7),s=spendState(k),fin=shown('finance'),fit=shown('fitness'),todo=fit?shopTodo().length:0;if(!fin&&!fit)return'';
+return`<div class="hpair wide">${fin?`<button class="htile money" data-act="seeMoney"><span class="hlab">${!s.budget?'Dépensé':s.rest<0?'Au-dessus du prévu':'Reste à dépenser'}</span><span class="hbig3 ${s.budget&&s.rest<0?'spover':''}">${Math.round(Math.abs(s.budget?s.rest:s.spent)).toLocaleString('fr-FR')} €</span><span class="hlab">en ${mName(k,{month:'long'})}</span></button>`:''}${fit?`<button class="htile shop" data-act="seeShop"><span class="hname">Ma liste<br>de course</span>${todo?`<span class="hlab">${todo} article${todo>1?'s':''}</span>`:''}</button>`:''}</div>`}
 ACT.seeMoney=()=>{location.hash='finance'};
 document.addEventListener('click',e=>{if(e.target.closest('.hc-rdv')&&!e.target.closest('button')){ui.rdv=ui.rdv==='1'?'':'1';render()}});
 function home(){if(ui.prep)return prepView();return`<div class="col">${prepCard()}${D.journal.ob?.paused?card('','<div class="row between"><span>Ton onboarding n’est pas terminé.</span><button class="go" data-act="redo">Reprendre</button></div>','wide'):''}${weekStrip()}${shown('beauty')?hRoutineCard():''}${hTiles()}${rcHomeCard()}</div><div class="col">${hRdv()}${hBottom()}<button class="ghost full-btn" data-act="prep">Préparer ma semaine</button></div>`}
@@ -105,7 +102,8 @@ const mark=(field,d,id)=>{((D.habits[field]??={})[d]??={})[id]=1;save('habits')}
 ACT.skip=d=>{const h=D.habits.list.find(x=>x.id===d.id);mark('skip',skipKey(h,TODAY()),h.id);toast(h.f==='m'?'Passée pour ce mois-ci':h.f==='w'&&(h.auto||!h.days?.length)?'Passée pour cette semaine':'Passée pour aujourd’hui')};
 ACT.postpone=d=>{mark('later',dayPlus(TODAY(),1),d.id);toast('Reportée à demain')};
 ACT.unskip=d=>{const h=D.habits.list.find(x=>x.id===d.id);delete D.habits.skip?.[skipKey(h,TODAY())]?.[h.id];delete D.habits.later?.[dayPlus(TODAY(),1)]?.[h.id];save('habits');toast('Routine remise dans ta liste')};
-ACT.seeMeals=()=>{ui.mw=weekOf(TODAY());ui.hzSkip=true;ui.filter.fit='Repas';location.hash='fitness'};
+ACT.seeShop=()=>{ui.mw=null;ui.rc=null;ui.hzSkip=true;ui.filter.fit='Courses';location.hash='fitness'};
+ACT.seeMeals=()=>{ui.rc=null;ui.mw=weekOf(TODAY());ui.hzSkip=true;ui.filter.fit='Repas';location.hash='fitness'};
 ACT.hday=d=>{const k=`habits.done.${d.d}.${d.id}`;set(k,!get(k))};
 ACT.rec=d=>{const i=D.habits.list.findIndex(x=>x.id===d.id),h={...D.habits.list[i]},v=+d.v;
 if(d.k==='f'){h.f=d.v;if(d.v==='d')h.slot=h.slot||'day';if(d.v==='w')h.n=h.days?.length||1;if(d.v==='m')h.wk=h.wk||1}
