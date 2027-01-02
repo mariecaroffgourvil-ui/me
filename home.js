@@ -16,7 +16,9 @@ function routine(flat){const day=viewDay(),past=day<TODAY(),edit=!past&&ui.edit=
 const habit=h=>{const flex=h.f==='w'&&(h.auto||!h.days?.length),extra=h.f==='m'?'<small>Mois</small>':h.f==='w'&&flex?`<small>${weekCount(h,weekOf(day))}/${h.n}</small>`:'';const ok=habitDone(h,day),p=pill(h.id,h.t,ok,extra);if(ok||past)return p;
 return`<div class="taskrow">${p}<button class="skip" data-act="skip" data-id="${h.id}" aria-label="Passer ${E(h.t)}">Passer</button>${h.f==='d'?'':`<button class="skip" data-act="postpone" data-id="${h.id}" aria-label="Reporter ${E(h.t)} à demain">Demain</button>`}</div>`};
 const task=x=>`<div class="taskrow">${pill(x.id,x.t+(!past&&x.key<SPANS[x.span].key()&&!x.done?' · reportée':''),x.done,'<small>Tâche</small>','task')}${del('journal.tasks',x.id)}</div>`;
-const all=[...list.map(x=>({g:x.f!=='d'&&!x.ob?3:x.slot==='am'?0:x.slot==='pm'?2:1,done:habitDone(x,day),html:habit(x)})),...tasks.map(x=>({g:x.span==='j'?1:3,done:x.done,html:task(x)}))];
+const all=[...list.map(x=>({g:x.f!=='d'&&!x.ob?3:x.slot==='am'?0:x.slot==='pm'?2:1,done:habitDone(x,day),html:habit(x)})),...tasks.map(x=>({task:true,g:x.span==='j'?1:3,done:x.done,html:task(x)}))];
+/* accueil : la semaine et le mois sont mélangés aux choses du jour */
+if(flat){all.forEach(x=>{if(x.g===3)x.g=1});all.sort((a,b)=>!!b.task-!!a.task)}
 const open=all.filter(x=>!x.done),fait=all.filter(x=>x.done),box=a=>`<div class="pills-grid one">${a.map(x=>x.html).join('')}</div>`;
 /* le moment de la journée est ouvert, les autres se déplient */
 const now={am:0,day:1,pm:2}[slotNow()],cur=open.some(x=>x.g===now)?now:open[0]?.g;
