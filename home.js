@@ -80,20 +80,18 @@ return`<div class="htiles wide"><button class="htile water" data-act="drink" dat
 <div class="htile sport"><button class="hmain" data-act="addSport" aria-label="Noter une séance"><span class="hlab">Séance du jour</span><span class="hbig2">${E(progTitle(p))}</span>${p?.dur?`<span class="hdur">${p.dur} min</span>`:''}</button><button class="hmore" data-act="seeSport">Voir plus</button></div>
 <button class="htile hmeal" data-act="${r?'homeRecipe':'seeMeals'}" ${r?`data-id="${r.id}"`:''}><span class="hlab">${{m:'Ce matin',l:'Ce midi',d:'Ce soir'}[k]}</span><span class="hname">${E(v||'À prévoir')}</span>${r?'<span class="hlink">Voir la recette →</span>':''}</button></div>`}
 ACT.homeRecipe=d=>{ui.mw=weekOf(TODAY());ui.hzSkip=true;ui.filter.fit='Repas';addEventListener('hashchange',()=>{ui.rc={...rc0(),direct:true,view:d.id};render();top0()},{once:true});location.hash='food'};
-/* « Pour toi » : une seule idée à la fois. Quiz à rejouer, sinon livre ou série en cours, envie de sortie, leçon à lire. */
-function forYou(){if(!shown('culture'))return null;const read=readMap();
+/* « Apprendre » : le quiz à rejouer, sinon la leçon du jour. La lecture ou la série en cours tient sur une petite ligne. */
+function forYou(){const read=readMap();
 const due=Object.entries(read).filter(([k,r])=>r.quiz&&QUIZ[k]&&r.quiz<=dayPlus(TODAY(),-30)&&lessonOf(k)).sort((a,b)=>a[1].quiz.localeCompare(b[1].quiz))[0];
 if(due){const x=lessonOf(due[0]);return{k:'quiz',id:due[0],th:x.th,tag:'à rejouer',t:x.x.title.split(' : ')[0],sub:'3 questions, un mois après ta lecture',btn:'Rejouer le quiz'}}
-const book=D.work.books.find(b=>b.status==='En cours');if(book)return{k:'book',th:'CINEMA_LITTERATURE',tag:'ta lecture',t:book.t,sub:book.author||'En cours',btn:'Ouvrir mes livres'};
-const serie=myItems('serie').find(x=>x.st==='now');if(serie)return{k:'serie',th:'CINEMA_LITTERATURE',tag:'ta série',t:serie.t,sub:'En cours',btn:'Ouvrir mes séries'};
-const wish=(D.work.wishes||[]).filter(w=>!w.d||w.d>=TODAY()).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'))[0];
-if(wish)return{k:'wish',th:'ART_CULTURE',tag:'ton envie de sortie',t:wish.t,sub:wish.type+(wish.d?' · '+fdate(wish.d):''),btn:'Voir mes envies'};
-const mine=mlCfg().topics||[],all=lessonsAll().filter(l=>!read[l.key]),pool=all.filter(l=>mine.includes(l.th)),l=(pool.length?pool:all)[dt(TODAY()).getDate()%((pool.length||all.length)||1)];
-return l?{k:'lesson',id:l.key,th:l.th,tag:'à lire aujourd’hui',t:l.x.title,sub:SHORT[l.th]+' · 5 min · quiz',btn:'Lire'}:null}
-function hForYou(){const x=forYou();if(!x)return'';
-return`<section class="hcard hfor wide"><div class="hfrow"><span class="hficon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor">${THEME_ICONS[x.th]||''}</svg></span><span class="hftxt"><small>Pour toi · ${x.tag}</small><b>${E(x.t)}</b><small>${E(x.sub)}</small></span></div><button class="hfgo" data-act="forGo" data-k="${x.k}" data-v="${E(x.id||'')}">${x.btn}</button></section>`}
+const mine=mlCfg().topics||[],all=lessonsAll().filter(l=>!read[l.key]),pool=all.filter(l=>mine.includes(l.th)),list=pool.length?pool:all,l=list[dt(TODAY()).getDate()%(list.length||1)];
+return l?{k:'lesson',id:l.key,th:l.th,tag:'leçon du jour',t:l.x.title,sub:SHORT[l.th]+' · 5 min · quiz',btn:'Lire'}:null}
+function nowLine(){const book=D.work.books.find(b=>b.status==='En cours');if(book)return{k:'book',tag:'Ta lecture',t:book.t};
+const serie=myItems('serie').find(x=>x.st==='now');return serie?{k:'serie',tag:'Ta série',t:serie.t}:null}
+function hForYou(){if(!shown('culture'))return'';const x=forYou(),n=nowLine();if(!x&&!n)return'';
+return`<section class="hcard hfor wide">${x?`<div class="hfrow"><span class="hficon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor">${THEME_ICONS[x.th]||''}</svg></span><span class="hftxt"><small>Apprendre · ${x.tag}</small><b>${E(x.t)}</b><small>${E(x.sub)}</small></span></div><button class="hfgo" data-act="forGo" data-k="${x.k}" data-v="${E(x.id||'')}">${x.btn}</button>`:''}${n?`<button class="hfline ${x?'':'alone'}" data-act="forGo" data-k="${n.k}"><span>${n.tag}</span><b>${E(n.t)}</b><i aria-hidden="true">›</i></button>`:''}</section>`}
 ACT.forGo=d=>{const k=d.k;ui.quiz=null;ui.lesson=null;ui.book=null;ui.pick=null;
-ui.filter.cul={quiz:'Learning',lesson:'Learning',book:'Livres',serie:'Séries',wish:'Sorties'}[k];
+ui.filter.cul={quiz:'Learning',lesson:'Learning',book:'Livres',serie:'Séries'}[k];
 if(k==='quiz')ACT.quizStart(d);if(k==='lesson')ACT.lessonOpen(d);if(k==='book')ui.filter.bk='mine';if(k==='serie')ui.filter.ser='mine';
 location.hash='culture';top0()};
 /* un paiement n'apparaît que s'il arrive dans les 3 jours */

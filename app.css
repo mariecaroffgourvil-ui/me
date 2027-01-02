@@ -1430,3 +1430,8 @@ html:root body .htile.water .hlab{font-weight:400}
 html:root body .htile.money .hbig3{font-size:36px}
 html:root body .quicksheet .qhead h2,html:root body .quicksheet .qback{font-size:22px;font-weight:700}
 html:root body .quicksheet .qwater b{font-weight:700}
+
+/* ligne « en cours » sous Apprendre */
+html:root body button.hfline{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;border-top:1px solid #e2e2d9;border-radius:0;box-shadow:none;padding:12px 0 0;min-height:0;font-size:12px;color:#1c1e12;text-align:left}
+html:root body button.hfline.alone{border-top:0;padding-top:0}
+.hfline span{color:#66685a;flex:none}.hfline b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.hfline i{font-style:normal;font-size:16px;color:#66685a}
