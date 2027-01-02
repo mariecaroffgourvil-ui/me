@@ -1435,3 +1435,23 @@ html:root body .quicksheet .qwater b{font-weight:700}
 html:root body button.hfline{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;border-top:1px solid #e2e2d9;border-radius:0;box-shadow:none;padding:12px 0 0;min-height:0;font-size:12px;color:#1c1e12;text-align:left}
 html:root body button.hfline.alone{border-top:0;padding-top:0}
 .hfline span{color:#66685a;flex:none}.hfline b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.hfline i{font-style:normal;font-size:16px;color:#66685a}
+
+/* cartes : ombre à 8 % à la place du contour (maquette) */
+html:root:not([data-theme=dark]) body .hcard,
+html:root:not([data-theme=dark]) body .htile,
+html:root:not([data-theme=dark]) body .card,
+html:root:not([data-theme=dark]) body .sp-row,
+html:root:not([data-theme=dark]) body .sp-stats>div,
+html:root:not([data-theme=dark]) body .sp-card,
+html:root:not([data-theme=dark]) body .stile,
+html:root:not([data-theme=dark]) body .stat,
+html:root:not([data-theme=dark]) body .tile,
+html:root:not([data-theme=dark]) body .bud,
+html:root:not([data-theme=dark]) body .pcard,
+html:root:not([data-theme=dark]) body .rcitem,
+html:root:not([data-theme=dark]) body .figs,
+html:root:not([data-theme=dark]) body .ccard,
+html:root:not([data-theme=dark]) body .lcard,
+html:root:not([data-theme=dark]) body .tcard,
+html:root:not([data-theme=dark]) body .qtile{border-color:transparent!important;box-shadow:0 2px 12px rgba(28,30,18,.08)!important}
+html:root:not([data-theme=dark]) body :is(.goalrow){border-color:transparent!important;box-shadow:0 2px 12px rgba(28,30,18,.08)}
