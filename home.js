@@ -74,8 +74,20 @@ return`<section class="hblock h-${id} wide"><button class="hhead" data-ui="hopen
 function hRoutine(){const day=viewDay(),[a,b]=spanCount(day);return`<section class="hblock h-r wide"><div class="hhead row between"><span class="heye">${day<TODAY()?'Mes habitudes du '+fdate(day,{weekday:'long',day:'numeric'}):'Mes habitudes du jour'}</span><b>${a}/${b}</b></div><div class="hbody">${routine(true)}</div></section>`}
 /* accueil : les cartes de la maquette */
 const progTitle=p=>p?p.name:'Repos';
-function hRoutineCard(){const day=viewDay(),[a,b]=spanCount(day),open=ui.hopen==='r';
-return`<section class="hcard hc-rout wide"><button class="hrhead" data-ui="hopen" data-v="${open?'':'r'}" aria-expanded="${open}"><span class="row between"><b>${day<TODAY()?'Ma routine du '+fdate(day,{weekday:'long',day:'numeric'}):'Ma routine'}</b><strong>${a}/${b}</strong></span>${bar(pct(a,b))}</button>${open?`<div class="hbody">${routine(true)}</div>`:''}</section>`}
+/* « Aujourd’hui » : jour, semaine et mois mélangés, à cocher sur place */
+const TD_MAX=6;
+function hRoutineCard(){const day=viewDay(),past=day<TODAY(),[a,b]=spanCount(day);
+const when={am:'Matin',day:'Dans la journée',pm:'Soir'},ORD={am:0,day:1,pm:2};
+const habits=listFor(day).map(h=>{const flex=h.f==='w'&&(h.auto||!h.days?.length);return{id:h.id,t:h.t,act:'habit',done:habitDone(h,day),tag:h.f==='m'?'Mois':flex?`${weekCount(h,weekOf(day))}/${h.n}`:when[h.slot||'day'],o:h.f==='d'||h.ob||!(flex||h.f==='m')?ORD[h.slot||'day']:h.f==='w'?3:4,h}});
+const tasks=tasksOn(day).map(x=>({id:x.id,t:x.t+(!past&&x.key<SPANS[x.span].key()&&!x.done?' · reportée':''),act:'task',done:x.done,tag:x.span==='j'?'Tâche':x.span==='s'?'Semaine':'Mois'}));
+const open=[...tasks,...habits.sort((x,y)=>x.o-y.o)].filter(x=>!x.done),done=[...tasks,...habits].filter(x=>x.done),all=!!ui.tdall;
+const row=x=>{const more=!past&&!x.done,on=ui.tdm===x.id;
+return`<div class="tdrow ${x.done?'done':''}"><button class="tdmain" data-act="${x.act}" data-id="${x.id}" aria-pressed="${!!x.done}"><i class="tdbox" aria-hidden="true">${x.done?'✓':''}</i><span class="tdt">${E(x.t)}</span><small>${x.tag}</small></button>${more?`<button class="tdmore" data-ui="tdm" data-v="${on?'':x.id}" aria-expanded="${on}" aria-label="Options pour ${E(x.t)}">⋯</button>`:''}</div>`+(more&&on?`<div class="tdacts">${x.act==='task'?del('journal.tasks',x.id):`<button class="skip" data-act="skip" data-id="${x.id}">Passer</button>${x.h.f==='d'?'':`<button class="skip" data-act="postpone" data-id="${x.id}">Demain</button>`}`}</div>`:'')};
+const list=all?[...open,...done]:open.slice(0,TD_MAX),hidden=open.length+done.length-list.length;
+return`<section class="hcard hc-rout wide"><div class="row between tdhead"><b>${past?'Le '+fdate(day,{weekday:'long',day:'numeric'}):'Aujourd’hui'}</b><span>${a} sur ${b}</span></div>${bar(pct(a,b))}
+${list.map(row).join('')||`<p class="muted">${b?'Tout est fait ✓':past?'Rien de prévu ce jour-là.':'Rien pour aujourd’hui. Touche + pour ajouter.'}</p>`}
+${hidden||all?`<button class="tdall" data-ui="tdall" data-v="${all?'':'1'}" aria-expanded="${all}">${all?'Réduire la liste':`Voir tout (${hidden} de plus)`}</button>`:''}
+${all?'<button class="tdall" data-act="goPage" data-v="beauty">Gérer mes routines ›</button>':''}${past?'<button class="go full-btn" data-act="backToday">Revenir à aujourd’hui</button>':''}</section>`}
 function hTiles(){const t=TODAY(),wk=weekOf(t),i=(dt(t).getDay()+6)%7,fit=shown('fitness');if(!fit)return'';
 const l=litres(t),g=T('water')||2,p=progAt(wk).find(x=>dayOf(x,wk)===DAYFULL[i]),m=mealsOf(wk)[i]||{},hr=new Date().getHours(),k=hr<10?'m':hr<14?'l':'d',v=m[k],r=slotRecipe(m,k);
 return`<div class="htiles wide"><button class="htile water" data-act="drink" data-k="v" data-v="1"><span class="hnum">${litre(l)}</span><span class="hlab">Eau · + 1 verre</span>${bar(pct(l,g))}</button>
@@ -107,6 +119,8 @@ const row=(e,dim)=>`<div class="rdv ${dim?'dim':''}" ${evColor(e)?`style="border
 const none=t=>`<div class="rdv"><span class="grow"><b>${t}</b></span></div>`;
 const tom=today?byTime(dayPlus(day,1)):[];
 const body=open?(list.map(e=>row(e)).join('')||none('Rien de prévu'))+(today?`<div class="rlab">Demain</div>`+(tom.map(e=>row(e,true)).join('')||none('Rien de prévu')):''):next?row(next):today&&tom.length?'<div class="rlab">Demain</div>'+row(tom[0]):none(list.length?'Plus rien à venir':'Rien de prévu');
+/* rien à montrer : une seule ligne, la carte se déplie au toucher */
+if(!open&&!list.length&&!tom.length)return`<section class="hcard hc-rdv wide lite"><span class="rlab">Rendez-vous</span><span class="rnone">Rien de prévu</span><button class="radd" data-act="addEvent">+ Ajouter</button></section>`;
 return`<section class="hcard hc-rdv wide"><div class="rlab">${today?'Rendez-vous':'Rendez-vous du '+fdate(day,{weekday:'long',day:'numeric',month:'long'})}</div>${body}<div class="rfoot">${gcal.cache()?'':'<button class="rmore ghosty" data-act="gcal">Connecter Google Agenda</button>'}<button class="rmore" data-ui="rdv" data-v="${open?'':'1'}" aria-expanded="${open}">${open?'Voir moins':'Voir plus'}</button></div></section>`}
 function hBottom(){const k=TODAY().slice(0,7),s=spendState(k),fin=shown('finance'),fit=shown('fitness'),todo=fit?shopTodo().length:0;if(!fin&&!fit)return'';
 return`<div class="hpair wide">${fin?`<button class="htile money" data-act="seeMoney"><span class="hlab">${!s.budget?'Dépensé':s.rest<0?'Au-dessus du prévu':'Reste à dépenser'}</span><span class="hbig3 ${s.budget&&s.rest<0?'spover':''}">${Math.round(Math.abs(s.budget?s.rest:s.spent)).toLocaleString('fr-FR')} €</span><span class="hlab">en ${mName(k,{month:'long'})}</span></button>`:''}${fit?`<button class="htile shop" data-act="seeShop"><span class="hname">Ma liste<br>de course</span>${todo?`<span class="hlab">${todo} article${todo>1?'s':''}</span>`:''}</button>`:''}</div>`}
@@ -154,6 +168,7 @@ ACT.qMeals=()=>{ui.quick=false;ACT.seeMeals()};
 const suggestions=()=>FREQ.map(([f])=>`<div class="sug sug-${f}"><p class="muted">Suggestions · un geste pour ajouter</p><div class="opts">${LIB[f].filter(x=>!inHabits(x[0])).map(([name,cat])=>`<button type="button" data-act="libadd" data-v="${E(name)}">+ ${E(name)} <small>${cat}</small></button>`).join('')||'<span class="muted">Tu les as toutes ajoutées.</span>'}</div></div>`).join('');
 document.addEventListener('change',e=>{if(e.target.name==='f'&&e.target.closest('[data-quick=habit]'))ui.hf=e.target.value});
 ACT.quick=()=>{ui.quick=!ui.quick;ui.qk='';ui.qcat='';ui.more=false};
+ACT.addEvent=()=>{ui.quick=true;ui.qk='event';ui.qcat='';ui.more=false};
 let toastTimer;
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),1800)};
 document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.quick;if(!k)return;e.preventDefault();const o=Object.fromEntries(new FormData(f));
@@ -164,3 +179,20 @@ if(k==='event')set('journal.events',[...D.journal.events,{id:uid(),t:o.t,d:o.d,.
 if(k==='sport'){const pr=D.life.program.find(x=>x.id===o.s);if(pr)set(`life.sessions.${weekOf(o.d)}.${pr.id}`,true);set('life.log',[...D.life.log,{id:uid(),d:o.d,s:pr?pr.day+' · '+pr.name:'Autre',ex:'',dur:N(o.dur),feel:o.feel}])}
 if(k==='weight')set('life.weights',[...D.life.weights,{id:uid(),d:o.d,kg:N(o.kg)}]);
 ui.quick=false;document.activeElement?.blur();render();toast('Ajouté ✓')});
+
+/* « Annuler » après un geste : on garde une copie de ce qui change, quelques secondes */
+addEventListener('DOMContentLoaded',()=>{let busy=false,timer,back=null;
+const bar_=document.createElement('div');bar_.id='undo';bar_.hidden=true;bar_.setAttribute('role','status');bar_.innerHTML='<span></span><button type="button">Annuler</button>';document.body.append(bar_);
+const hide=()=>{bar_.hidden=true;back=null};
+bar_.querySelector('button').addEventListener('click',()=>{if(!back)return;for(const[n,v]of back){D[n]=JSON.parse(v);save(n)}hide();render()});
+addEventListener('hashchange',hide);
+const wrap=(name,label)=>{const f=ACT[name];if(!f)return;ACT[name]=d=>{if(busy)return f(d);busy=true;const snap=['habits','journal','life'].filter(n=>D[n]).map(n=>[n,JSON.stringify(D[n])]);
+try{f(d)}finally{busy=false}
+const changed=snap.filter(([n,v])=>JSON.stringify(D[n])!==v);if(!changed.length)return;
+back=changed;bar_.querySelector('span').textContent=label(d);$('toast').classList.remove('show');bar_.hidden=false;clearTimeout(timer);timer=setTimeout(hide,5000)}};
+const tick=(d,w)=>{const x=d.id&&D.journal.tasks.find(t=>t.id===d.id);if(w==='Tâche')return x?.done?'Tâche cochée':'Tâche décochée';const h=D.habits.list.find(h=>h.id===d.id);return h&&habitDone(h,viewDay())?'Habitude cochée':'Habitude mise à jour'};
+wrap('habit',d=>tick(d,'Habitude'));wrap('task',d=>tick(d,'Tâche'));wrap('skip',()=>'Habitude passée');wrap('postpone',()=>'Reportée à demain');
+wrap('drink',d=>+d.v>0?'Eau ajoutée':'Eau retirée');wrap('sip',()=>'Eau ajoutée');wrap('qWater',()=>'+ 1 verre');
+/* les croix « supprimer » passent par data-del */
+document.addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(!x)return;const n=x.dataset.del.split('.')[0];if(!D[n])return;const v=JSON.stringify(D[n]);
+setTimeout(()=>{if(JSON.stringify(D[n])===v)return;back=[[n,v]];bar_.querySelector('span').textContent='Supprimé';bar_.hidden=false;clearTimeout(timer);timer=setTimeout(hide,5000)})},true);});

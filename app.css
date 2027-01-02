@@ -1455,3 +1455,44 @@ html:root:not([data-theme=dark]) body .lcard,
 html:root:not([data-theme=dark]) body .tcard,
 html:root:not([data-theme=dark]) body .qtile{border-color:transparent!important;box-shadow:0 2px 12px rgba(28,30,18,.08)!important}
 html:root:not([data-theme=dark]) body :is(.goalrow){border-color:transparent!important;box-shadow:0 2px 12px rgba(28,30,18,.08)}
+
+/* ===== couleurs et cohérence (janvier 2027) ===== */
+html:root body .swipe.tabs{justify-content:flex-start}
+html:root body .gchips+.vstack{margin-top:14px}
+html:root body .hc-rdv.lite{display:flex;flex-direction:row;align-items:center;text-align:left;gap:8px;padding:8px 10px 8px 16px}
+html:root body .hc-rdv.lite .rlab{width:auto;margin:0;padding:0;font-size:13px}
+html:root body .hc-rdv.lite .rnone{flex:1;margin:0;font-size:13px;color:var(--m)}
+html:root body .hc-rdv.lite .radd{background:none;border:0;box-shadow:none;min-height:40px;padding:0 6px;font-size:13px;font-weight:600;width:auto;color:inherit}
+html:root:not([data-theme=dark]) body .seg{background:#ebebe3}
+html:root:not([data-theme=dark]) body .seg button{background:transparent;color:#66685a;box-shadow:none}
+html:root:not([data-theme=dark]) body .seg button.on{background:#fff;color:#1c1e12;box-shadow:0 1px 6px rgba(28,30,18,.14)}
+html:root:not([data-theme=dark]) body main .swipe:not(.tabs) .chip.on{background:#1c1e12;border-color:#1c1e12;color:#fff}
+html:root:not([data-theme=dark]) body main .swipe:not(.tabs) .chip.on *{color:#fff}
+html:root:not([data-theme=dark]) body .pickme{background:#ece3f3;color:#4b2d63}
+html:root:not([data-theme=dark]) body .htile.water{background:#dfedf3}
+html:root:not([data-theme=dark]) body .htile.water .bar{background:#fff}
+html:root:not([data-theme=dark]) body .htile.water .bar i{background:#2f7391}
+html:root:not([data-theme=dark]) body .htiles .htile.hmeal{background:#f8e5d0;color:#3f2a12}
+html:root:not([data-theme=dark]) body .htiles .htile.hmeal *{color:#3f2a12}
+html:root:not([data-theme=dark]) body .hficon{background:#ece3f3;color:#5d3d73}
+html:root:not([data-theme=dark]) body .hc-rout .bar i{background:#7d9a26}
+html:root:not([data-theme=dark]) body .watercard{background:#dfedf3}
+html:root:not([data-theme=dark]) body .watercard .bar i{background:#2f7391}
+html:root:not([data-theme=dark]) body .htile.shop{background:#e9eed4}
+html:root:not([data-theme=dark]) body .tabbar a[aria-current=page] svg{background:#e4f29e;border-radius:10px;padding:2px 12px;width:44px}
+/* Bilan : un zéro reste discret tant qu’il n’y a rien */
+html:root body .card .big.zero{font-size:28px;color:#8a8c7e;line-height:1.3}
+
+/* carte « Aujourd’hui » et message « Annuler » */
+.tdhead b{font-size:18px}.tdhead span{font-size:13px;font-weight:600;color:var(--m)}
+.tdrow{display:flex;align-items:center;gap:4px}
+html:root body button.tdmain{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px;width:auto;background:none;border:0;border-radius:8px;box-shadow:none;padding:6px 0;text-align:left;color:inherit;font-size:14px;font-weight:500}
+html:root body .tdmain .tdbox{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid #b9bbae;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;font-weight:700}
+html:root body .tdmain .tdt{flex:1;min-width:0}.tdmain small{flex:none;font-size:11px;color:var(--m);font-weight:400}
+html:root body .tdrow.done .tdbox{background:#3d4420;border-color:#3d4420;color:#d8ec76}.tdrow.done .tdt{text-decoration:line-through;color:var(--m)}
+html:root body button.tdmore{flex:none;width:32px;min-height:40px;background:none;border:0;box-shadow:none;padding:0;color:var(--m);font-size:18px}
+.tdacts{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+html:root body button.tdall{background:none;border:0;box-shadow:none;width:100%;min-height:40px;font-size:13px;font-weight:600;color:inherit}
+#undo{position:fixed;z-index:85;left:12px;right:12px;max-width:420px;margin:0 auto;bottom:calc(env(safe-area-inset-bottom) + 84px);display:flex;align-items:center;gap:12px;background:#1c1e12;color:#fff;border-radius:12px;padding:6px 8px 6px 16px;font-size:13px;box-shadow:0 2px 12px rgba(28,30,18,.2)}
+#undo[hidden]{display:none}#undo span{flex:1}
+html:root body #undo button{background:none;border:0;box-shadow:none;color:#d8ec76;font-weight:700;width:auto;min-height:40px;padding:0 10px}
