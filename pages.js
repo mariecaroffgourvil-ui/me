@@ -247,7 +247,7 @@ const bilanTabs=cur=>{const n=rcCount();return`<div class="wide"><div class="swi
 ACT.goPage=d=>{location.hash=d.v};
 const PAGES={
 dashboard:{nav:'Accueil',get title(){return'Bonjour'+(firstName()?' '+firstName():'')},phrase:'',eyebrow:()=>fdate(TODAY(),{weekday:'long',day:'numeric',month:'long'}),view:()=>home()},
-fitness:{nav:'Sport',title:'Sport',phrase:'Ton corps mérite de la patience et du soin.',view(){if(fitNeedSetup())return fitSetup();const f=ui.filter.fit==='Progrès'?'Progrès':'Séances';return`<div class="wide">${chips('fit',['Séances','Progrès'],f).replace('class="row"','class="swipe tabs" data-row="fit"')}</div>`+(f==='Progrès'?fitProgress():fitWeek())}},
+fitness:{nav:'Sport',title:'Sport',phrase:'Ton corps mérite de la patience et du soin.',view(){if(fitNeedSetup())return fitSetup();const f=ui.filter.fit==='Progrès'?'Progrès':'Séances';return f==='Progrès'?`<div class="wide sp-top"><button type="button" data-filter="fit" data-v="Séances">‹ Ma séance</button></div>`+fitProgress():fitWeek()}},
 food:{nav:'Alimentation',title:'Alimentation',phrase:'Manger et boire, à ton rythme.',view(){if(fitNeedSetup())return fitSetup();const meals=D.life.cfg?.meals!==false;let f=ui.filter.fit;if(f!=='Eau'&&f!=='Courses')f=meals?'Repas':'Eau';
 const head=`<div class="wide">${chips('fit',[...(meals?['Repas']:[]),'Eau'],f==='Eau'?'Eau':'Repas').replace('class="row"','class="swipe tabs" data-row="food"')}</div>`;
 if(f==='Eau')return head+fitWater();if(f==='Courses')return head+'<div class="wide"><button class="soft full-btn" data-filter="fit" data-v="Repas">‹ Menu de la semaine</button></div>'+fitCourses();if(ckNeeded())return head+ckView();const body=fitMeals();

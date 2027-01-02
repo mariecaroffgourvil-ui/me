@@ -44,25 +44,53 @@ const opts=p=>`<option value="">${p?'Repos (retirer)':'Repos'}</option>${p&&!spT
 const select=(day,p,label)=>`<select data-spday="${day}" data-pid="${p?.id||''}" data-wk="${wk}" aria-label="${label}">${opts(p)}</select>`;
 return`<div class="sp-plan">${FULLDAYS.map(d=>{const l=list.filter(p=>p.day===d),more=ui.spMore===d;return`<div class="sp-day ${l.length?'on':''}"><b>${d}</b><div>${l.map(p=>select(d,p,'Séance du '+d.toLowerCase())).join('')||select(d,null,'Séance du '+d.toLowerCase())}${l.length&&more?select(d,null,'Autre séance du '+d.toLowerCase()):''}${l.length&&!more?`<button type="button" class="sp-link" data-ui="spMore" data-v="${d}">+ une autre</button>`:''}</div></div>`}).join('')}</div>`}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.spday===undefined||t.value==='keep')return;ui.spMore='';spSetDay(t.dataset.wk,t.dataset.spday,t.dataset.pid,t.value);t.blur();later()});
-ACT.spView=d=>{ui.spv=d.v;ui.spMore=''};
-ACT.spPlan=()=>{ui.spv='plan';ui.filter.fit='Séances';setTimeout(()=>scrollTo(0,0))};
+ACT.spView=d=>{ui.spv=d.v;ui.spMore='';ui.spDay='';setTimeout(()=>scrollTo(0,0))};
+ACT.spPlan=()=>{ui.spv='today';ui.filter.fit='Séances';ui.spAll=false;ui.spAdd2=false;ui.spDay=FULLDAYS[dow(TODAY())];setTimeout(()=>document.querySelector('.sp-choose')?.scrollIntoView({block:'start'}),60)};
 
 /* ——— onglet Séances ——— */
-const spFind=p=>p?.tpl?spTpl(p.tpl):null;
-function fitWeek(){syncSports();const l=D.life,t=TODAY(),wk=weekOf(t),view=ui.spv||'today',list=[...spWeekList(wk)].sort((a,b)=>FULLDAYS.indexOf(dayOf(a,wk))-FULLDAYS.indexOf(dayOf(b,wk))),ok=p=>!!l.sessions[wk]?.[p.id];
-const seg=`<div class="wide seg sp-seg">${[['today','Aujourd’hui'],['plan','Ma semaine'],['lib','Mes séances']].map(([v,n])=>`<button class="${view===v?'on':''}" data-act="spView" data-v="${v}" aria-pressed="${view===v}">${n}</button>`).join('')}</div>`;
-if(view==='plan')return seg+`<div class="wide"><p class="muted">Choisis tes séances jour par jour. Elles reviennent chaque semaine, tu les changes quand tu veux.</p>${spPlanner(wk)}</div>`;
-if(view==='lib'){const f=ui.spf||'Tout',built=SP_BUILT.filter(t=>f==='Tout'||t.place===f);
-return seg+`<div class="wide sp-list"><button type="button" class="sp-btn" data-sp="new">+ Créer ma séance</button><h3>Les miennes</h3>${spMine().map(x=>spRow('detail',E(x.name),spMeta(x),'›',`data-id="${x.id}"`)).join('')||'<p class="muted">Tes séances enregistrées apparaîtront ici.</p>'}<h3>Proposées par ME</h3><div class="sp-chips">${['Tout','Salle','Maison','Course','Mobilité'].map(v=>`<button class="sp-chip ${f===v?'on':''}" data-ui="spf" data-v="${v}">${v}</button>`).join('')}</div>${built.map(x=>spRow('detail',x.name,spMeta(x),'›',`data-id="${x.id}"`)).join('')}</div>`}
+/* une séance du programme sans modèle retrouve ses exercices par son nom */
+const SP_ALIAS={'Bas du corps':'b-bas'};
+const spFind=p=>!p?null:p.tpl?spTpl(p.tpl):spMine().find(t=>t.name===p.name)||SP_BUILT.find(t=>t.name===p.name)||spTpl(SP_ALIAS[p.name])||null;
+/* ce qui est coché aujourd'hui, avant de terminer la séance */
+const spMarks=pid=>{const c=D.life.spCheck;return c&&c.d===TODAY()&&c.pid===pid?c:{d:TODAY(),pid,done:{},v:{}}};
+const spVal=(m,x)=>{const last=spLast(x.n),l=last?.sets.at(-1),v=m.v[x.n]||{};return{sets:v.sets??x.sets,reps:v.reps??x.reps,kg:v.kg??l?.kg??''}};
+const spDayOpen=d=>{ui.spDay=d;ui.spAll=false;ui.spAdd2=false};
+function spChooser(wk,list){const d=ui.spDay;if(!d)return'';const cur=list.filter(x=>dayOf(x,wk)===d),all=[...spMine(),...SP_BUILT],show=ui.spAll?all:all.slice(0,Math.max(4,spMine().length));
+const opt=(v,t,sub,on)=>`<button type="button" class="sp-opt ${on?'on':''}" data-act="spPickDay" data-v="${v}"><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span><i>${on?'✓':'+'}</i></button>`;
+return`<section class="wide card sp-choose"><div class="row between"><h2>${d}</h2><button type="button" class="x" data-ui="spDay" data-v="" aria-label="Fermer">✕</button></div>
+${cur.length>1||ui.spAdd2?`<p class="muted">Prévu : ${cur.map(x=>E(x.name)).join(', ')}</p>`:''}
+${show.map(t=>opt(t.id,E(t.name),spMeta(t),cur.some(x=>spFind(x)?.id===t.id))).join('')}${opt('','Repos','',!cur.length)}
+<div class="sp-more">${show.length<all.length?'<button type="button" data-ui="spAll" data-v="1">Toutes les séances</button>':''}<button type="button" data-sp="new">+ Créer ma séance</button>${cur.length&&!ui.spAdd2?'<button type="button" data-ui="spAdd2" data-v="1">Ajouter une 2e séance</button>':''}<button type="button" data-act="spView" data-v="lib">Mes séances ›</button></div></section>`}
+ACT.spPickDay=d=>{const wk=weekOf(TODAY()),day=ui.spDay,cur=spWeekList(wk).filter(p=>!p.off&&dayOf(p,wk)===day),old=ui.spAdd2?null:cur[0];
+if(!d.v){for(const p of cur)spRemove(p,wk);save('life');syncGoal()}else if(!cur.some(p=>spFind(p)?.id===d.v))spSetDay(wk,day,old?.id,d.v);
+ui.spDay='';setTimeout(()=>scrollTo(0,0))};
+ACT.spTick=d=>{const m=spMarks(d.pid);m.done[d.n]=!m.done[d.n];D.life.spCheck=m;save('life')};
+ACT.spDone=d=>{const p=D.life.program.find(x=>x.id===d.pid),tp=spFind(p),m=spMarks(p.id);
+const x=tp.ex.filter(e=>m.done[e.n]).map(e=>{const v=spVal(m,e);return{n:e.n,unit:e.unit||'reps',rest:e.rest,sets:[...Array(Math.max(1,N(v.sets)))].map(()=>({kg:String(v.kg).trim(),reps:N(v.reps)}))}});
+if(!x.length){toast('Coche au moins un exercice');return}
+sp={pid:p.id,tid:tp.id,name:p.name};spRecord({dur:N(p.dur)||N(tp.dur)||'',x});sp=null;delete D.life.spCheck;save('life');toast('Séance notée ✓')};
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset?.spm;if(!k)return;const m=spMarks(t.dataset.pid);(m.v[t.dataset.n]??={})[k]=t.value;D.life.spCheck=m;save('life')});
+function fitWeek(){syncSports();const l=D.life,t=TODAY(),wk=weekOf(t),list=[...spWeekList(wk)].filter(p=>!p.off).sort((a,b)=>FULLDAYS.indexOf(dayOf(a,wk))-FULLDAYS.indexOf(dayOf(b,wk))),ok=p=>!!l.sessions[wk]?.[p.id];
+if(ui.spv==='lib'){const f=ui.spf||'Tout',built=SP_BUILT.filter(t=>f==='Tout'||t.place===f);
+return`<div class="wide sp-list"><button type="button" class="sp-link sp-back" data-act="spView" data-v="today">‹ Ma séance</button><button type="button" class="sp-btn" data-sp="new">+ Créer ma séance</button><h3>Les miennes</h3>${spMine().map(x=>spRow('detail',E(x.name),spMeta(x),'›',`data-id="${x.id}"`)).join('')||'<p class="muted">Tes séances enregistrées apparaîtront ici.</p>'}<h3>Proposées par ME</h3><div class="sp-chips">${['Tout','Salle','Maison','Course','Mobilité'].map(v=>`<button class="sp-chip ${f===v?'on':''}" data-ui="spf" data-v="${v}">${v}</button>`).join('')}</div>${built.map(x=>spRow('detail',x.name,spMeta(x),'›',`data-id="${x.id}"`)).join('')}</div>`}
 const day=FULLDAYS[dow(t)],todays=list.filter(p=>dayOf(p,wk)===day),p=todays.find(x=>!ok(x))||todays[0],tp=spFind(p),next=list.find(x=>FULLDAYS.indexOf(dayOf(x,wk))>dow(t)&&!ok(x));
-const feel=()=>{const log=l.log.find(x=>x.sid===p.id&&x.wk===wk);return log?`<div class="sp-feel"><span>Ressenti</span>${['Facile','Bien','Difficile'].map(f=>`<button class="${log.feel===f?'on':''}" data-act="feel" data-id="${p.id}" data-v="${f}">${f}</button>`).join('')}</div>`:''};
-const hero=p?`<section class="wide sp-hero"><small>Séance du jour${ok(p)?' · faite ✓':''}</small><h2>${E(p.name)}</h2><p>${tp?spMeta(tp):[typeInfo(typeOf(p))[1],p.dur?p.dur+' min':''].filter(Boolean).join(' · ')}</p>${tp?.ex.length?`<ul>${tp.ex.map(x=>`<li>${E(x.n)} · ${spSets(x)}</li>`).join('')}</ul>`:p.desc?`<p>${E(p.desc)}</p>`:''}<button type="button" class="sp-btn lime" data-sp="start" data-pid="${p.id}">${ok(p)?'Refaire':'Commencer'}</button>${ok(p)?feel():''}<button type="button" class="sp-link" data-act="sess" data-id="${p.id}">${ok(p)?'Annuler « faite »':'Déjà faite ? Cocher sans détail'}</button></section>
-<div class="wide sp-two"><button type="button" data-act="spPlan">Changer de séance</button>${!ok(p)&&dow(t)<6?`<button data-act="sessMove" data-id="${p.id}" data-w="${wk}">Décaler</button>`:''}</div>`
-:`<section class="wide sp-hero"><small>Aujourd’hui</small><h2>${list.length?'Repos':'Ta semaine est vide'}</h2><p>${list.length?next?`Prochaine séance : ${E(next.name)}, ${dayOf(next,wk).toLowerCase()}.`:'Aucune autre séance prévue cette semaine.':'Choisis tes séances jour par jour.'}</p><button type="button" class="sp-btn lime" data-act="spPlan">${list.length?'Modifier ma semaine':'Choisir mes séances'}</button>${list.length?'<button type="button" class="sp-link" data-act="spView" data-v="lib">Faire une séance quand même</button>':''}</section>`;
-const strip=`<div class="wide sp-week">${FULLDAYS.map((d,i)=>{const s=list.filter(x=>dayOf(x,wk)===d),all=s.length&&s.every(ok);return`<div class="${i===dow(t)?'now':all?'ok':s.length?'plan':''}" aria-label="${d} : ${all?'faite':s.length?'prévue':'repos'}"><span>${d[0]}</span><b>${all?'✓':s.length?'•':'–'}</b></div>`}).join('')}</div>`;
-const done=sessionsIn(wk),n=list.length?sessionGoal(wk):0,others=list.filter(x=>x!==p);
-return seg+hero+strip+(n?`<p class="wide muted center">${done} séance${done>1?'s':''} faite${done>1?'s':''} sur ${n} cette semaine.</p>`:'')
-+(others.length?`<div class="wide sp-list"><h3>Le reste de la semaine</h3>${others.map(x=>spRow('start',E(x.name),dayOf(x,wk),ok(x)?'✓':'›',`data-pid="${x.id}"`)).join('')}</div>`:'')}
+const top=`<div class="wide sp-top"><button type="button" data-act="spView" data-v="lib">Mes séances</button><button type="button" data-filter="fit" data-v="Progrès">Progrès ›</button></div>`;
+let main;
+if(p){const m=spMarks(p.id),log=l.log.find(x=>x.sid===p.id&&x.wk===wk),done=ok(p),ex=tp?.ex||[];
+const row=x=>{const v=spVal(m,x),saved=log?.x?.find(y=>y.n===x.n),on=done?!!(saved||!log?.x):!!m.done[x.n],open=!done&&ui.spEx===x.n;
+const f=(k,label,mode)=>`<label>${label}<input data-spm="${k}" data-n="${E(x.n)}" data-pid="${p.id}" id="spm-${k}-${ex.indexOf(x)}" inputmode="${mode}" value="${E(v[k])}" placeholder="—"></label>`;
+return`<div class="sp-exrow ${on?'done':''}"><button type="button" class="sp-tick" ${done?'disabled':`data-act="spTick" data-pid="${p.id}" data-n="${E(x.n)}"`} aria-pressed="${on}"><i aria-hidden="true">${on?'✓':''}</i><span>${E(x.n)}</span><small>${v.sets} × ${v.reps}${x.unit==='s'?' s':''}${v.kg&&x.unit!=='s'?' · '+E(v.kg)+' kg':''}</small></button>${done?'':`<button type="button" class="sp-adj" data-ui="spEx" data-v="${open?'':E(x.n)}" aria-expanded="${open}" aria-label="Charges et répétitions : ${E(x.n)}">›</button>`}</div>`+(open?`<div class="sp-vals">${f('sets','Séries','numeric')}${f('reps',x.unit==='s'?'Secondes':'Répétitions','numeric')}${x.unit==='s'?'':f('kg','Charge (kg)','decimal')}</div>`:'')};
+const feel=log?`<div class="sp-feel"><span>Ressenti</span>${['Facile','Bien','Difficile'].map(f=>`<button class="${log.feel===f?'on':''}" data-act="feel" data-id="${p.id}" data-v="${f}">${f}</button>`).join('')}</div>`:'';
+main=`<section class="wide card sp-today"><small>Aujourd’hui${done?' · faite ✓':''}</small><h2>${E(p.name)}</h2><p class="muted">${tp?spMeta(tp):[typeInfo(typeOf(p))[1],p.dur?p.dur+' min':''].filter(Boolean).join(' · ')}</p>
+${ex.map(row).join('')}${!ex.length&&p.desc?`<p>${E(p.desc)}</p>`:''}
+${done?feel:ex.length?`<button type="button" class="sp-btn" data-act="spDone" data-pid="${p.id}">Terminer la séance</button>`:`<button type="button" class="sp-btn" data-sp="start" data-pid="${p.id}">Lancer le chrono</button>`}
+<div class="sp-more">${done?`<button type="button" data-sp="start" data-pid="${p.id}">Refaire</button><button type="button" data-act="sess" data-id="${p.id}">Annuler « faite »</button>`:`<button type="button" data-act="spPlan">Changer</button>${dow(t)<6?`<button type="button" data-act="sessMove" data-id="${p.id}" data-w="${wk}">Décaler</button>`:''}${ex.length?`<button type="button" data-sp="start" data-pid="${p.id}">Mode guidé</button>`:`<button type="button" data-act="sess" data-id="${p.id}">Cocher sans détail</button>`}`}</div></section>`}
+else main=`<section class="wide sp-hero sp-rest-day"><small>Aujourd’hui</small><h2>${list.length?'Repos':'Ta semaine est vide'}</h2><p>${list.length?next?`Prochaine séance : ${E(next.name)}, ${dayOf(next,wk).toLowerCase()}.`:'Aucune autre séance prévue cette semaine.':'Touche un jour pour choisir tes séances.'}</p><button type="button" class="sp-btn lime" data-act="spPlan">${list.length?'Faire une séance quand même':'Choisir ma séance'}</button></section>`;
+const done=sessionsIn(wk),n=list.length?sessionGoal(wk):0,others=todays.filter(x=>x!==p);
+const strip=`<div class="wide sp-wk"><div class="row between"><b>Ma semaine</b>${n?`<span class="muted">${done} sur ${n}</span>`:''}</div><div class="sp-days">${FULLDAYS.map((d,i)=>{const s=list.filter(x=>dayOf(x,wk)===d),all=s.length&&s.every(ok),name=s.length?s[0].name.split(' ')[0]:'Repos';
+return`<button type="button" class="${i===dow(t)?'now':''} ${s.length?'plan':''} ${ui.spDay===d?'sel':''}" data-act="spDayOpen" data-v="${d}" aria-label="${d} : ${s.length?s.map(x=>E(x.name)).join(', ')+(all?', faite':''):'repos'}"><b>${d[0]}</b><small>${all?'✓':E(name)}</small></button>`}).join('')}</div><p class="muted">Touche un jour pour choisir ou changer sa séance.</p></div>`;
+return top+main+(others.length?`<div class="wide sp-list">${others.map(x=>spRow('start',E(x.name),'Aussi aujourd’hui',ok(x)?'✓':'›',`data-pid="${x.id}"`)).join('')}</div>`:'')+strip+spChooser(wk,list)}
+ACT.spDayOpen=d=>{spDayOpen(ui.spDay===d.v?'':d.v);if(ui.spDay)setTimeout(()=>document.querySelector('.sp-choose')?.scrollIntoView({behavior:'smooth',block:'nearest'}),60)};
 
 /* ——— suivi (en tête de l'onglet Progrès) ——— */
 function spStats(){const l=D.life,t=TODAY(),m=t.slice(0,7),wk=weekOf(t),mins=l.log.filter(x=>x.d?.startsWith(m)).reduce((a,x)=>a+N(x.dur),0),ses=sportTotal(m),

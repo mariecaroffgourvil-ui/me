@@ -1496,3 +1496,37 @@ html:root body button.tdall{background:none;border:0;box-shadow:none;width:100%;
 #undo{position:fixed;z-index:85;left:12px;right:12px;max-width:420px;margin:0 auto;bottom:calc(env(safe-area-inset-bottom) + 84px);display:flex;align-items:center;gap:12px;background:#1c1e12;color:#fff;border-radius:12px;padding:6px 8px 6px 16px;font-size:13px;box-shadow:0 2px 12px rgba(28,30,18,.2)}
 #undo[hidden]{display:none}#undo span{flex:1}
 html:root body #undo button{background:none;border:0;box-shadow:none;color:#d8ec76;font-weight:700;width:auto;min-height:40px;padding:0 10px}
+/* couleur d’agenda : un trait droit, pas une bordure arrondie */
+html:root body .rdv.ev{position:relative;padding-left:22px}.rdv.ev::before{content:"";position:absolute;left:10px;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--ev)}
+/* événement : titre à gauche, heure à droite, comme la maquette */
+html:root body .hc-rdv .rdv{flex-direction:row;align-items:center;text-align:left;border-radius:12px;width:100%}
+html:root body .hc-rdv .rdv .grow{flex:1;align-items:flex-start}
+html:root body .hc-rdv .rdv strong{width:auto;margin:0}
+
+/* ===== Sport : un seul écran ===== */
+.sp-top{display:flex;justify-content:space-between;gap:8px}
+html:root body .sp-top button{width:auto;min-height:40px;background:#fff;color:#1c1e12;border:0;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:600;box-shadow:0 2px 12px rgba(28,30,18,.08)}
+html:root body .sp-top button:only-child:first-child{margin-right:auto}
+html:root body .sp-top button[data-v=Progrès]{margin-left:auto}
+.sp-today>small{font-size:11px;font-weight:600;color:var(--m)}.sp-today h2{font-size:24px;margin:2px 0}.sp-today>p{margin:0 0 8px}
+.sp-exrow{display:flex;align-items:center;gap:4px}
+html:root body button.sp-tick{display:flex;align-items:center;gap:12px;flex:1;min-width:0;width:auto;min-height:48px;background:none;border:0;border-radius:8px;box-shadow:none;padding:6px 0;text-align:left;color:inherit;font-size:14px;font-weight:500;opacity:1}
+.sp-tick i{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid #b9bbae;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700}
+.sp-tick span{flex:1;min-width:0}.sp-tick small{flex:none;font-size:12px;color:var(--m);font-weight:400}
+.sp-exrow.done .sp-tick i{background:#3d4420;border-color:#3d4420;color:#d8ec76}.sp-exrow.done .sp-tick span{color:var(--m)}
+html:root body button.sp-adj{flex:none;width:32px;min-height:44px;background:none;border:0;box-shadow:none;padding:0;font-size:20px;color:var(--m)}
+.sp-vals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 0 8px 36px}.sp-vals label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--m)}.sp-vals input{width:100%;min-width:0}
+.sp-today>.sp-btn{margin-top:10px}
+.sp-more{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:6px}
+html:root body .sp-more button{width:auto;min-height:40px;background:none;border:0;box-shadow:none;padding:0 2px;font-size:13px;font-weight:600;color:inherit}
+.sp-wk>.row b{font-size:15px}.sp-wk>p{font-size:11px;margin:6px 0 0}
+.sp-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+html:root body .sp-days button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;width:auto;min-height:54px;padding:9px 2px;border:0;border-radius:10px;background:#ebebe3;color:#1c1e12;box-shadow:none}
+html:root body .sp-days button.plan{background:#fff;box-shadow:0 2px 12px rgba(28,30,18,.08)}
+html:root body .sp-days button.now{background:#3d4420;color:#fff}
+html:root body .sp-days button.sel{outline:2px solid #1c1e12;outline-offset:1px}
+.sp-days b{font-size:14px}.sp-days small{font-size:9px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#66685a}.sp-days .now small{color:#d8ec76}
+html:root body button.sp-opt{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:8px;padding:10px 12px;border:0;border-radius:10px;background:#f1f2ea;color:#1c1e12;box-shadow:none;text-align:left}
+.sp-opt span{display:flex;flex-direction:column;min-width:0}.sp-opt b{font-size:14px}.sp-opt small{font-size:11px;color:#66685a}.sp-opt i{font-style:normal;font-size:18px}
+html:root body button.sp-opt.on{background:#1c1e12;color:#fff}html:root body .sp-opt.on small{color:#d8ec76}
+.sp-choose{scroll-margin:12px 0 100px}

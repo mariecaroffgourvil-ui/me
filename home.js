@@ -115,7 +115,7 @@ return`<button class="hcard hpay wide" data-act="seeMoney"><span>${E(x.t)} · ${
 ACT.seeSport=()=>{ui.hzSkip=true;ui.filter.fit='Séances';location.hash='fitness'};
 function hRdv(){const day=ui.day||TODAY(),today=day===TODAY(),list=byTime(day),h=new Date().toTimeString().slice(0,5),open=ui.rdv==='1';
 const next=today?list.find(e=>!e.time||e.time>=h):list[0];
-const row=(e,dim)=>`<div class="rdv ${dim?'dim':''}" ${evColor(e)?`style="border-left:5px solid ${evColor(e)}"`:''}><span class="grow"><b>${E(e.t)}</b><small>${E(e.place||e.type||(e.g?'Google Agenda':'Événement'))}</small></span><strong>${E(e.time||'Journée')}</strong></div>`;
+const row=(e,dim)=>`<div class="rdv ${dim?'dim':''} ${evColor(e)?'ev':''}" ${evColor(e)?`style="--ev:${evColor(e)}"`:''}><span class="grow"><b>${E(e.t)}</b><small>${E(e.place||e.type||(e.g?'Google Agenda':'Événement'))}</small></span><strong>${E(e.time||'Journée')}</strong></div>`;
 const none=t=>`<div class="rdv"><span class="grow"><b>${t}</b></span></div>`;
 const tom=today?byTime(dayPlus(day,1)):[];
 const body=open?(list.map(e=>row(e)).join('')||none('Rien de prévu'))+(today?`<div class="rlab">Demain</div>`+(tom.map(e=>row(e,true)).join('')||none('Rien de prévu')):''):next?row(next):today&&tom.length?'<div class="rlab">Demain</div>'+row(tom[0]):none(list.length?'Plus rien à venir':'Rien de prévu');
