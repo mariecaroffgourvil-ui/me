@@ -1530,3 +1530,16 @@ html:root body button.sp-opt{display:flex;justify-content:space-between;align-it
 .sp-opt span{display:flex;flex-direction:column;min-width:0}.sp-opt b{font-size:14px}.sp-opt small{font-size:11px;color:#66685a}.sp-opt i{font-style:normal;font-size:18px}
 html:root body button.sp-opt.on{background:#1c1e12;color:#fff}html:root body .sp-opt.on small{color:#d8ec76}
 .sp-choose{scroll-margin:12px 0 100px}
+
+/* Sport : icônes, même style que les thèmes d'« Apprendre » */
+.sp-ic{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:14px;background:#d8ec76;color:#3d4420}
+.sp-ic svg{width:25px;height:25px;stroke:none}
+.sp-opt .sp-ic,.sp-row .sp-ic,.sp-row span.sp-ic,.sp-opt span.sp-ic{flex-direction:row;gap:0}
+.sp-ic.repos{background:#ece3f3;color:#5d3d73}
+.sp-ic.big{width:52px;height:52px;border-radius:16px}.sp-ic.big svg{width:29px;height:29px}
+.sp-ic.mini{width:26px;height:26px;border-radius:9px}.sp-ic.mini svg{width:16px;height:16px}
+.sp-ic.mini.repos{background:none;color:#8b8d80}
+html:root body .sp-days .now .sp-ic.mini.repos{color:#d8ec76}
+.sp-dayhead{display:flex;align-items:center;gap:12px;margin-bottom:8px}.sp-dayhead>div{min-width:0;flex:1}.sp-dayhead small{font-size:11px;font-weight:600;color:var(--m)}html:root body .sp-today .sp-dayhead h2{font-size:22px;margin:1px 0;color:#1c1e12;text-align:left;overflow-wrap:anywhere}.sp-dayhead p{margin:0;font-size:12px}
+html:root body .sp-row>span.sp-ic+span,html:root body button.sp-opt>span.sp-ic+span{flex:1}
+.sp-hero .sp-ic{margin-bottom:2px}
