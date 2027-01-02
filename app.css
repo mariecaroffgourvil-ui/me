@@ -1543,3 +1543,79 @@ html:root body .sp-days .now .sp-ic.mini.repos{color:#d8ec76}
 .sp-dayhead{display:flex;align-items:center;gap:12px;margin-bottom:8px}.sp-dayhead>div{min-width:0;flex:1}.sp-dayhead small{font-size:11px;font-weight:600;color:var(--m)}html:root body .sp-today .sp-dayhead h2{font-size:22px;margin:1px 0;color:#1c1e12;text-align:left;overflow-wrap:anywhere}.sp-dayhead p{margin:0;font-size:12px}
 html:root body .sp-row>span.sp-ic+span,html:root body button.sp-opt>span.sp-ic+span{flex:1}
 .sp-hero .sp-ic{margin-bottom:2px}
+.sp-planned{display:flex;align-items:center;gap:10px;margin-top:8px}.sp-planned>span:nth-child(2){display:flex;flex-direction:column;flex:1;min-width:0}.sp-planned small{font-size:11px;color:#66685a}.sp-planned b{font-size:14px;overflow-wrap:anywhere}
+html:root body .sp-planned button{width:auto;min-height:40px;border:1px solid #d9dbcf;border-radius:20px;background:#fff;color:#1c1e12;box-shadow:none;padding:6px 14px;font-size:13px;font-weight:600}
+
+/* ===== Sport : accueil, fiche, planifier, mode guidé ===== */
+.sp-hero.sp-now{background:#3d4420}
+.sp-now .sp-dayhead{margin:0}.sp-now .sp-dayhead small{color:#d8ec76;font-size:12px}
+html:root body .sp-now h2,html:root body .sp-now .sp-dayhead h2{color:#fff;font-size:24px;text-align:left;margin:1px 0}
+.sp-now p{color:#e4e6d8}
+.sp-now>.sp-ic{width:52px;height:52px}
+html:root body .sp-now .sp-more button{color:#fff}
+.sp-now .sp-feel{color:#fff}
+.sp-wk>.row b{font-size:15px}
+html:root body .sp-days button,html:root body .sp-days button.plan,html:root body .sp-days button.now{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:52px;padding:2px 0;background:none;box-shadow:none;border:0;color:inherit;outline:0}
+.sp-days i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#f1f2ea;font-style:normal;font-weight:700;font-size:13px;color:#d8ec76}
+.sp-days .plan i{background:#dfe8bd}.sp-days .done i{background:#3d4420}.sp-days .now i{box-shadow:0 0 0 2px #3d4420}.sp-days .now:not(.done) i{background:#d8ec76}
+.sp-days .sel i{box-shadow:0 0 0 2px #fff,0 0 0 4px #1c1e12}
+html:root body .sp-days button span{font-size:11px;color:#66685a}html:root body .sp-days button.now span{color:#1c1e12;font-weight:700}
+.sp-shelf{display:flex;flex-direction:column;gap:10px}.sp-shelf h2{margin:0;font-size:17px}
+html:root body .sp-shelf button.sp-all{width:auto;min-height:40px;background:none;border:0;box-shadow:none;padding:0;color:inherit;font-size:13px;font-weight:600}
+.sp-offer{display:flex;align-items:center;gap:8px;background:#fff;color:#1c1e12;border-radius:16px;padding:10px 12px;box-shadow:0 2px 12px rgba(28,30,18,.08)}
+html:root body .sp-offer>button:first-child{display:flex;align-items:center;gap:12px;flex:1;min-width:0;width:auto;background:none;border:0;box-shadow:none;padding:2px 0;text-align:left;color:#1c1e12}
+.sp-offer>button:first-child>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}.sp-offer b{font-size:14px;font-weight:600}.sp-offer small{font-size:12px;color:#66685a;font-weight:400}
+html:root body .sp-offer .sp-planbtn{flex:none;width:auto;min-height:40px;border:0;border-radius:20px;background:#e9eed4;color:#3d4420;box-shadow:none;padding:8px 13px;font-size:12px;font-weight:600}
+#sport-ov .sp-card{box-shadow:0 2px 12px rgba(28,30,18,.08);border:0}
+#sport-ov .sp-dayhead{margin:0}#sport-ov .sp-dayhead h1{font-size:22px}#sport-ov .sp-dayhead p{margin:2px 0 0}#sport-ov .sp-ic{display:flex;flex-direction:row}
+.sp-figs{display:flex;gap:8px;background:#f1f2ea;border-radius:12px;padding:12px 8px}.sp-figs>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}.sp-figs b{font-size:20px}.sp-figs span{font-size:11px;color:#66685a}
+html:root body #sport-ov h2.sp-h{margin:4px 0 -4px;font-size:16px;text-align:left;color:#1c1e12}
+.sp-prow{display:flex;align-items:stretch;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(28,30,18,.08)}
+.sp-prow i{display:flex;align-items:center;justify-content:center;width:48px;flex:none;background:#3d4420;color:#d8ec76;font-style:normal;font-size:20px;font-weight:700}
+.sp-prow span{display:flex;flex-direction:column;gap:3px;padding:12px 14px;min-width:0}.sp-prow b{font-size:14px}.sp-prow small{font-size:12px;color:#66685a}
+html:root body .sp-in .sp-btn.soft{background:#e9eed4;color:#3d4420;border:0}
+.sp-week7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+html:root body .sp-week7 button{position:relative;min-width:0;width:auto;min-height:46px;padding:0;border:0;border-radius:10px;background:#f1f2ea;color:#1c1e12;font-weight:600;box-shadow:none}
+html:root body .sp-week7 button.on{background:#3d4420;color:#d8ec76}
+.sp-week7 button.busy::after{content:'';position:absolute;left:50%;bottom:6px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor;opacity:.6}
+.sp-name{font-size:18px}
+.sp-move{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.sp-move h1{font-size:22px}.sp-move p{margin:0}
+#sport-ov .sp-ic.huge{width:88px;height:88px;border-radius:28px}#sport-ov .sp-ic.huge svg{width:52px;height:52px}
+.sp-move strong{font-size:46px;line-height:1.1;font-weight:700}
+.sp-inputs{display:flex;gap:8px;width:100%}.sp-inputs label{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:11px;color:#66685a}
+html:root body .sp-inputs input{text-align:center;font-weight:600;font-size:16px}
+.sp-dones{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+html:root body .sp-dones button{width:auto;min-height:36px;border:0;border-radius:18px;background:#e9eed4;color:#3d4420;box-shadow:none;padding:6px 12px;font-size:12px;font-weight:600}
+.sp-last span{font-size:13px}
+html:root body #sport-ov .sp-more button{color:#1c1e12}
+.sp-rest{z-index:2}
+html:root body .sp-top button[data-v=Progrès]:only-child:first-child{margin:0 0 0 auto}
+html:root body .sp-shelf h2,html:root body #sport-ov h2.sp-h{font-weight:700}
+
+/* icônes des enveloppes */
+.envic{display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:12px;background:#d8ec76;color:#3d4420}
+.envic svg{width:21px;height:21px;stroke:none}
+html:root body[data-tab=finance] main .pcards .pcard .envic{margin-bottom:4px}
+html:root body[data-tab=finance] main .goalrows>button.pcard{align-items:center}
+html:root body[data-tab=finance] main .goalrows>button.pcard .envic{margin:0}
+html:root body main .fstop h2.envh{display:flex;align-items:center;gap:10px}
+h2.envh .envic{width:44px;height:44px;border-radius:14px}h2.envh .envic svg{width:25px;height:25px}h2.envh>span:last-child{min-width:0}
+
+/* ——— sport : un écran par série ——— */
+.sp-media{display:flex;align-items:center;justify-content:center;flex:none;height:clamp(140px,28vh,270px);background:#dcdfc8;border-radius:18px}
+.sp-exo{display:flex;flex-direction:column;gap:3px}.sp-exo b{font-size:15px;color:#3d4420}.sp-exo small{font-size:12px;color:#66685a}
+.sp-tips{margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:#66685a}
+.sp-tiles{display:flex;gap:10px}
+.sp-tiles label{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 8px 12px;font-size:12px;color:#66685a}
+html:root body #sport-ov .sp-tiles input:not([type=checkbox]){background:transparent;border:0!important;box-shadow:none!important;text-align:center;font-size:30px;font-weight:700;min-height:44px;padding:0}
+.sp-lastline{text-align:center}
+.sp-rest{display:block;overflow-y:auto;padding:0}
+.sp-restin{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:480px;min-height:100%;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+.sp-restin>.sp-head,.sp-restin>.sp-prog{width:100%}
+html:root body #sport-ov .sp-rest .sp-head button,.sp-rest .sp-head span{color:#c9cbb8}
+.sp-rest .sp-prog i{background:#3d4420}.sp-rest .sp-prog i.on{background:#d8ec76}
+.sp-timer{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.sp-timer small{font-size:16px;font-weight:600}.sp-timer p{margin:0;font-size:14px}
+.sp-rest .sp-timer b{font-size:96px;line-height:1.1}
+.sp-rest .sp-next{align-items:flex-start;text-align:left}
+.sp-rest .sp-two{margin-top:0}

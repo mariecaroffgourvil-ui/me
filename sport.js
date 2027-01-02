@@ -67,45 +67,37 @@ ACT.spPlan=()=>{ui.spv='today';ui.filter.fit='Séances';ui.spAll=false;ui.spAdd2
 /* une séance du programme sans modèle retrouve ses exercices par son nom */
 const SP_ALIAS={'Bas du corps':'b-bas'};
 const spFind=p=>!p?null:p.tpl?spTpl(p.tpl):spMine().find(t=>t.name===p.name)||SP_BUILT.find(t=>t.name===p.name)||spTpl(SP_ALIAS[p.name])||null;
-/* ce qui est coché aujourd'hui, avant de terminer la séance */
-const spMarks=pid=>{const c=D.life.spCheck;return c&&c.d===TODAY()&&c.pid===pid?c:{d:TODAY(),pid,done:{},v:{}}};
-const spVal=(m,x)=>{const last=spLast(x.n),l=last?.sets.at(-1),v=m.v[x.n]||{};return{sets:v.sets??x.sets,reps:v.reps??x.reps,kg:v.kg??l?.kg??''}};
 const spDayOpen=d=>{ui.spDay=d;ui.spAll=false;ui.spAdd2=false};
 function spChooser(wk,list){const d=ui.spDay;if(!d)return'';const cur=list.filter(x=>dayOf(x,wk)===d),all=[...spMine(),...SP_BUILT],show=ui.spAll?all:all.slice(0,Math.max(4,spMine().length));
 const opt=(v,t,sub,on,x)=>`<button type="button" class="sp-opt ${on?'on':''}" data-act="spPickDay" data-v="${v}">${spIc(x)}<span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span><i>${on?'✓':'+'}</i></button>`;
 return`<section class="wide card sp-choose"><div class="row between"><h2>${d}</h2><button type="button" class="x" data-ui="spDay" data-v="" aria-label="Fermer">✕</button></div>
-${cur.length>1||ui.spAdd2?`<p class="muted">Prévu : ${cur.map(x=>E(x.name)).join(', ')}</p>`:''}
+${cur.map(x=>`<div class="sp-planned">${spIc(x)}<span><small>Prévu</small><b>${E(x.name)}</b></span><button type="button" data-act="spUnday" data-id="${x.id}">Retirer</button></div>`).join('')}
 ${show.map(t=>opt(t.id,E(t.name),spMeta(t),cur.some(x=>spFind(x)?.id===t.id),t)).join('')}${opt('','Repos','',!cur.length)}
 <div class="sp-more">${show.length<all.length?'<button type="button" data-ui="spAll" data-v="1">Toutes les séances</button>':''}<button type="button" data-sp="new">+ Créer ma séance</button>${cur.length&&!ui.spAdd2?'<button type="button" data-ui="spAdd2" data-v="1">Ajouter une 2e séance</button>':''}<button type="button" data-act="spView" data-v="lib">Mes séances ›</button></div></section>`}
 ACT.spPickDay=d=>{const wk=weekOf(TODAY()),day=ui.spDay,cur=spWeekList(wk).filter(p=>!p.off&&dayOf(p,wk)===day),old=ui.spAdd2?null:cur[0];
+const same=cur.find(p=>d.v&&spFind(p)?.id===d.v);if(same){ACT.spUnday({id:same.id});return}
 if(!d.v){for(const p of cur)spRemove(p,wk);save('life');syncGoal()}else if(!cur.some(p=>spFind(p)?.id===d.v))spSetDay(wk,day,old?.id,d.v);
 ui.spDay='';setTimeout(()=>scrollTo(0,0))};
-ACT.spTick=d=>{const m=spMarks(d.pid);m.done[d.n]=!m.done[d.n];D.life.spCheck=m;save('life')};
-ACT.spDone=d=>{const p=D.life.program.find(x=>x.id===d.pid),tp=spFind(p),m=spMarks(p.id);
-const x=tp.ex.filter(e=>m.done[e.n]).map(e=>{const v=spVal(m,e);return{n:e.n,unit:e.unit||'reps',rest:e.rest,sets:[...Array(Math.max(1,N(v.sets)))].map(()=>({kg:String(v.kg).trim(),reps:N(v.reps)}))}});
-if(!x.length){toast('Coche au moins un exercice');return}
-sp={pid:p.id,tid:tp.id,name:p.name};spRecord({dur:N(p.dur)||N(tp.dur)||'',x});sp=null;delete D.life.spCheck;save('life');toast('Séance notée ✓')};
-document.addEventListener('input',e=>{const t=e.target,k=t.dataset?.spm;if(!k)return;const m=spMarks(t.dataset.pid);(m.v[t.dataset.n]??={})[k]=t.value;D.life.spCheck=m;save('life')});
+ACT.spUnday=d=>{const wk=weekOf(TODAY()),p=D.life.program.find(x=>x.id===d.id);if(!p)return;spRemove(p,wk);save('life');syncGoal();toast('Séance retirée')};
 function fitWeek(){syncSports();const l=D.life,t=TODAY(),wk=weekOf(t),list=[...spWeekList(wk)].filter(p=>!p.off).sort((a,b)=>FULLDAYS.indexOf(dayOf(a,wk))-FULLDAYS.indexOf(dayOf(b,wk))),ok=p=>!!l.sessions[wk]?.[p.id];
 if(ui.spv==='lib'){const f=ui.spf||'Tout',built=SP_BUILT.filter(t=>f==='Tout'||t.place===f);
 return`<div class="wide sp-list"><button type="button" class="sp-link sp-back" data-act="spView" data-v="today">‹ Ma séance</button><button type="button" class="sp-btn" data-sp="new">+ Créer ma séance</button><h3>Les miennes</h3>${spMine().map(x=>spRow('detail',E(x.name),spMeta(x),'›',`data-id="${x.id}"`,spIc(x))).join('')||'<p class="muted">Tes séances enregistrées apparaîtront ici.</p>'}<h3>Proposées par ME</h3><div class="sp-chips">${['Tout','Salle','Maison','Course','Mobilité'].map(v=>`<button class="sp-chip ${f===v?'on':''}" data-ui="spf" data-v="${v}">${v}</button>`).join('')}</div>${built.map(x=>spRow('detail',x.name,spMeta(x),'›',`data-id="${x.id}"`,spIc(x))).join('')}</div>`}
 const day=FULLDAYS[dow(t)],todays=list.filter(p=>dayOf(p,wk)===day),p=todays.find(x=>!ok(x))||todays[0],tp=spFind(p),next=list.find(x=>FULLDAYS.indexOf(dayOf(x,wk))>dow(t)&&!ok(x));
-const top=`<div class="wide sp-top"><button type="button" data-act="spView" data-v="lib">Mes séances</button><button type="button" data-filter="fit" data-v="Progrès">Progrès ›</button></div>`;
+const top=`<div class="wide sp-top"><button type="button" data-filter="fit" data-v="Progrès">Progrès ›</button></div>`;
 let main;
-if(p){const m=spMarks(p.id),log=l.log.find(x=>x.sid===p.id&&x.wk===wk),done=ok(p),ex=tp?.ex||[];
-const row=x=>{const v=spVal(m,x),saved=log?.x?.find(y=>y.n===x.n),on=done?!!(saved||!log?.x):!!m.done[x.n],open=!done&&ui.spEx===x.n;
-const f=(k,label,mode)=>`<label>${label}<input data-spm="${k}" data-n="${E(x.n)}" data-pid="${p.id}" id="spm-${k}-${ex.indexOf(x)}" inputmode="${mode}" value="${E(v[k])}" placeholder="—"></label>`;
-return`<div class="sp-exrow ${on?'done':''}"><button type="button" class="sp-tick" ${done?'disabled':`data-act="spTick" data-pid="${p.id}" data-n="${E(x.n)}"`} aria-pressed="${on}"><i aria-hidden="true">${on?'✓':''}</i><span>${E(x.n)}</span><small>${v.sets} × ${v.reps}${x.unit==='s'?' s':''}${v.kg&&x.unit!=='s'?' · '+E(v.kg)+' kg':''}</small></button>${done?'':`<button type="button" class="sp-adj" data-ui="spEx" data-v="${open?'':E(x.n)}" aria-expanded="${open}" aria-label="Charges et répétitions : ${E(x.n)}">›</button>`}</div>`+(open?`<div class="sp-vals">${f('sets','Séries','numeric')}${f('reps',x.unit==='s'?'Secondes':'Répétitions','numeric')}${x.unit==='s'?'':f('kg','Charge (kg)','decimal')}</div>`:'')};
+if(p){const log=l.log.find(x=>x.sid===p.id&&x.wk===wk),done=ok(p),hasEx=!!tp?.ex.length;
+const meta=tp?[tp.ex.length?`${tp.ex.length} exercice${tp.ex.length>1?'s':''}`:spTypeName(tp.type),tp.dur?tp.dur+' min':''].filter(Boolean).join(' · '):[typeInfo(typeOf(p))[1],p.dur?p.dur+' min':''].filter(Boolean).join(' · ');
 const feel=log?`<div class="sp-feel"><span>Ressenti</span>${['Facile','Bien','Difficile'].map(f=>`<button class="${log.feel===f?'on':''}" data-act="feel" data-id="${p.id}" data-v="${f}">${f}</button>`).join('')}</div>`:'';
-main=`<section class="wide card sp-today"><div class="sp-dayhead">${spIc(p,'big')}<div><small>Aujourd’hui${done?' · faite ✓':''}</small><h2>${E(p.name)}</h2><p class="muted">${tp?spMeta(tp):[typeInfo(typeOf(p))[1],p.dur?p.dur+' min':''].filter(Boolean).join(' · ')}</p></div></div>
-${ex.map(row).join('')}${!ex.length&&p.desc?`<p>${E(p.desc)}</p>`:''}
-${done?feel:ex.length?`<button type="button" class="sp-btn" data-act="spDone" data-pid="${p.id}">Terminer la séance</button>`:`<button type="button" class="sp-btn" data-sp="start" data-pid="${p.id}">Lancer le chrono</button>`}
-<div class="sp-more">${done?`<button type="button" data-sp="start" data-pid="${p.id}">Refaire</button><button type="button" data-act="sess" data-id="${p.id}">Annuler « faite »</button>`:`<button type="button" data-act="spPlan">Changer</button>${dow(t)<6?`<button type="button" data-act="sessMove" data-id="${p.id}" data-w="${wk}">Décaler</button>`:''}${ex.length?`<button type="button" data-sp="start" data-pid="${p.id}">Mode guidé</button>`:`<button type="button" data-act="sess" data-id="${p.id}">Cocher sans détail</button>`}`}</div></section>`}
-else main=`<section class="wide sp-hero sp-rest-day">${spIc(null,'big')}<small>Aujourd’hui</small><h2>${list.length?'Repos':'Ta semaine est vide'}</h2><p>${list.length?next?`Prochaine séance : ${E(next.name)}, ${dayOf(next,wk).toLowerCase()}.`:'Aucune autre séance prévue cette semaine.':'Touche un jour pour choisir tes séances.'}</p><button type="button" class="sp-btn lime" data-act="spPlan">${list.length?'Faire une séance quand même':'Choisir ma séance'}</button></section>`;
+main=`<section class="wide sp-hero sp-now"><div class="sp-dayhead">${spIc(p,'big')}<div><small>${done?'Séance faite ✓':'Ta séance du jour'}</small><h2>${E(p.name)}</h2><p>${meta}</p></div></div>${!tp&&p.desc?`<p>${E(p.desc)}</p>`:''}
+${done?feel:`<button type="button" class="sp-btn lime" data-sp="start" data-pid="${p.id}">${hasEx?'Commencer la séance':'Lancer le chrono'}</button>`}
+<div class="sp-more">${tp?`<button type="button" data-sp="detail" data-id="${tp.id}">Voir la fiche</button>`:''}${done?`<button type="button" data-sp="start" data-pid="${p.id}">Refaire</button><button type="button" data-act="sess" data-id="${p.id}">Annuler « faite »</button>`:`<button type="button" data-act="spPlan">Changer</button>${dow(t)<6?`<button type="button" data-act="sessMove" data-id="${p.id}" data-w="${wk}">Décaler</button>`:''}<button type="button" data-act="sess" data-id="${p.id}">Déjà faite</button>`}</div></section>`}
+else main=`<section class="wide sp-hero sp-now">${spIc(null,'big')}<small>Aujourd’hui</small><h2>${list.length?'Repos':'Ta semaine est vide'}</h2><p>${list.length?next?`Prochaine séance : ${E(next.name)}, ${dayOf(next,wk).toLowerCase()}.`:'Aucune autre séance prévue cette semaine.':'Touche un jour pour choisir tes séances.'}</p><button type="button" class="sp-btn lime" data-act="spPlan">${list.length?'Faire une séance quand même':'Choisir ma séance'}</button></section>`;
 const done=sessionsIn(wk),n=list.length?sessionGoal(wk):0,others=todays.filter(x=>x!==p);
-const strip=`<div class="wide sp-wk"><div class="row between"><b>Ma semaine</b>${n?`<span class="muted">${done} sur ${n}</span>`:''}</div><div class="sp-days">${FULLDAYS.map((d,i)=>{const s=list.filter(x=>dayOf(x,wk)===d),all=s.length&&s.every(ok),name=s.length?s[0].name.split(' ')[0]:'Repos';
-return`<button type="button" class="${i===dow(t)?'now':''} ${s.length?'plan':''} ${ui.spDay===d?'sel':''}" data-act="spDayOpen" data-v="${d}" aria-label="${d} : ${s.length?s.map(x=>E(x.name)).join(', ')+(all?', faite':''):'repos'}"><b>${d[0]}</b>${spIc(s[0],'mini')}<small>${all?'✓':E(name)}</small></button>`}).join('')}</div><p class="muted">Touche un jour pour choisir ou changer sa séance.</p></div>`;
-return top+main+(others.length?`<div class="wide sp-list">${others.map(x=>spRow('start',E(x.name),'Aussi aujourd’hui',ok(x)?'✓':'›',`data-pid="${x.id}"`,spIc(x))).join('')}</div>`:'')+strip+spChooser(wk,list)}
+const week=`<section class="wide card sp-wk"><div class="row between"><b>Cette semaine</b>${n?`<span class="muted">${done} sur ${n}</span>`:''}</div><div class="sp-days">${FULLDAYS.map((d,i)=>{const s=list.filter(x=>dayOf(x,wk)===d),all=s.length&&s.every(ok);
+return`<button type="button" class="${i===dow(t)?'now':''} ${all?'done':s.length?'plan':''} ${ui.spDay===d?'sel':''}" data-act="spDayOpen" data-v="${d}" aria-label="${d} : ${s.length?s.map(x=>E(x.name)).join(', ')+(all?', faite':''):'repos'}"><i aria-hidden="true">${all?'✓':''}</i><span>${d.slice(0,3)}</span></button>`}).join('')}</div><p class="muted">Touche un jour pour voir, changer ou retirer sa séance.</p></section>`;
+const todayId=tp?.id,offer=[...spMine(),...SP_BUILT].filter(x=>x.id!==todayId).slice(0,Math.max(4,spMine().length));
+const shelf=`<div class="wide sp-shelf"><div class="row between"><h2>Séances à planifier</h2><button type="button" class="sp-all" data-act="spView" data-v="lib">Tout voir ›</button></div>${offer.map(x=>`<div class="sp-offer"><button type="button" data-sp="detail" data-id="${x.id}">${spIc(x)}<span><b>${E(x.name)}</b><small>${[spTypeName(x.type),x.dur?x.dur+' min':''].filter(Boolean).join(' · ')}</small></span></button><button type="button" class="sp-planbtn" data-sp="plan" data-id="${x.id}" aria-label="Planifier ${E(x.name)}">Planifier</button></div>`).join('')}</div>`;
+return top+main+(others.length?`<div class="wide sp-list">${others.map(x=>spRow('start',E(x.name),'Aussi aujourd’hui',ok(x)?'✓':'›',`data-pid="${x.id}"`,spIc(x))).join('')}</div>`:'')+week+spChooser(wk,list)+shelf}
 ACT.spDayOpen=d=>{spDayOpen(ui.spDay===d.v?'':d.v);if(ui.spDay)setTimeout(()=>document.querySelector('.sp-choose')?.scrollIntoView({behavior:'smooth',block:'nearest'}),60)};
 
 /* ——— suivi (en tête de l'onglet Progrès) ——— */
@@ -120,6 +112,13 @@ const spOldProgress=fitProgress;fitProgress=()=>spStats()+spOldProgress();
 
 /* ——— écrans plein écran ——— */
 let sp=null,spTick=0;
+/* repères d'exécution, affichés dans le mode guidé */
+/* repères d’exécution, affichés dans le mode guidé (trois consignes séparées par |) */
+const SP_HOW={'Squat':'Pieds à la largeur des épaules.|Descends comme pour t’asseoir.|Garde le dos droit.','Fentes':'Fais un grand pas en avant.|Descends à la verticale.|Genou avant au-dessus du pied.','Presse à cuisses':'Dos collé au dossier.|Pousse avec les talons.|Ne verrouille pas les genoux.','Soulevé de terre jambes tendues':'Jambes presque tendues.|Garde le dos plat.|Pousse les hanches vers l’arrière.','Mollets debout':'Monte sur la pointe des pieds.|Marque un temps en haut.|Redescends lentement.','Hip thrust':'Haut du dos posé sur le banc.|Pousse dans les talons.|Serre les fessiers en haut.','Pont fessier':'Dos au sol, pieds à plat.|Monte les hanches.|Serre les fessiers en haut.','Kickback':'Serre les abdos.|Pousse la jambe vers l’arrière.|Ne cambre pas.','Abduction de hanche':'Écarte la jambe sur le côté.|Garde le bassin stable.|Reviens lentement.','Rowing':'Garde le dos plat.|Tire les coudes vers l’arrière.|Serre les omoplates.','Tirage vertical':'Buste droit.|Amène la barre vers la poitrine.|Remonte en contrôlant.','Superman':'À plat ventre.|Décolle bras et jambes.|Regarde vers le sol.','Pompes':'Corps bien aligné.|Coudes proches du buste.|Sur les genoux, ça compte aussi.','Développé haltères':'Dos stable sur le banc.|Pousse au-dessus de la poitrine.|Redescends en contrôlant.','Écarté haltères':'Bras légèrement fléchis.|Ouvre puis referme.|Contrôle le mouvement.','Développé épaules':'Serre les abdos.|Pousse au-dessus de la tête.|Ne cambre pas.','Élévations latérales':'Monte les bras sur les côtés.|Arrête-toi aux épaules.|Sans élan.','Curl biceps':'Coudes près du corps.|Monte les avant-bras.|Ne balance pas le buste.','Extension triceps':'Garde les coudes fixes.|Tends les bras.|Reviens lentement.','Dips sur chaise':'Mains au bord d’une chaise stable.|Plie les coudes vers l’arrière.|Remonte en poussant.','Gainage':'Sur les avant-bras.|Corps bien aligné.|Respire calmement.','Gainage latéral':'Sur un avant-bras.|Hanches hautes.|Change de côté à chaque série.','Crunch':'Bas du dos au sol.|Décolle les épaules.|Souffle en montant.','Relevé de jambes':'Bas du dos collé au sol.|Monte les jambes.|Redescends lentement.','Chat-vache':'À quatre pattes.|Arrondis puis creuse le dos.|Suis ton souffle.','Posture de l’enfant':'Fesses vers les talons.|Bras devant.|Relâche.','Étirement des hanches':'Un genou au sol.|Avance doucement le bassin.|Respire.','Rotation du buste':'Bassin fixe.|Tourne le haut du corps.|Change de côté.','Étirement ischio-jambiers':'Jambe tendue.|Penche le buste, dos droit.|Sans forcer.','Ouverture des épaules':'Mains jointes dans le dos.|Ouvre la poitrine.|En douceur.'};
+const spGroup=n=>SP_EX.find(e=>e[0]===n)?.[1]||'';
+const spExIc=(n,cls)=>{const g=spGroup(n),k={Jambes:'bas',Fessiers:'bas',Dos:'haut',Pectoraux:'haut','Épaules':'haut',Bras:'haut',Abdos:'abdos','Mobilité':'mobilite'}[g]||'full';
+return`<span class="sp-ic ${k} ${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor">${SP_ICONS[k]}</svg></span>`};
+const spPlace=t=>({Salle:'En salle',Maison:'À la maison',Course:'Dehors','Mobilité':'Partout'}[t.place]||'');
 const spBox=(()=>{const e=document.createElement('div');e.id='sport-ov';e.hidden=true;e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');document.body.appendChild(e);return e})();
 const spStore=()=>{try{sp?.screen==='run'||sp?.screen==='free'?localStorage.setItem('me-sport-run',JSON.stringify(sp)):0}catch(e){}};
 const spForget=()=>{try{localStorage.removeItem('me-sport-run')}catch(e){}};
@@ -129,19 +128,27 @@ const spStep=(k,label,v,i=-1)=>`<div class="sp-step"><span>${label}</span><div><
 const spClock=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600);return(h?h+':'+String(Math.floor(s/60)%60).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')};
 const spElapsed=()=>(Date.now()-sp.t0)/1000;
 const spRunSecs=()=>sp.acc+(sp.since?(Date.now()-sp.since)/1000:0);
-function spRest(){const n=sp.trans&&sp.ex[sp.i+1],kg=n&&n.sets[0].kg;
-return`<div class="sp-rest"><small>${n?'Repos avant l’exercice suivant':'Repos'}</small><b data-rest>${spClock((sp.restEnd-Date.now())/1000)}</b>`
-+(n?`<div class="sp-next"><small>Exercice ${sp.i+2} sur ${sp.ex.length}</small><strong>${E(n.n)}</strong><span>${n.sets.length} × ${E(n.sets[0].reps)}${n.unit==='s'?' s':''}${kg?` · dernière charge : ${E(kg)} kg`:''}</span></div>`:'<p>Respire, tu as le temps.</p>')
-+`<div class="sp-two"><button data-sp="more">+ 15 s</button><button class="lime" data-sp="skip">Passer</button></div>${n?'<button type="button" class="sp-link" data-sp="stay">Revenir à l’exercice</button>':''}</div>`}
+const spBars=(n,on)=>`<div class="sp-prog">${[...Array(n)].map((_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div>`;
+const spQty=x=>`${x.sets[0].reps} ${x.unit==='s'?'secondes':'répétitions'}`;
+function spRest(){const x=sp.ex[sp.i],k=x.sets.findIndex(s=>!s.done),n=sp.trans&&sp.ex[sp.i+1],kg=n&&n.sets[0].kg;
+const next=n?`<small>Exercice suivant · ${sp.i+2} sur ${sp.ex.length}</small><strong>${E(n.n)}</strong><span>${n.sets.length} série${n.sets.length>1?'s':''} × ${E(spQty(n))}${kg?` · dernière charge : ${E(kg)} kg`:''}</span>`
+:k<0?'':`<small>Ensuite</small><strong>${E(x.n)}</strong><span>Série ${k+1} sur ${x.sets.length} · ${E(x.sets[k].reps)} ${x.unit==='s'?'secondes':'répétitions'}</span>`;
+return`<div class="sp-rest"><div class="sp-restin">${spHead('‹ Quitter',`<span data-clock>${spClock(spElapsed())}</span>`,'quit')}${spBars(x.sets.length,x.sets.filter(s=>s.done).length)}
+<div class="sp-timer"><small>${n?'Repos avant la suite':'Repos'}</small><b data-rest>${spClock((sp.restEnd-Date.now())/1000)}</b><p>Respire, tu as le temps.</p></div>
+${next?`<div class="sp-next">${next}</div>`:''}<div class="sp-two"><button data-sp="more">+ 15 s</button><button class="lime" data-sp="skip">Passer</button></div>${n?'<button type="button" class="sp-link" data-sp="stay">Revenir à l’exercice</button>':''}</div></div>`}
 /* fin d’un repos : après un changement d’exercice, on avance tout seul */
 function spRestDone(){const move=sp.trans;sp.restEnd=0;sp.trans=false;if(move){sp.i++;spBox.scrollTop=0}spStore();spPaint();if(move)spBox.scrollTop=0}
 function spChange(){const gap=sp.gap??120;sp.trans=true;if(!gap){spRestDone();return}sp.restEnd=Date.now()+gap*1000;spStore();spPaint()}
 const SP_SCREENS={
-detail(){const t=spTpl(sp.id);return spHead('‹ Retour')+spTitle(E(t.name),spMeta(t))
-+`<div class="sp-list">${t.ex.map(x=>`<div class="sp-row"><span><b>${E(x.n)}</b><small>${spSets(x)} · repos ${x.rest} s</small></span></div>`).join('')}</div>`
+detail(){const t=spTpl(sp.id);const stat=(v,l)=>v?`<div><b>${v}</b><span>${l}</span></div>`:'';
+return spHead('‹ Retour')+`<div class="sp-card sp-intro"><div class="sp-dayhead">${spIc(t,'big')}<div><h1>${E(t.name)}</h1><p class="muted">${[spTypeName(t.type),spPlace(t)].filter(Boolean).join(' · ')}</p></div></div><div class="sp-figs">${stat(t.dur,'minutes')}${stat(t.ex.length,'exercice'+(t.ex.length>1?'s':''))}${stat(t.ex.reduce((a,x)=>a+x.sets,0),'séries')}</div></div>`
++(t.ex.length?`<h2 class="sp-h">Programme</h2><div class="sp-list">${t.ex.map((x,i)=>`<div class="sp-prow"><i>${i+1}</i><span><b>${E(x.n)}</b><small>${[spSets(x),spGroup(x.n).toLowerCase(),x.rest?'repos '+x.rest+' s':''].filter(Boolean).join(' · ')}</small></span></div>`).join('')}</div>`:'')
 +(t.ex.length>1?`<p class="muted">Repos entre deux exercices : ${spGap(t)?spClock(spGap(t)):'aucun'}</p>`:'')
-+`<div class="sp-card"><b>Ajouter à ma semaine</b>${spChips('toDay',FULLDAYS.map(d=>[d,d.slice(0,3)]),spWeekList(weekOf(TODAY())).filter(p=>p.tpl===t.id).map(p=>p.day))}</div>`
-+`<div class="sp-foot"><button class="sp-btn" data-sp="start" data-id="${t.id}">Commencer</button><button class="sp-btn line" data-sp="edit" data-id="${t.id}">${t.built?'Personnaliser':'Modifier'}</button>${t.built?'':`<button class="sp-link" data-sp="del" data-id="${t.id}">${sp.sure?'Toucher encore pour supprimer':'Supprimer'}</button>`}</div>`},
++`<div class="sp-foot"><button class="sp-btn" data-sp="start" data-id="${t.id}">${t.ex.length?'▶ Lancer la séance':'▶ Lancer le chrono'}</button><button class="sp-btn soft" data-sp="plan" data-id="${t.id}">Planifier</button><button class="sp-link" data-sp="edit" data-id="${t.id}">${t.built?'Personnaliser':'Modifier'}</button>${t.built?'':`<button class="sp-link" data-sp="del" data-id="${t.id}">${sp.sure?'Toucher encore pour supprimer':'Supprimer'}</button>`}</div>`},
+plan(){const t=spTpl(sp.id),wk=weekOf(TODAY()),list=spWeekList(wk).filter(p=>!p.off),on=d=>list.filter(p=>dayOf(p,wk)===d),day=sp.day,cur=on(day),same=cur.find(p=>spFind(p)?.id===t.id),low=day.toLowerCase();
+return spHead(sp.back?'‹ Retour':'✕ Fermer','',sp.back?'toBack':'close')+`<div class="sp-card"><h1>Planifier</h1><div class="sp-dayhead">${spIc(t)}<div><b>${E(t.name)}</b><p class="muted">${[spTypeName(t.type),t.dur?t.dur+' min':''].filter(Boolean).join(' · ')}</p></div></div><b>Quel jour ?</b><div class="sp-week7">${FULLDAYS.map(d=>`<button type="button" class="${d===day?'on':''} ${on(d).length?'busy':''}" data-sp="planDay" data-v="${d}" aria-pressed="${d===day}" aria-label="${d}">${d[0]}</button>`).join('')}</div>
+<p class="muted">${same?`Déjà prévue ${low}.`:cur.length?`${day} : ${cur.map(p=>E(p.name)).join(', ')} déjà prévu.`:`${day} est libre.`} Les séances reviennent chaque semaine.</p>
+${same?`<button class="sp-btn soft" data-sp="planOff" data-id="${same.id}">Retirer de ${low}</button>`:cur.length?`<button class="sp-btn" data-sp="planSwap">Remplacer</button><button class="sp-btn soft" data-sp="planAdd">Ajouter en plus</button>`:`<button class="sp-btn" data-sp="planAdd">Ajouter à ${low}</button>`}</div>`},
 edit(){const d=sp.draft;syncSports();return spHead('‹ Retour','',sp.back?'toBack':'close')+spTitle('Ma séance.','Compose-la, puis garde-la pour la refaire.')
 +`<div class="sp-card"><label>Nom<input data-spk="name" value="${E(d.name)}" placeholder="Ex. : Fessiers à la maison" maxlength="60"></label><label>Sport<select data-spk="type">${STYPES.filter(t=>t[0]!=='repos').map(t=>`<option value="${t[0]}" ${t[0]===d.type?'selected':''}>${t[1]}</option>`).join('')}</select></label><label>Durée en minutes (facultatif)<input data-spk="dur" inputmode="numeric" value="${E(d.dur||'')}"></label>${spStep('between','Repos entre deux exercices',spClock(d.between))}</div>`
 +`<h3>Exercices</h3><div class="sp-list">${d.ex.map((x,i)=>sp.openEx===i?`<div class="sp-card"><b>${E(x.n)}</b>${spStep('sets','Séries',x.sets,i)}${spStep('reps',x.unit==='s'?'Secondes':'Répétitions',x.reps,i)}${spStep('rest','Repos',x.rest+' s',i)}<div class="sp-two"><button data-sp="up" data-i="${i}" ${i?'':'disabled'}>Monter</button><button data-sp="rm" data-i="${i}">Retirer</button></div><button class="sp-link" data-sp="openEx" data-i="-1">OK</button></div>`:spRow('openEx',E(x.n),`${spSets(x)} · repos ${x.rest} s`,'Modifier',`data-i="${i}"`)).join('')||'<p class="muted">Ajoute tes exercices. Pour la course ou la marche, tu peux laisser vide.</p>'}</div><button class="sp-btn sage" data-sp="pick">+ Ajouter un exercice</button>`
@@ -149,11 +156,16 @@ edit(){const d=sp.draft;syncSports();return spHead('‹ Retour','',sp.back?'toBa
 pick(){const q=(sp.q||'').toLowerCase(),g=sp.g||'';return spHead('‹ Ma séance','','toEdit')+spTitle('Ajouter un exercice.')
 +`<input class="sp-search" data-spk="q" value="${E(sp.q||'')}" placeholder="Chercher, ou écrire le tien" aria-label="Chercher un exercice">`+spChips('group',SP_GROUPS.map(x=>[x,x]),[g])
 +`<div class="sp-list">${SP_EX.filter(x=>(!g||x[1]===g)&&(!q||x[0].toLowerCase().includes(q))).map(x=>spRow('addEx',x[0],x[1],sp.draft.ex.some(e=>e.n===x[0])?'✓':'+',`data-v="${E(x[0])}"`)).join('')}</div><button class="sp-btn sage sp-own" data-sp="addOwn" ${q?'':'hidden'}>Ajouter « <span>${E(sp.q||'')}</span> »</button><div class="sp-foot"><button class="sp-btn" data-sp="toEdit">Terminé</button></div>`},
-run(){const x=sp.ex[sp.i],k=x.sets.findIndex(s=>!s.done);return spHead('✕ Quitter',`<span data-clock>${spClock(spElapsed())}</span>`,'quit')
-+`<div class="sp-prog">${sp.ex.map((e,i)=>`<i class="${i<=sp.i?'on':''}"></i>`).join('')}</div>`+spTitle(E(x.n),`Exercice ${sp.i+1} sur ${sp.ex.length}`)
-+`<div class="sp-last"><small>La dernière fois</small><b>${x.last||'Rien encore. Note tes charges, je m’en souviendrai.'}</b></div>`
-+x.sets.map((s,j)=>`<div class="sp-set ${s.done?'done':''}"><span>Série ${j+1}</span>${x.unit==='s'?'':`<label><input data-spk="kg" data-i="${j}" inputmode="decimal" value="${E(s.kg)}" placeholder="—" aria-label="Charge série ${j+1}">kg</label>`}<label><input data-spk="reps" data-i="${j}" inputmode="numeric" value="${E(s.reps)}" aria-label="${x.unit==='s'?'Secondes':'Répétitions'} série ${j+1}">${x.unit==='s'?'s':'rép.'}</label><button type="button" class="sp-check" data-sp="check" data-i="${j}" aria-pressed="${s.done}" aria-label="Série ${j+1} faite">${s.done?'✓':''}</button></div>`).join('')
-+`<button class="sp-link" data-sp="addSet">+ une série</button><div class="sp-foot"><button class="sp-btn" data-sp="${k<0?'nextEx':'check'}" data-i="${k}">${k<0?(sp.i<sp.ex.length-1?'Exercice suivant':'Terminer la séance'):`Série ${k+1} faite`}</button><div class="sp-two">${sp.i?'<button data-sp="prevEx">Précédent</button>':''}${k<0?'':`<button data-sp="passEx">${sp.i<sp.ex.length-1?'Passer cet exercice':'Terminer'}</button>`}</div></div>`
+run(){const x=sp.ex[sp.i],k=x.sets.findIndex(s=>!s.done),last=sp.i===sp.ex.length-1,sec=x.unit==='s',s=x.sets[k];
+const tile=(key,label,mode)=>`<label><input data-spk="${key}" data-i="${k}" inputmode="${mode}" value="${E(s[key])}" placeholder="—"><span>${label}</span></label>`;
+return spHead('‹ Quitter',`<span data-clock>${spClock(spElapsed())}</span>`,'quit')+spBars(x.sets.length,k<0?x.sets.length:k+1)
++`<div class="sp-media">${spExIc(x.n,'huge')}</div>`
++`<div class="sp-exo"><h1>${E(x.n)}</h1><b>${k<0?'Toutes les séries sont faites ✓':`Série ${k+1} sur ${x.sets.length}`}</b><small>Exercice ${sp.i+1} sur ${sp.ex.length} · ${E(sp.name)}</small></div>`
++(SP_HOW[x.n]?`<ul class="sp-tips">${SP_HOW[x.n].split('|').map(t=>`<li>${t}</li>`).join('')}</ul>`:'')
++(k<0?'':`<div class="sp-tiles">${tile('reps',sec?'secondes':'répétitions','numeric')}${sec?'':tile('kg','charge en kg','decimal')}</div>`)
++(x.sets.some(v=>v.done)?`<div class="sp-dones">${x.sets.map((v,j)=>v.done?`<button type="button" data-sp="check" data-i="${j}" aria-label="Annuler la série ${j+1}">✓ ${E(v.reps)}${sec?' s':''}${v.kg&&!sec?' · '+E(v.kg)+' kg':''}</button>`:'').join('')}</div>`:'')
++(x.last?`<small class="muted sp-lastline">La dernière fois : ${E(x.last)}</small>`:'')
++`<div class="sp-foot"><button class="sp-btn" data-sp="${k<0?'nextEx':'check'}" data-i="${k}">${k<0?(last?'Terminer la séance':'Exercice suivant'):'Série faite'}</button><div class="sp-more">${sp.i?'<button data-sp="prevEx">Précédent</button>':''}<button data-sp="addSet">+ une série</button>${k<0?'':`<button data-sp="passEx">${last?'Terminer':'Passer l’exercice'}</button>`}</div></div>`
 +(sp.restEnd?spRest():'')},
 free(){return spHead('✕ Quitter','','quit')+spTitle(E(sp.name),'Note ce que tu veux, tout est facultatif.')
 +`<div class="sp-chrono"><small>Chrono</small><b data-chrono>${spClock(spRunSecs())}</b><button class="sp-btn lime" data-sp="chrono">${sp.since?'Pause':sp.acc?'Reprendre':'Démarrer'}</button></div>`
@@ -164,7 +176,7 @@ end(){return`<div class="sp-mid">${spTitle('Séance terminée.','Bravo, c’est 
 function spPaint(){if(!sp){spBox.hidden=true;spBox.innerHTML='';document.body.classList.remove('sp-on');return}
 const y=spBox.dataset.screen===sp.screen?spBox.scrollTop:0;spBox.dataset.screen=sp.screen;spBox.hidden=false;document.body.classList.add('sp-on');spBox.innerHTML=`<div class="sp-in">${SP_SCREENS[sp.screen]()}</div>`;spBox.scrollTop=y}
 function spClose(){sp=null;clearInterval(spTick);spTick=0;spForget();spPaint();render()}
-function spClockOn(){if(spTick)return;spTick=setInterval(()=>{if(!sp)return;if(sp.screen==='run'){const c=spBox.querySelector('[data-clock]');if(c)c.textContent=spClock(spElapsed());
+function spClockOn(){if(spTick)return;spTick=setInterval(()=>{if(!sp)return;if(sp.screen==='run'){spBox.querySelectorAll('[data-clock]').forEach(c=>c.textContent=spClock(spElapsed()));
 if(sp.restEnd){const left=(sp.restEnd-Date.now())/1000;if(left<=0){navigator.vibrate?.(200);spRestDone()}else{const r=spBox.querySelector('[data-rest]');if(r)r.textContent=spClock(left)}}}
 else if(sp.screen==='free'&&sp.since){const c=spBox.querySelector('[data-chrono]');if(c)c.textContent=spClock(spRunSecs())}},500)}
 /* charges et répétitions notées la dernière fois */
@@ -195,6 +207,12 @@ detail:d=>{sp={screen:'detail',id:d.id};spPaint()},
 new:()=>spEdit(null),
 edit:d=>spEdit(spTpl(d.id),true),
 toBack:()=>{sp={screen:'detail',id:sp.id};spPaint()},
+plan:d=>{const wk=weekOf(TODAY()),busy=spWeekList(wk).filter(p=>!p.off).map(p=>dayOf(p,wk)),day=FULLDAYS.find((x,i)=>i>=dow(TODAY())&&!busy.includes(x))||FULLDAYS[dow(TODAY())];
+sp={screen:'plan',id:d.id,day,back:sp?.screen==='detail'};spPaint()},
+planDay:d=>{sp.day=d.v;spPaint()},
+planAdd:()=>{const day=sp.day;spAdd(spTpl(sp.id),day,weekOf(TODAY()));save('life');syncGoal();spClose();toast('Ajoutée à '+day.toLowerCase())},
+planSwap:()=>{const day=sp.day,wk=weekOf(TODAY());for(const p of spWeekList(wk).filter(p=>!p.off&&dayOf(p,wk)===day))spRemove(p,wk);spAdd(spTpl(sp.id),day,wk);save('life');syncGoal();spClose();toast('Séance remplacée')},
+planOff:d=>{const p=D.life.program.find(x=>x.id===d.id);if(p)spRemove(p,weekOf(TODAY()));save('life');syncGoal();spClose();toast('Séance retirée')},
 start:d=>{const p=d.pid&&D.life.program.find(x=>x.id===d.pid);spStart(p?spFind(p):spTpl(d.id),p||null)},
 toDay:d=>{spToggleDay(spTpl(sp.id),d.v);spPaint()},
 del:d=>{if(!sp.sure){sp.sure=true;spPaint();return}const wk=weekOf(TODAY());for(const p of spWeekList(wk).filter(p=>p.tpl===d.id))spRemove(p,wk);D.life.templates=spMine().filter(t=>t.id!==d.id);save('life');syncGoal();spClose();toast('Séance supprimée')},
@@ -213,7 +231,7 @@ const t={id:d.id||'t'+uid(),name:d.name.trim(),type:d.type,dur:N(d.dur)||'',betw
 for(const p of spWeekList(wk).filter(p=>p.tpl===t.id)){Object.assign(p,{name:t.name,type:t.type,dur:t.dur});if(!sp.days.includes(p.day))spRemove(p,wk)}
 const has=spWeekList(wk).filter(p=>p.tpl===t.id).map(p=>p.day);for(const day of sp.days)if(!has.includes(day))spAdd(t,day,wk);
 save('life');syncGoal();ui.spv='lib';spClose();toast('Séance enregistrée ✓')},
-check:d=>{const x=sp.ex[sp.i],s=x.sets[+d.i];s.done=!s.done;const left=x.sets.some(s=>!s.done);sp.trans=false;sp.restEnd=0;if(s.done&&!left&&sp.i<sp.ex.length-1){spChange();return}if(s.done&&left&&x.rest)sp.restEnd=Date.now()+x.rest*1000;spStore();spPaint()},
+check:d=>{const x=sp.ex[sp.i],s=x.sets[+d.i];s.done=!s.done;if(s.done)for(const v of x.sets.slice(+d.i+1))if(!v.done&&s.kg!=='')v.kg=s.kg;const left=x.sets.some(s=>!s.done);sp.trans=false;sp.restEnd=0;if(s.done&&!left&&sp.i<sp.ex.length-1){spChange();return}if(s.done&&left&&x.rest)sp.restEnd=Date.now()+x.rest*1000;spStore();spPaint()},
 addSet:()=>{const x=sp.ex[sp.i],l=x.sets.at(-1);x.sets.push({kg:l.kg,reps:l.reps,done:false});spStore();spPaint()},
 more:()=>{sp.restEnd+=15000;spStore();spPaint()},
 skip:()=>spRestDone(),
