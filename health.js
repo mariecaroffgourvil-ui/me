@@ -87,10 +87,15 @@ ${hid?`<p class="muted">${hid} recette${hid>1?'s':''} masquée${hid>1?'s':''} pa
 :`<div class="wide center"><button class="go full-btn" data-act="rcAdd" ${sel.length?'':'disabled'}>${sel.length?`Ajouter ${sel.length} recette${sel.length>1?'s':''} à ma semaine`:'Sélectionne des recettes'}</button></div>`)
 +(list.length?'':'<p class="wide muted center">Aucune recette ne correspond pour l’instant.</p>')
 +`<p class="wide muted center">D’autres recettes arrivent.</p>`}
-function recipeCard(r){if(!r){ui.rc.view='';return recipePick()}const n=batches(r,portions()),on=ui.rc.sel.includes(r.id);
+/* recette « entière » (cake, gratin…) : on choisit le nombre de parts, les quantités suivent */
+const partsOf=r=>ui.rc.parts?.id===r.id?ui.rc.parts.n:Math.max(r.base,portions());
+const qRound=x=>x>=10?Math.round(x):Math.max(.25,Math.round(x*4)/4);
+ACT.parts=d=>{ui.rc.parts={id:d.id,n:Math.min(24,Math.max(1,+d.n+ +d.v))}};
+const partsRow=(r,k)=>`<div class="portions"><span>Nombre de parts</span><span class="step"><button data-act="parts" data-id="${r.id}" data-n="${k}" data-v="-1" aria-label="Une part de moins">−</button><b>${k}</b><button data-act="parts" data-id="${r.id}" data-n="${k}" data-v="1" aria-label="Une part de plus">+</button></span></div>`;
+function recipeCard(r){if(!r){ui.rc.view='';return recipePick()}const n=batches(r,portions()),on=ui.rc.sel.includes(r.id),k=r.base?partsOf(r):0;
 return`<div class="wide"><button class="ghost" data-act="rcBack">‹ Retour</button>${plate(r,'big2')}<h2>${E(r.name)}</h2><p class="muted">${r.time} min${r.rest?` + ${r.rest}`:''}</p>
-${kcalOff()?'':`<div class="macros">${[[r.kcal,'kcal'],[r.p+' g','Protéines'],[r.c+' g','Glucides'],[r.f+' g','Lipides']].map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div><p class="muted">Par portion, à titre indicatif.</p>`}${suits(r)?'':'<p class="why">Cette recette ne correspond pas à tes critères.</p>'}${portionsRow()}${r.note?`<p class="why">${E(r.note)}</p>`:''}</div>`
-+card(r.base?`Ingrédients · ${r.base*n} parts`:'Ingrédients',r.ing.map(([t,q,u])=>`<div class="li"><span class="grow">${E(t)}</span><b>${qty(R(q*n),u)}</b></div>`).join(''),'wide')
+${kcalOff()?'':`<div class="macros">${[[r.kcal,'kcal'],[r.p+' g','Protéines'],[r.c+' g','Glucides'],[r.f+' g','Lipides']].map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div><p class="muted">Par portion, à titre indicatif.</p>`}${suits(r)?'':'<p class="why">Cette recette ne correspond pas à tes critères.</p>'}${r.base?partsRow(r,k):portionsRow()}${r.note?`<p class="why">${E(r.note)}</p>`:''}</div>`
++card(r.base?`Ingrédients · ${k} part${k>1?'s':''}`:'Ingrédients',r.ing.map(([t,q,u])=>`<div class="li"><span class="grow">${E(t)}</span><b>${qty(r.base?qRound(q*k/r.base):R(q*n),u)}</b></div>`).join(''),'wide')
 +card('Préparation',`<ol class="steps">${r.steps.map(x=>`<li>${E(x)}</li>`).join('')}</ol>`,'wide')
 +`<div class="wide center"><button class="go full-btn" data-act="rcUse" data-id="${r.id}">${ui.rc.slot?'Placer ce repas':on?'Sélectionnée ✓':'Sélectionner'}</button></div>`}
 const top0=()=>setTimeout(()=>scrollTo(0,0));

@@ -106,7 +106,7 @@ addEventListener('keydown',e=>{if(!story)return;if(e.key==='Escape')return ST.cl
 
 /* image à partager, dessinée sur l'appareil ; les montants masqués le restent */
 function rcImage(kind){const S=story.list.share,c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d'),C={ink:'#1c1e12',lime:'#d8ec76',cream:'#f6f6f2',peach:'#ff9f7a',pink:'#ffbcd9',white:'#ffffff',olive:'#3d4420',muted:'#66685a'};
-const font=(px,w=700)=>x.font=`${w} ${px}px Switzer, system-ui, sans-serif`;
+const font=(px,w=700)=>x.font=`${w} ${px}px Inter, system-ui, sans-serif`;
 const write=(t,px,py,size,color,max=920,align='left',w=700)=>{font(size,w);while(x.measureText(t).width>max&&size>24){size-=2;font(size,w)}x.fillStyle=color;x.textAlign=align;x.fillText(t,px,py)};
 const rect=(px,py,w,h,color,r=48)=>{x.fillStyle=color;x.beginPath();x.roundRect?x.roundRect(px,py,w,h,r):x.rect(px,py,w,h);x.fill()};
 const burst=(cx,cy,r,ir,n,color)=>{x.fillStyle=color;x.beginPath();for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,k=i%2?r*ir:r;x[i?'lineTo':'moveTo'](cx+k*Math.cos(a),cy+k*Math.sin(a))}x.closePath();x.fill()};

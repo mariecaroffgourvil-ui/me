@@ -1,6 +1,6 @@
 :root{--t:#23260f;--m:#6b6c5e;--olive:#4a5520;--lime:#d8ec76;--sage:#efefe8;--peach:#f2f1eb;--line:#23260f12;--glass:#ffffffb8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{background:#f5f5ee}
-body{margin:0;min-height:100vh;color:var(--t);font:15px/1.45 Switzer,-apple-system,"Helvetica Neue",Arial,sans-serif}
+body{margin:0;min-height:100vh;color:var(--t);font:15px/1.45 Inter,-apple-system,"Helvetica Neue",Arial,sans-serif}
 body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(30% 24% at 78% 22%,#e4f08abb,transparent),radial-gradient(34% 28% at 20% 34%,#d5dfbccc,transparent),radial-gradient(32% 26% at 70% 68%,#fbe3c4bb,transparent),radial-gradient(30% 24% at 25% 82%,#e9efc9cc,transparent),#f5f5ee}
 h1,h2,h3{font-weight:400;margin:0;letter-spacing:-.02em}h2{font-size:19px;margin-bottom:12px}h3{font-size:15px;font-weight:500;margin:18px 0 8px}
 input,select,textarea,button,.btn{font:inherit;border:1px solid #ffffff;border-radius:10px;padding:9px 16px;background:#ffffffcc;color:var(--t);min-width:0;max-width:100%;box-shadow:0 0 0 1px var(--line)}
@@ -1415,3 +1415,18 @@ html:root body main .fintabs .gear{top:-46px;transform:none}
 html:root body main details.fadd>summary{display:flex;justify-content:center;align-items:center}
 html[data-frame=dark]:root body main .fintabs .gear{color:#f4f4ef}
 html[data-frame=dark]:root body main .fintabs .gear.on{color:#1c1e12}
+
+/* ===== Inter, et les tailles de la maquette ===== */
+html:root body[data-tab=dashboard] header h1{font-size:38px;font-weight:700;letter-spacing:-.02em}
+html:root body .week button b{font-size:18px;font-weight:700}
+html:root body .week button span{font-size:11px}
+html:root body .hc-rdv .rdv b{font-size:13px;font-weight:600}
+html:root body .hc-rdv .rdv small{font-size:13px}
+html:root body .hc-rdv h2{font-size:11px;font-weight:600}
+html:root body .hc-rdv .rfoot button{font-size:13px}
+html:root body .hc-rout h2{font-size:18px}
+html:root body .htile .hlab{font-size:11px}
+html:root body .htile.water .hlab{font-weight:400}
+html:root body .htile.money .hbig3{font-size:36px}
+html:root body .quicksheet .qhead h2,html:root body .quicksheet .qback{font-size:22px;font-weight:700}
+html:root body .quicksheet .qwater b{font-weight:700}
